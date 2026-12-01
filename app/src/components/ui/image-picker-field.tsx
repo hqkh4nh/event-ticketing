@@ -55,7 +55,7 @@ export function ImagePickerField({
       <View
         className={[
           'relative overflow-hidden border border-outline-variant',
-          isAvatar ? 'h-24 w-24 rounded-full' : 'aspect-[16/9] w-full rounded-xl',
+          isAvatar ? 'h-24 w-24 rounded-full' : 'aspect-[16/9] w-full max-w-[480px] rounded-lg',
           isAvatar && !uri ? 'bg-primary-container' : 'bg-surface-container',
           disabled ? 'opacity-60' : '',
         ].join(' ')}

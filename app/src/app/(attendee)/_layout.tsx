@@ -1,11 +1,14 @@
 import { Redirect, Tabs } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Platform, useWindowDimensions } from 'react-native';
 
 import {
   AppTabIcon,
   useAppTabScreenOptions,
 } from '@/components/navigation/app-tab-bar';
+import { AttendeeTopBar } from '@/components/navigation/web-tab-bars';
+import { WIDE_BREAKPOINT } from '@/constants/breakpoints';
 import { useAuthStore } from '@/stores/auth-store';
 import {
   getUnreadNotificationCount,
@@ -27,6 +30,8 @@ export default function AttendeeLayout() {
   const role = useAuthStore((state) => state.user?.role);
   const { t } = useTranslation();
   const screenOptions = useAppTabScreenOptions();
+  const { width } = useWindowDimensions();
+  const desktopWeb = Platform.OS === 'web' && width >= WIDE_BREAKPOINT;
   const unreadQuery = useQuery({
     queryKey: notificationsKeys.unread(),
     queryFn: getUnreadNotificationCount,
@@ -47,7 +52,7 @@ export default function AttendeeLayout() {
   if (role === 'ADMIN') return <Redirect href="/admin" />;
 
   return (
-    <Tabs screenOptions={screenOptions}>
+    <Tabs screenOptions={screenOptions} tabBar={desktopWeb ? (props) => <AttendeeTopBar {...props} /> : undefined}>
       <Tabs.Screen
         name="index"
         options={{

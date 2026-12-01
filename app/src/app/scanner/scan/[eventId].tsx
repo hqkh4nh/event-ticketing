@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,14 +10,18 @@ import {
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { CameraView, useCameraPermissions } from '@/components/ui/qr-camera';
 import { TextField } from '@/components/ui/text-field';
-import { postCheckin, type CheckinResult } from '@/lib/api/checkin';
+import { postCheckin, type CheckinResponse, type CheckinResult } from '@/lib/api/checkin';
 import { toUserMessage } from '@/lib/api/error-message';
+import { getScannerEvents, scannerKeys } from '@/lib/api/scanner';
+import { formatDateTime } from '@/lib/format';
 
 // Each check-in result maps to its status container plus a distinct icon, so a
 // gate operator never reads colour alone (see DESIGN.md, "Scanner Result").
@@ -36,16 +40,28 @@ const RESULT_ICON: Record<CheckinResult, keyof typeof MaterialIcons.glyphMap> = 
   WRONG_EVENT: 'error',
 };
 
+function focusWebResult(node: View | null) {
+  if (Platform.OS === 'web') node?.focus();
+}
+
 export default function ScanScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
+  const event = useQuery({
+    queryKey: scannerKeys.events(),
+    queryFn: getScannerEvents,
+    select: (events) => events.find((item) => item.id === eventId),
+  }).data;
+  const focusNextInput = useRef(false);
+  const [editing, setEditing] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
 
   const [manual, setManual] = useState('');
   const [pending, setPending] = useState(false);
   const [active, setActive] = useState(true);
-  const [result, setResult] = useState<CheckinResult | null>(null);
+  const [response, setResponse] = useState<CheckinResponse | null>(null);
+  const result = response?.result;
   const [count, setCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,7 +82,7 @@ export default function ScanScreen() {
     setError(null);
     try {
       const res = await postCheckin(eventId, payload);
-      setResult(res.result);
+      setResponse(res);
       setCount(res.checkedInCount);
     } catch (err) {
       setError(toUserMessage(err, t));
@@ -76,11 +92,20 @@ export default function ScanScreen() {
   }
 
   function reset() {
+    focusNextInput.current = Platform.OS === 'web';
+    setEditing(false);
     lock.current = false;
-    setResult(null);
+    setResponse(null);
     setError(null);
     setManual('');
     setActive(true);
+  }
+
+  function restoreInputFocus(node: TextInput | null) {
+    if (node && focusNextInput.current) {
+      focusNextInput.current = false;
+      node.focus();
+    }
   }
 
   return (
@@ -94,20 +119,30 @@ export default function ScanScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View className="w-full max-w-content self-center gap-6">
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row flex-wrap items-start gap-2 border-b border-outline-variant pb-4">
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('scanner.back')}
-                onPress={() => router.back()}
-                className="active:opacity-60"
+                onPress={() => {
+                  if (router.canGoBack()) router.back();
+                  else router.replace('/scanner');
+                }}
+                className="h-12 w-12 items-center justify-center rounded-ctl hover:bg-surface-container active:bg-surface-container-high"
               >
                 <MaterialIcons name="arrow-back" size={24} className="text-on-surface" />
               </Pressable>
-              <Text className="flex-1 font-bold text-headline-md text-on-surface">
-                {t('scanner.scanTitle')}
-              </Text>
+              <View nativeID="scanner-event-context" className="min-w-0 flex-1 gap-1">
+                <Text accessibilityRole="header" numberOfLines={3} className="font-display text-display-sm text-on-surface">
+                  {event?.title ?? t('scanner.scanTitle')}
+                </Text>
+                {event ? (
+                  <Text numberOfLines={2} className="font-sans text-label-md text-on-surface-variant">
+                    {formatDateTime(event.startAt, i18n.language)} {' · '} {event.venue}
+                  </Text>
+                ) : null}
+              </View>
               {count !== null ? (
-                <View className="rounded-full bg-surface-container px-3 py-1">
+                <View className="rounded-ctl bg-surface-container px-3 py-1">
                   <Text className="font-semibold text-label-md text-on-surface">
                     {t('scanner.checkedIn', { count })}
                   </Text>
@@ -117,7 +152,10 @@ export default function ScanScreen() {
 
             {result ? (
               <View
-                className={`items-center gap-2 rounded-card px-4 py-6 ${RESULT_STYLE[result].container}`}
+                ref={focusWebResult}
+                tabIndex={cameraSupported ? undefined : -1}
+                accessibilityLiveRegion="polite"
+                className={`items-start gap-3 rounded-card px-5 py-7 ${RESULT_STYLE[result].container}`}
               >
                 <MaterialIcons
                   name={RESULT_ICON[result]}
@@ -125,22 +163,32 @@ export default function ScanScreen() {
                   className={RESULT_STYLE[result].foreground}
                 />
                 <Text
-                  className={`font-bold text-headline-md ${RESULT_STYLE[result].foreground}`}
+                  className={`font-display text-display-lg ${RESULT_STYLE[result].foreground}`}
                 >
                   {t(`scanner.result.${result}`)}
                 </Text>
+                {response?.ticket ? (
+                  <Text className={`font-semibold text-body-md ${RESULT_STYLE[result].foreground}`}>
+                    {response.ticket.ticketTypeName}
+                  </Text>
+                ) : null}
               </View>
             ) : null}
 
             {error ? (
-              <View className="rounded-md bg-error-container px-4 py-3">
+              <View
+                ref={focusWebResult}
+                tabIndex={cameraSupported ? undefined : -1}
+                accessibilityLiveRegion="assertive"
+                className="rounded-md bg-error-container px-4 py-3"
+              >
                 <Text className="font-sans text-label-md text-on-error-container">
                   {error}
                 </Text>
               </View>
             ) : null}
 
-            {cameraSupported ? (
+            {!result && !error && !editing && cameraSupported ? (
               permission?.granted ? (
                 <View className="aspect-square overflow-hidden rounded-lg bg-surface-container">
                   {active && !pending ? (
@@ -175,35 +223,51 @@ export default function ScanScreen() {
                   />
                 </View>
               )
-            ) : (
-              <View className="rounded-md bg-surface-container px-4 py-3">
-                <Text className="font-sans text-label-md text-on-surface-variant">
+            ) : !cameraSupported && !result && !error ? (
+              <View className="flex-row items-start gap-2.5 rounded-ctl bg-secondary-container px-4 py-3">
+                <MaterialIcons name="info-outline" size={18} className="text-on-secondary-container" />
+                <Text className="min-w-0 flex-1 font-sans text-label-md text-on-secondary-container">
                   {t('scanner.cameraUnavailable')}
                 </Text>
               </View>
-            )}
+            ) : null}
 
             {result || error ? (
-              <Button
-                icon="refresh"
-                label={t('scanner.scanNext')}
-                onPress={reset}
-              />
-            ) : (
               <View className="gap-3">
+                {manual.trim() && (result === 'INVALID' || error) ? (
+                  <Button icon="edit" label={t('scanner.editCode')} onPress={() => {
+                    setEditing(true);
+                    lock.current = false;
+                    setResponse(null);
+                    setError(null);
+                  }} />
+                ) : null}
+                <Button
+                  icon="refresh"
+                  variant={manual.trim() && (result === 'INVALID' || error) ? 'outline' : 'primary'}
+                  label={t('scanner.scanNext')}
+                  onPress={reset}
+                />
+              </View>
+            ) : (
+              <View className="gap-4 rounded-card border border-outline-variant bg-surface-container-lowest p-4 md:p-6">
                 <TextField
+                  ref={restoreInputFocus}
+                  autoFocus={editing}
                   label={t('scanner.manualLabel')}
                   placeholder={t('scanner.manualPlaceholder')}
                   value={manual}
                   onChangeText={setManual}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  editable={!pending}
                   onSubmitEditing={() => void submit(manual)}
                   returnKeyType="go"
                 />
                 <Button
                   label={t('scanner.manualSubmit')}
                   loading={pending}
+                  disabled={!manual.trim()}
                   onPress={() => void submit(manual)}
                 />
               </View>

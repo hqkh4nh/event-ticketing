@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 type DiscoverySectionProps = {
   title: string;
+  compact?: boolean;
   actionLabel?: string;
   actionAccessibilityLabel?: string;
   onPressAction?: () => void;
@@ -14,6 +15,7 @@ type DiscoverySectionProps = {
 /** Groups a discovery feed with an optional, intentionally explicit action. */
 export function DiscoverySection({
   title,
+  compact = false,
   actionLabel,
   actionAccessibilityLabel,
   onPressAction,
@@ -23,8 +25,8 @@ export function DiscoverySection({
   const canPressAction = Boolean(actionLabel && onPressAction);
 
   return (
-    <View className="gap-3">
-      <View className="min-h-touch-target-min flex-row items-center justify-between gap-3">
+    <View className={compact ? "gap-2" : "gap-3"}>
+      <View className={compact ? "min-h-8 flex-row items-center justify-between gap-3" : "min-h-touch-target-min flex-row items-center justify-between gap-3"}>
         <Text
           accessibilityRole="header"
           numberOfLines={2}

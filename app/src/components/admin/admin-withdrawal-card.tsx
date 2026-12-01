@@ -15,7 +15,6 @@ function DetailRow({
     <View className="flex-row items-center gap-2">
       <MaterialIcons name={icon} size={17} className="text-on-surface-variant" />
       <Text
-        numberOfLines={1}
         className="min-w-0 flex-1 font-sans text-label-sm text-on-surface-variant"
       >
         {value}
@@ -75,14 +74,12 @@ export function AdminWithdrawalCard({
           </View>
         </View>
         <Text
-          numberOfLines={1}
           className="font-semibold text-body-md text-on-surface"
         >
           {withdrawal.organizerName}
         </Text>
         {withdrawal.organizerEmail ? (
           <Text
-            numberOfLines={1}
             className="font-sans text-label-sm text-on-surface-variant"
           >
             {withdrawal.organizerEmail}

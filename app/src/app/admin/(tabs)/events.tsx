@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,11 +13,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdminEventDetail } from '@/components/admin/admin-event-detail';
 import { AdminEventCard } from '@/components/admin/admin-event-card';
 import { AdminScreenHeader } from '@/components/admin/admin-ui';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ReviewWorkspace } from '@/components/ui/review-workspace';
 import { PromptDialog } from '@/components/ui/prompt-dialog';
 import { TextField } from '@/components/ui/text-field';
 import {
@@ -167,7 +169,6 @@ export default function AdminEventsScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <View className="w-full max-w-wide flex-1 self-center">
         <AdminScreenHeader
-          eyebrow={t('admin.brand')}
           title={t('admin.events.title')}
           description={t('admin.events.description')}
         />
@@ -319,8 +320,19 @@ export default function AdminEventsScreen() {
               }
             />
           ) : events.length ? (
-            <View className="flex-row flex-wrap justify-between gap-y-3">
-              {events.map((event) => {
+            <ReviewWorkspace
+              items={events}
+              scope={filter + query}
+              summarize={(event) => ({ id: event.id, title: event.title, subtitle: t(`admin.eventStatus.${event.status}`) })}
+              renderSelected={(event) => (
+                <View className="gap-4">
+                  <Link href={`/admin/events/${event.id}`} className="self-start px-2 py-3 font-semibold text-label-md text-primary">
+                    {t('admin.events.openDetail', { event: event.title })}
+                  </Link>
+                  <AdminEventDetail key={event.id} id={event.id} embedded />
+                </View>
+              )}
+              renderDetail={(event) => {
                 const busy =
                   (featuredMutation.isPending &&
                     featuredMutation.variables?.id === event.id) ||
@@ -330,7 +342,7 @@ export default function AdminEventsScreen() {
                     unhideMutation.variables === event.id);
 
                 return (
-                  <View key={event.id} className="w-full md:w-[48%]">
+                  <View key={event.id} className="w-full">
                     <AdminEventCard
                       event={event}
                       busy={busy}
@@ -379,8 +391,8 @@ export default function AdminEventsScreen() {
                     />
                   </View>
                 );
-              })}
-            </View>
+              }}
+            />
           ) : (
             <EmptyState
               icon="event-busy"

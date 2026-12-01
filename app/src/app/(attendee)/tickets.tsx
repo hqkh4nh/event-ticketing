@@ -13,20 +13,24 @@ import {
   ScrollView,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ViewShot from 'react-native-view-shot';
 
+import { AdmissionTicket, TicketArtwork } from '@/components/ticket/admission-ticket';
 import { PendingOrderCarousel } from '@/components/ticket/pending-order-carousel';
 import { TicketImageCard } from '@/components/ticket/ticket-image-card';
 import { TicketStatusBadge } from '@/components/ticket/ticket-status-badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
+import { DESKTOP_BREAKPOINT } from '@/constants/breakpoints';
 import { themes } from '@/design/themes';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTokens } from '@/hooks/use-tokens';
+import { eventsKeys, listEvents } from '@/lib/api/events';
 import { toUserMessage } from '@/lib/api/error-message';
 import {
   cancelPendingOrder,
@@ -37,7 +41,7 @@ import {
   type MyTicket,
   type OrderResponse,
 } from '@/lib/api/orders';
-import { formatDateTime } from '@/lib/format';
+import { formatDayMonth } from '@/lib/format';
 
 type SaveFeedback = 'success' | 'permission' | 'error' | null;
 type TicketFilter = 'ALL' | MyTicket['status'];
@@ -65,6 +69,13 @@ function normalizeEventTitle(value: string): string {
 export default function TicketsScreen() {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const web = Platform.OS === 'web';
+  const split = web && width >= DESKTOP_BREAKPOINT;
+  const [selectedTicketId, setSelectedTicketId] = useState<string>();
+  const rowRefs = useRef(new Map<string, View>());
+  const backRef = useRef<View>(null);
+  const scrollRef = useRef<ScrollView>(null);
   const colorScheme = useColorScheme() ?? 'light';
   const tokens = useTokens();
   const queryClient = useQueryClient();
@@ -94,6 +105,13 @@ export default function TicketsScreen() {
     queryKey: ticketsKeys.mine(),
     queryFn: getMyTickets,
   });
+
+  const artworkQuery = useQuery({
+    queryKey: eventsKeys.list(),
+    queryFn: () => listEvents(),
+    enabled: web && Boolean(ticketsQuery.data?.length),
+  });
+  const artwork = useMemo(() => new Map(artworkQuery.data?.map(event => [event.id, event.coverImageUrl])), [artworkQuery.data]);
 
   const cancelOrder = useMutation({
     mutationFn: cancelPendingOrder,
@@ -142,7 +160,11 @@ export default function TicketsScreen() {
   }, [pendingOrdersQuery.data, queryClient]);
 
   const normalizedQuery = normalizeEventTitle(query);
-  const tickets = useMemo(() => ticketsQuery.data ?? [], [ticketsQuery.data]);
+  const tickets = useMemo(() => [...(ticketsQuery.data ?? [])].sort((a, b) => {
+    const upcoming = (ticket: MyTicket) =>
+      Number(ticket.status === 'ISSUED' && Date.parse(ticket.eventStartAt) >= Date.now());
+    return upcoming(b) - upcoming(a);
+  }), [ticketsQuery.data]);
   const pendingOrders = useMemo(
     () =>
       (pendingOrdersQuery.data ?? []).filter(
@@ -172,7 +194,21 @@ export default function TicketsScreen() {
     [filter, matchingTickets],
   );
 
+  const selected = filteredTickets.find(ticket => ticket.id === selectedTicketId) ?? filteredTickets[0];
+  const mobileDetail = web && !split && active ? tickets.find(ticket => ticket.id === active.id) : undefined;
+
+  useEffect(() => {
+    if (mobileDetail) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+      backRef.current?.focus();
+    }
+  }, [mobileDetail]);
+
   function openTicket(ticket: MyTicket) {
+    if (split) {
+      setSelectedTicketId(ticket.id);
+      return;
+    }
     setSaveFeedback(null);
     setActive(ticket);
   }
@@ -181,6 +217,7 @@ export default function TicketsScreen() {
     if (isSaving) return;
     setSaveFeedback(null);
     setActive(null);
+    if (mobileDetail) requestAnimationFrame(() => rowRefs.current.get(mobileDetail.id)?.focus());
   }
 
   async function saveTicketImage() {
@@ -217,249 +254,236 @@ export default function TicketsScreen() {
   return (
     <View className="flex-1 bg-surface">
       <ScrollView
-        className="w-full max-w-content flex-1 self-center"
-        contentContainerClassName="px-container-padding gap-4"
-        contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}
+        ref={scrollRef}
+        className={split ? 'w-full max-w-wide flex-1 self-center' : 'w-full max-w-content flex-1 self-center'}
+        contentContainerClassName="gap-4 px-container-padding"
+        contentContainerStyle={{ paddingTop: insets.top + (split ? 32 : 20), paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="font-bold text-headline-md text-on-surface">{t('tabs.tickets')}</Text>
-
-        <View className="h-touch-target-min flex-row items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4">
-          <MaterialIcons name="search" size={20} className="text-on-surface-variant" />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t('tickets.searchPlaceholder')}
-            placeholderTextColor={tokens['on-surface-variant']}
-            accessibilityLabel={t('tickets.searchPlaceholder')}
-            returnKeyType="search"
-            textAlignVertical="center"
-            className="h-full min-w-0 flex-1 py-0 font-sans text-body-md text-on-surface"
-          />
-          {query ? (
-            <Pressable
-              accessibilityLabel={t('tickets.clearSearch')}
-              accessibilityRole="button"
-              className="h-9 w-9 items-center justify-center rounded-full active:bg-surface-container-high"
-              onPress={() => setQuery('')}
-            >
-              <MaterialIcons name="close" size={20} className="text-on-surface-variant" />
-            </Pressable>
-          ) : null}
-        </View>
-
-        {cancelError ? (
-          <View
-            accessibilityRole="alert"
-            className="flex-row items-start gap-2 rounded-lg bg-error-container p-3"
-          >
-            <MaterialIcons
-              name="error-outline"
-              size={20}
-              className="text-on-error-container"
-            />
-            <Text className="min-w-0 flex-1 font-sans text-label-md text-on-error-container">
-              {cancelError}
-            </Text>
-            <Pressable
-              accessibilityLabel={t('tickets.close')}
-              accessibilityRole="button"
-              className="h-8 w-8 items-center justify-center rounded-full active:bg-error/10"
-              onPress={() => setCancelError(null)}
-            >
-              <MaterialIcons
-                name="close"
-                size={18}
-                className="text-on-error-container"
+        {mobileDetail ? (
+          <Pressable ref={backRef} accessibilityRole="button" onPress={closeTicket} className="min-h-11 flex-row items-center gap-2 self-start">
+            <MaterialIcons name="arrow-back" size={19} className="text-primary" />
+            <Text className="font-semibold text-label-md text-primary">{t('tickets.backToList')}</Text>
+          </Pressable>
+        ) : (
+          <Text accessibilityRole="header" className={split ? 'font-display text-display-xl text-on-surface' : 'font-display text-display-lg text-on-surface'}>{t('tabs.tickets')}</Text>
+        )}
+        <View className={split ? 'flex-row items-start gap-7' : 'gap-4'}>
+          <View className={mobileDetail ? 'hidden' : split ? 'min-w-0 flex-[0.88] gap-4' : 'gap-4'}>
+            <View className="h-touch-target-min flex-row items-center gap-2 rounded-ctl border border-outline bg-surface-container-lowest px-4">
+              <MaterialIcons name="search" size={20} className="text-on-surface-variant" />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={t('tickets.searchPlaceholder')}
+                placeholderTextColor={tokens['on-surface-variant']}
+                accessibilityLabel={t('tickets.searchPlaceholder')}
+                returnKeyType="search"
+                textAlignVertical="center"
+                className="h-full min-w-0 flex-1 py-0 font-sans text-body-md text-on-surface"
               />
-            </Pressable>
-          </View>
-        ) : null}
+              {query ? (
+                <Pressable
+                  accessibilityLabel={t('tickets.clearSearch')}
+                  accessibilityRole="button"
+                  className="h-9 w-9 items-center justify-center rounded-full active:bg-surface-container-high"
+                  onPress={() => setQuery('')}
+                >
+                  <MaterialIcons name="close" size={20} className="text-on-surface-variant" />
+                </Pressable>
+              ) : null}
+            </View>
 
-        {pendingOrdersQuery.isPending ? (
-          <View className="items-center gap-2 py-4">
-            <ActivityIndicator className="text-primary" />
-            <Text className="font-sans text-label-md text-on-surface-variant">
-              {t('tickets.pending.loading')}
-            </Text>
-          </View>
-        ) : pendingOrdersQuery.isError ? (
-          <View className="gap-3 rounded-xl border border-error/30 bg-error-container p-4">
-            <View className="flex-row items-start gap-2">
-              <MaterialIcons name="cloud-off" size={20} className="text-on-error-container" />
-              <View className="min-w-0 flex-1 gap-1">
-                <Text className="font-semibold text-body-md text-on-error-container">
-                  {t('tickets.pending.loadErrorTitle')}
+            {cancelError ? (
+              <View
+                accessibilityRole="alert"
+                className="flex-row items-start gap-2 rounded-lg bg-error-container p-3"
+              >
+                <MaterialIcons
+                  name="error-outline"
+                  size={20}
+                  className="text-on-error-container"
+                />
+                <Text className="min-w-0 flex-1 font-sans text-label-md text-on-error-container">
+                  {cancelError}
                 </Text>
-                <Text className="font-sans text-label-md text-on-error-container">
-                  {toUserMessage(pendingOrdersQuery.error, t)}
+                <Pressable
+                  accessibilityLabel={t('tickets.close')}
+                  accessibilityRole="button"
+                  className="h-8 w-8 items-center justify-center rounded-full active:bg-error/10"
+                  onPress={() => setCancelError(null)}
+                >
+                  <MaterialIcons
+                    name="close"
+                    size={18}
+                    className="text-on-error-container"
+                  />
+                </Pressable>
+              </View>
+            ) : null}
+
+            {pendingOrdersQuery.isPending ? (
+              <View className="items-center gap-2 py-4">
+                <ActivityIndicator className="text-primary" />
+                <Text className="font-sans text-label-md text-on-surface-variant">
+                  {t('tickets.pending.loading')}
                 </Text>
               </View>
-            </View>
-            <Button
-              variant="outline"
-              label={t('common.retry')}
-              onPress={() => void pendingOrdersQuery.refetch()}
-            />
-          </View>
-        ) : matchingPendingOrders.length ? (
-          <PendingOrderCarousel
-            orders={matchingPendingOrders}
-            now={now}
-            onContinue={(order) =>
-              router.push({
-                pathname: '/order/[id]',
-                params: { id: order.id },
-              })
-            }
-            onCancel={(order) => {
-              setCancelError(null);
-              setCancelTarget(order);
-            }}
-          />
-        ) : null}
-
-        <ScrollView
-          horizontal
-          contentContainerClassName="gap-2"
-          showsHorizontalScrollIndicator={false}
-        >
-          {FILTERS.map((item) => {
-            const selected = filter === item.value;
-            return (
-              <Pressable
-                key={item.value}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                className={[
-                  'h-touch-target-min items-center justify-center rounded-full border px-4',
-                  selected
-                    ? 'border-primary bg-primary'
-                    : 'border-outline-variant bg-surface-container-lowest',
-                ].join(' ')}
-                onPress={() => setFilter(item.value)}
-              >
-                <Text
-                  className={[
-                    'font-semibold text-label-md',
-                    selected ? 'text-on-primary' : 'text-on-surface-variant',
-                  ].join(' ')}
-                >
-                  {t(`tickets.filters.${item.label}`)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        {ticketsQuery.isPending ? (
-          <View className="items-center py-8">
-            <ActivityIndicator className="text-primary" />
-          </View>
-        ) : ticketsQuery.isError ? (
-          <EmptyState
-            icon="cloud-off"
-            title={t('tickets.loadErrorTitle')}
-            description={toUserMessage(ticketsQuery.error, t)}
-            action={
-              <Button
-                label={t('common.retry')}
-                onPress={() => void ticketsQuery.refetch()}
-              />
-            }
-          />
-        ) : filteredTickets.length ? (
-          filteredTickets.map((ticket) => {
-            return (
-              <Pressable
-                key={ticket.id}
-                accessibilityLabel={t('tickets.openQrForEvent', {
-                  event: ticket.eventTitle,
-                })}
-                accessibilityRole="button"
-                onPress={() => openTicket(ticket)}
-                className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest active:bg-surface-container-low"
-              >
-                <View className="gap-3 p-4">
-                  <TicketStatusBadge
-                    status={ticket.status}
-                    label={t(`tickets.status.${ticket.status.toLowerCase()}`)}
-                  />
-
-                  <Text
-                    numberOfLines={2}
-                    className="font-semibold text-body-lg text-on-surface"
-                  >
-                    {ticket.eventTitle}
-                  </Text>
-
-                  <View className="gap-2">
-                    <View className="flex-row items-start gap-2">
-                      <MaterialIcons name="event" size={19} className="text-primary" />
-                      <Text className="flex-1 font-sans text-label-md text-on-surface-variant">
-                        {formatDateTime(ticket.eventStartAt, i18n.language)}
-                      </Text>
-                    </View>
-                    <View className="flex-row items-start gap-2">
-                      <MaterialIcons name="location-on" size={19} className="text-primary" />
-                      <Text
-                        numberOfLines={2}
-                        className="flex-1 font-sans text-label-md text-on-surface-variant"
-                      >
-                        {ticket.eventVenue}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-
-                <View className="min-h-touch-target-min flex-row items-center justify-between gap-3 border-t border-outline-variant px-4 py-2">
-                  <Text
-                    numberOfLines={1}
-                    className="min-w-0 flex-1 font-medium text-label-md text-on-surface"
-                  >
-                    {ticket.ticketTypeName}
-                  </Text>
-                  <View className="flex-row items-center gap-2">
-                    <MaterialIcons name="qr-code-2" size={20} className="text-primary" />
-                    <Text className="font-semibold text-label-md text-primary">
-                      {t('tickets.viewQr')}
+            ) : pendingOrdersQuery.isError ? (
+              <View className="gap-3 rounded-xl border border-error/30 bg-error-container p-4">
+                <View className="flex-row items-start gap-2">
+                  <MaterialIcons name="cloud-off" size={20} className="text-on-error-container" />
+                  <View className="min-w-0 flex-1 gap-1">
+                    <Text className="font-semibold text-body-md text-on-error-container">
+                      {t('tickets.pending.loadErrorTitle')}
+                    </Text>
+                    <Text className="font-sans text-label-md text-on-error-container">
+                      {toUserMessage(pendingOrdersQuery.error, t)}
                     </Text>
                   </View>
                 </View>
-              </Pressable>
-            );
-          })
-        ) : normalizedQuery && matchingPendingOrders.length === 0 ? (
-          <EmptyState
-            icon="search-off"
-            title={t('tickets.noResultsTitle')}
-            description={t('tickets.noResultsDescription')}
-          />
-        ) : normalizedQuery ? null : tickets.length === 0 && pendingOrders.length ? null : tickets.length === 0 ? (
-          <EmptyState
-            icon="confirmation-number"
-            title={t('tickets.emptyTitle')}
-            description={t('tickets.emptyDescription')}
-            action={
-              <Button
-                variant="outline"
-                label={t('tickets.emptyAction')}
-                onPress={() => router.replace('/')}
+                <Button
+                  variant="outline"
+                  label={t('common.retry')}
+                  onPress={() => void pendingOrdersQuery.refetch()}
+                />
+              </View>
+            ) : matchingPendingOrders.length ? (
+              <PendingOrderCarousel
+                orders={matchingPendingOrders}
+                now={now}
+                onContinue={(order) =>
+                  router.push({
+                    pathname: '/order/[id]',
+                    params: { id: order.id },
+                  })
+                }
+                onCancel={(order) => {
+                  setCancelError(null);
+                  setCancelTarget(order);
+                }}
               />
-            }
-          />
-        ) : (
-          <EmptyState
-            icon="filter-list-off"
-            title={t('tickets.filterEmptyTitle')}
-            description={t('tickets.filterEmptyDescription')}
-          />
-        )}
+            ) : null}
+
+            <ScrollView
+              horizontal
+              contentContainerClassName="gap-2 border-b border-outline-variant sm:gap-4"
+              showsHorizontalScrollIndicator={false}
+            >
+              {FILTERS.map((item) => {
+                const selected = filter === item.value;
+                return (
+                  <Pressable
+                    key={item.value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    aria-pressed={selected}
+                    className={[
+                      'h-touch-target-min min-w-11 items-center justify-center border-b-2 px-1',
+                      selected
+                        ? 'border-primary'
+                        : 'border-transparent',
+                    ].join(' ')}
+                    onPress={() => setFilter(item.value)}
+                  >
+                    <Text
+                      className={[
+                        'font-semibold text-label-md',
+                        selected ? 'text-on-surface' : 'text-on-surface-variant',
+                      ].join(' ')}
+                    >
+                      {t(`tickets.filters.${item.label}`)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            {ticketsQuery.isPending ? (
+              <View className="items-center py-8">
+                <ActivityIndicator className="text-primary" />
+              </View>
+            ) : ticketsQuery.isError ? (
+              <EmptyState
+                icon="cloud-off"
+                title={t('tickets.loadErrorTitle')}
+                description={toUserMessage(ticketsQuery.error, t)}
+                action={
+                  <Button
+                    label={t('common.retry')}
+                    onPress={() => void ticketsQuery.refetch()}
+                  />
+                }
+              />
+            ) : filteredTickets.length ? (
+              <View>
+                <Text className="pb-2 font-sans text-xs text-on-surface-variant">{t('order.yourTickets', { count: filteredTickets.length })}</Text>
+                {filteredTickets.map((ticket) => {
+                  const isSelected = split && ticket.id === selected?.id;
+                  const label = ticket.status === 'ISSUED' ? t('tickets.openQrForEvent', { event: ticket.eventTitle }) : t('tickets.detailsForEvent', { event: ticket.eventTitle });
+                  return (
+                    <Pressable
+                      key={ticket.id}
+                      ref={(node) => { if (node) rowRefs.current.set(ticket.id, node); else rowRefs.current.delete(ticket.id); }}
+                      accessibilityLabel={`${label}, ${ticket.ticketTypeName}, ${ticket.code}`}
+                      accessibilityRole="button"
+                      accessibilityState={split ? { selected: isSelected } : undefined}
+                        aria-pressed={split ? isSelected : undefined}
+                      onPress={() => openTicket(ticket)}
+                      className={`min-h-[84px] flex-row items-center gap-2.5 rounded-ctl border px-2.5 py-3 active:bg-surface-container ${isSelected ? 'border-primary bg-primary-container' : 'border-transparent border-b-outline-variant'}`}
+                    >
+                      <TicketArtwork uri={artwork.get(ticket.eventId)} date={ticket.eventStartAt} thumbnail />
+                      <View className="min-w-0 flex-1 gap-0.5">
+                        <Text className="font-semibold text-label-md text-on-surface">{ticket.eventTitle}</Text>
+                        <Text className="font-sans text-xs text-on-surface-variant">{formatDayMonth(ticket.eventStartAt, i18n.language)} {' · '} {ticket.ticketTypeName}</Text>
+                        <Text className="font-mono text-xs text-secondary">{ticket.code}</Text>
+                      </View>
+                      <View className="max-w-[28%]">
+                        <TicketStatusBadge status={ticket.status} label={t(`tickets.status.${ticket.status.toLowerCase()}`)} quiet />
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : normalizedQuery && matchingPendingOrders.length === 0 ? (
+              <EmptyState
+                icon="search-off"
+                title={t('tickets.noResultsTitle')}
+                description={t('tickets.noResultsDescription')}
+              />
+            ) : normalizedQuery ? null : tickets.length === 0 && pendingOrders.length ? null : tickets.length === 0 ? (
+              <EmptyState
+                icon="confirmation-number"
+                title={t('tickets.emptyTitle')}
+                description={t('tickets.emptyDescription')}
+                action={
+                  <Button
+                    variant="outline"
+                    label={t('tickets.emptyAction')}
+                    onPress={() => router.replace('/')}
+                  />
+                }
+              />
+            ) : (
+              <EmptyState
+                icon="filter-list-off"
+                title={t('tickets.filterEmptyTitle')}
+                description={t('tickets.filterEmptyDescription')}
+              />
+            )}
+          </View>
+          {split && selected ? (
+            <View className="min-w-0 flex-[1.42]">
+              <AdmissionTicket ticket={selected} poster={artwork.get(selected.eventId)} split />
+            </View>
+          ) : null}
+          {mobileDetail ? <AdmissionTicket ticket={mobileDetail} poster={artwork.get(mobileDetail.eventId)} /> : null}
+        </View>
       </ScrollView>
 
       <Modal
-        visible={active !== null}
+        visible={!web && active !== null}
         transparent
         animationType="fade"
         statusBarTranslucent

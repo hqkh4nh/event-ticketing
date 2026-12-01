@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { Chip } from '@/components/ui/chip';
 import { NumericText } from '@/components/ui/numeric-text';
 import type { EventSummary } from '@/lib/api/events';
 import { formatDayMonth, formatVndAmount } from '@/lib/format';
@@ -34,8 +33,8 @@ export function CompactEventCard({ event }: CompactEventCardProps) {
   return (
     <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
       <Pressable accessibilityRole="button" className="w-[260px] active:opacity-80">
-        <View className="overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest">
-          <View style={{ aspectRatio: 16 / 9 }}>
+        <View className="overflow-hidden border-b border-outline-variant">
+          <View className="overflow-hidden rounded-lg" style={{ aspectRatio: 16 / 9 }}>
             {showPoster ? (
               <Image
                 contentFit="cover"
@@ -51,10 +50,8 @@ export function CompactEventCard({ event }: CompactEventCardProps) {
             )}
           </View>
 
-          <View className="gap-2 p-3">
-            <Chip tone="primary" label={t(`event.category.${event.category}`)} />
-
-            <Text numberOfLines={2} className="min-h-12 font-semibold text-body-md text-on-surface">
+          <View className="gap-1 py-3">
+            <Text numberOfLines={2} className="font-semibold text-body-md text-on-surface">
               {event.title}
             </Text>
 
@@ -65,7 +62,7 @@ export function CompactEventCard({ event }: CompactEventCardProps) {
               </Text>
             </View>
 
-            <NumericText numberOfLines={1} className="font-semibold text-label-md text-primary">
+            <NumericText numberOfLines={1} className="font-semibold text-label-md text-on-surface">
               {priceLabel}
             </NumericText>
           </View>

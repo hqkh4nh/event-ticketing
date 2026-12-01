@@ -8,6 +8,7 @@ import { AdminPaymentReviewCard } from '@/components/admin/admin-payment-review-
 import { Button } from '@/components/ui/button';
 import { DetailScreenShell } from '@/components/ui/detail-screen-shell';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ReviewWorkspace } from '@/components/ui/review-workspace';
 import { PromptDialog } from '@/components/ui/prompt-dialog';
 import { TextField } from '@/components/ui/text-field';
 import { toUserMessage } from '@/lib/api/error-message';
@@ -61,6 +62,7 @@ export default function AdminPaymentReviewScreen() {
 
   return (
     <DetailScreenShell
+      wide
       title={t('admin.paymentReviews.title')}
       description={t('admin.paymentReviews.description')}
     >
@@ -128,8 +130,15 @@ export default function AdminPaymentReviewScreen() {
           }
         />
       ) : items.length ? (
-        <View className="gap-3">
-          {items.map((review) => (
+        <ReviewWorkspace
+          items={items}
+          scope={String(resolved)}
+          summarize={(review) => ({
+            id: review.id,
+            title: currency(review.amountVnd),
+            subtitle: formatDateTime(review.receivedAt, i18n.language),
+          })}
+          renderDetail={(review) => (
             <AdminPaymentReviewCard
               key={review.id}
               review={review}
@@ -177,8 +186,8 @@ export default function AdminPaymentReviewScreen() {
                 setPending(review);
               }}
             />
-          ))}
-        </View>
+          )}
+        />
       ) : (
         <EmptyState
           icon="task-alt"

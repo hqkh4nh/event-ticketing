@@ -1,11 +1,13 @@
 import { Tabs } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
 
 import {
   AppTabIcon,
   useAppTabScreenOptions,
 } from '@/components/navigation/app-tab-bar';
+import { OperationsRail } from '@/components/navigation/web-tab-bars';
 import {
   getUnreadNotificationCount,
   NOTIFICATIONS_POLL_INTERVAL_MS,
@@ -14,7 +16,7 @@ import {
 
 export default function OrganizerTabsLayout() {
   const { t } = useTranslation();
-  const screenOptions = useAppTabScreenOptions();
+  const screenOptions = useAppTabScreenOptions(true);
   const unreadQuery = useQuery({
     queryKey: notificationsKeys.unread(),
     queryFn: getUnreadNotificationCount,
@@ -25,7 +27,7 @@ export default function OrganizerTabsLayout() {
   const unreadCount = unreadQuery.data?.count;
 
   return (
-    <Tabs screenOptions={screenOptions}>
+    <Tabs screenOptions={screenOptions} tabBar={Platform.OS === 'web' && screenOptions.tabBarPosition === 'left' ? (props) => <OperationsRail role="ORGANIZER" {...props} /> : undefined}>
       <Tabs.Screen
         name="index"
         options={{

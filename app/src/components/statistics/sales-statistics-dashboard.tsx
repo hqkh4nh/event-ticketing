@@ -5,7 +5,6 @@ import {
   Pressable,
   Text,
   View,
-  type ViewProps,
 } from 'react-native';
 
 import { EmptyState } from '@/components/ui/empty-state';
@@ -42,34 +41,30 @@ export function SalesStatisticsDashboard({
           title={t('statistics.summaryTitle')}
           description={t('statistics.allTime')}
         />
-        <View className="flex-row flex-wrap justify-between gap-y-3">
+        <View className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
           <MetricCard
             icon="account-balance-wallet"
             label={t('statistics.metrics.revenue')}
             value={currency(data.summary.paidRevenueVnd)}
             tone="primary"
-            style={{ width: '48.5%' }}
           />
           <MetricCard
             icon="confirmation-number"
             label={t('statistics.metrics.tickets')}
             value={formatVndAmount(data.summary.ticketsSold, i18n.language)}
             tone="success"
-            style={{ width: '48.5%' }}
           />
           <MetricCard
             icon="receipt-long"
             label={t('statistics.metrics.orders')}
             value={formatVndAmount(data.summary.paidOrders, i18n.language)}
             tone="warning"
-            style={{ width: '48.5%' }}
           />
           <MetricCard
             icon="event-available"
             label={t('statistics.metrics.events')}
             value={formatVndAmount(data.summary.publishedEvents, i18n.language)}
             tone="primary"
-            style={{ width: '48.5%' }}
           />
         </View>
       </View>
@@ -101,13 +96,11 @@ function MetricCard({
   label,
   value,
   tone,
-  style,
 }: {
   icon: MetricIcon;
   label: string;
   value: string;
   tone: 'primary' | 'success' | 'warning';
-  style?: ViewProps['style'];
 }) {
   const colors = {
     primary: ['bg-primary-container', 'text-on-primary-container'],
@@ -117,27 +110,17 @@ function MetricCard({
 
   return (
     <View
-      className="min-h-36 justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-4"
-      style={style}
+      className="min-h-16 flex-row flex-wrap items-center gap-3 border-b border-outline-variant px-4 py-3"
     >
       <View
         className={`h-10 w-10 items-center justify-center rounded-lg ${colors[0]}`}
       >
         <MaterialIcons name={icon} size={21} className={colors[1]} />
       </View>
-      <View className="gap-1">
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.68}
-          className="font-bold text-numeric-lg text-on-surface"
-        >
-          {value}
-        </Text>
-        <Text className="font-medium text-label-sm text-on-surface-variant">
-          {label}
-        </Text>
-      </View>
+      <Text className="min-w-24 flex-1 font-medium text-label-md text-on-surface-variant">{label}</Text>
+      <Text style={{ fontVariant: ['tabular-nums'] }} className="font-bold text-headline-md text-on-surface">
+        {value}
+      </Text>
     </View>
   );
 }
@@ -181,8 +164,8 @@ export function SalesTrendChart({
         description={t('statistics.last30Days')}
       />
       <View className="gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-        <View className="flex-row items-center justify-between gap-3">
-          <View className="min-w-0 flex-1 gap-0.5">
+        <View className="flex-row flex-wrap items-center justify-between gap-3">
+          <View className="min-w-[120px] flex-1 gap-0.5">
             <Text className="font-sans text-label-sm text-on-surface-variant">
               {t('statistics.periodTotal')}
             </Text>
@@ -194,7 +177,7 @@ export function SalesTrendChart({
               {formattedTotal}
             </Text>
           </View>
-          <View className="flex-row rounded-full bg-surface-container p-1">
+          <View className="max-w-full flex-row flex-wrap rounded-ctl bg-surface-container p-1">
             <ChartToggle
               selected={metric === 'revenue'}
               label={t('statistics.revenue')}
@@ -266,8 +249,9 @@ function ChartToggle({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      aria-pressed={selected}
       onPress={onPress}
-      className={`min-h-touch-target-min justify-center rounded-full px-3 ${selected ? 'bg-primary' : ''}`}
+      className={`min-h-touch-target-min justify-center rounded-ctl px-3 ${selected ? 'bg-primary' : 'hover:bg-surface-container-high active:bg-surface-container-lowest'}`}
     >
       <Text
         className={`font-semibold text-label-sm ${selected ? 'text-on-primary' : 'text-on-surface-variant'}`}
@@ -322,7 +306,7 @@ export function TopEventsSection({
                     })}
                   </Text>
                 </View>
-                <View className="max-w-32 items-end gap-1">
+                <View className="max-w-[42%] items-end gap-1">
                   <Text
                     numberOfLines={1}
                     adjustsFontSizeToFit

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ImagePickerField } from '@/components/ui/image-picker-field';
@@ -47,6 +47,7 @@ function createEmptyValues(): EventFormValues {
 }
 
 type Props = {
+  allowSidebar?: boolean;
   initial?: Partial<EventFormValues>;
   submitLabel: string;
   submitting: boolean;
@@ -61,6 +62,7 @@ export type EventCoverChange = {
 
 /** Shared create/edit form. Owns its field state and client-side validation. */
 export function EventForm({
+  allowSidebar = true,
   initial,
   submitLabel,
   submitting,
@@ -68,6 +70,9 @@ export function EventForm({
   onSubmit,
 }: Props) {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  const hasSidebar = allowSidebar && width >= 1024;
+  const sticky = hasSidebar && Platform.OS === 'web' ? ({ position: 'sticky', top: 16 } as unknown as ViewStyle) : undefined;
   const [values, setValues] = useState<EventFormValues>(() => ({
     ...createEmptyValues(),
     ...initial,
@@ -138,130 +143,156 @@ export function EventForm({
   }
 
   return (
-    <View className="gap-4">
-      <TextField
-        label={t('organizer.form.title')}
-        placeholder={t('organizer.form.titlePlaceholder')}
-        value={values.title}
-        onChangeText={(v) => set('title', v)}
-        error={errors.title}
-      />
-      <TextField
-        label={t('organizer.form.description')}
-        placeholder={t('organizer.form.descriptionPlaceholder')}
-        value={values.description}
-        onChangeText={(v) => set('description', v)}
-        error={errors.description}
-        multiline
-      />
-      <TextField
-        label={t('organizer.form.venue')}
-        placeholder={t('organizer.form.venuePlaceholder')}
-        value={values.venue}
-        onChangeText={(v) => set('venue', v)}
-        error={errors.venue}
-      />
-      <TextField
-        label={t('organizer.form.city')}
-        placeholder={t('organizer.form.cityPlaceholder')}
-        value={values.city}
-        onChangeText={(v) => set('city', v)}
-        error={errors.city}
-      />
-
-      <View className="gap-2">
-        <Text className="font-medium text-label-md text-on-surface-variant">
-          {t('organizer.form.category')}
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
-          {CATEGORIES.map((value) => {
-            const selected = values.category === value;
-            return (
-              <Pressable
-                key={value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                onPress={() => set('category', value)}
-                className={[
-                  'rounded-full border px-4 py-2',
-                  selected
-                    ? 'border-primary bg-primary-container'
-                    : 'border-outline',
-                ].join(' ')}
-              >
-                <Text
-                  className={[
-                    'font-medium text-label-md',
-                    selected
-                      ? 'text-on-primary-container'
-                      : 'text-on-surface-variant',
-                  ].join(' ')}
-                >
-                  {t(`event.category.${value}`)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
-      <View className="flex-row items-start gap-3">
-        <View className="min-w-0 flex-1">
-          <DateTimeField
-            label={t('organizer.form.startAt')}
-            helper={t('organizer.form.dateHint')}
-            value={values.startAt}
-            onChange={setStartAt}
-            error={errors.startAt}
-            disabled={submitting}
+    <View className={hasSidebar ? "flex-row items-start gap-8" : "gap-6"}>
+      <View className={hasSidebar ? "min-w-0 flex-1 gap-6" : "gap-6"}>
+        <View className="gap-4 border-b border-outline-variant pb-6">
+          <Text accessibilityRole="header" className="font-semibold text-headline-md text-on-surface">
+            {t('organizer.form.contentSection')}
+          </Text>
+          <TextField
+            label={t('organizer.form.title')}
+            placeholder={t('organizer.form.titlePlaceholder')}
+            value={values.title}
+            onChangeText={(v) => set('title', v)}
+            error={errors.title}
           />
-        </View>
-        <View className="min-w-0 flex-1">
-          <DateTimeField
-            label={t('organizer.form.endAt')}
-            helper={t('organizer.form.dateHint')}
-            value={values.endAt}
-            onChange={(v) => set('endAt', v)}
-            error={errors.endAt}
-            disabled={submitting}
+          <TextField
+            label={t('organizer.form.description')}
+            placeholder={t('organizer.form.descriptionPlaceholder')}
+            value={values.description}
+            onChangeText={(v) => set('description', v)}
+            error={errors.description}
+            multiline
           />
+          <View className="gap-2">
+            <Text className="font-medium text-label-md text-on-surface-variant">
+              {t('organizer.form.category')}
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {CATEGORIES.map((value) => {
+                const selected = values.category === value;
+                return (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    onPress={() => set('category', value)}
+                    className={[
+                      'min-h-touch-target-min justify-center rounded-ctl border px-4 py-2',
+                      selected
+                        ? 'border-primary bg-primary-container'
+                        : 'border-outline',
+                    ].join(' ')}
+                  >
+                    <Text
+                      className={[
+                        'font-medium text-label-md',
+                        selected
+                          ? 'text-on-primary-container'
+                          : 'text-on-surface-variant',
+                      ].join(' ')}
+                    >
+                      {t(`event.category.${value}`)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
         </View>
-      </View>
-      <View className="gap-2">
-        <Text className="font-medium text-label-md text-on-surface-variant">
-          {t('organizer.form.coverImage')}
-        </Text>
-        <ImagePickerField
-          variant="cover"
-          uri={
-            coverAsset?.uri ??
-            (removeExistingCover ? undefined : values.coverImageUrl)
-          }
-          disabled={submitting}
-          onPick={(asset) => {
-            setCoverAsset(asset);
-            setRemoveExistingCover(false);
-          }}
-          onRemove={
-            coverAsset || (!removeExistingCover && values.coverImageUrl)
-              ? removeCover
-              : undefined
-          }
-        />
-        <Text className="font-sans text-label-sm text-on-surface-variant">
-          {t('organizer.form.coverImageHint')}
-        </Text>
-      </View>
 
-      {serverError ? (
-        <View className="rounded-md bg-error-container px-4 py-3">
-          <Text className="font-sans text-label-md text-on-error-container">
-            {serverError}
+        <View className="gap-4 border-b border-outline-variant pb-6">
+          <Text accessibilityRole="header" className="font-semibold text-headline-md text-on-surface">
+            {t('organizer.form.scheduleSection')}
+          </Text>
+          <View className="gap-3 md:flex-row md:items-start">
+            <View className="min-w-0 md:flex-1">
+              <DateTimeField
+                label={t('organizer.form.startAt')}
+                helper={t('organizer.form.dateHint')}
+                value={values.startAt}
+                onChange={setStartAt}
+                error={errors.startAt}
+                disabled={submitting}
+              />
+            </View>
+            <View className="min-w-0 md:flex-1">
+              <DateTimeField
+                label={t('organizer.form.endAt')}
+                helper={t('organizer.form.dateHint')}
+                value={values.endAt}
+                onChange={(v) => set('endAt', v)}
+                error={errors.endAt}
+                disabled={submitting}
+              />
+            </View>
+          </View>
+        </View>
+
+        <View className="gap-4 border-b border-outline-variant pb-6">
+          <Text accessibilityRole="header" className="font-semibold text-headline-md text-on-surface">
+            {t('organizer.form.locationSection')}
+          </Text>
+          <View className="gap-3 md:flex-row">
+            <View className="min-w-0 md:flex-1">
+              <TextField
+                label={t('organizer.form.venue')}
+                placeholder={t('organizer.form.venuePlaceholder')}
+                value={values.venue}
+                onChangeText={(v) => set('venue', v)}
+                error={errors.venue}
+              />
+            </View>
+            <View className="min-w-0 md:flex-1">
+              <TextField
+                label={t('organizer.form.city')}
+                placeholder={t('organizer.form.cityPlaceholder')}
+                value={values.city}
+                onChangeText={(v) => set('city', v)}
+                error={errors.city}
+              />
+            </View>
+          </View>
+        </View>
+
+      </View>
+      <View style={sticky} className={hasSidebar ? "w-80 gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-4" : "gap-4"}>
+        <View className="gap-2">
+          <Text className="font-medium text-label-md text-on-surface-variant">
+            {t('organizer.form.coverImage')}
+          </Text>
+          <ImagePickerField
+            variant="cover"
+            uri={
+              coverAsset?.uri ??
+              (removeExistingCover ? undefined : values.coverImageUrl)
+            }
+            disabled={submitting}
+            onPick={(asset) => {
+              setCoverAsset(asset);
+              setRemoveExistingCover(false);
+            }}
+            onRemove={
+              coverAsset || (!removeExistingCover && values.coverImageUrl)
+                ? removeCover
+                : undefined
+            }
+          />
+          <Text className="font-sans text-label-sm text-on-surface-variant">
+            {t('organizer.form.coverImageHint')}
           </Text>
         </View>
-      ) : null}
 
-      <Button label={submitLabel} loading={submitting} onPress={submit} />
+        {serverError ? (
+          <View className="rounded-md bg-error-container px-4 py-3">
+            <Text className="font-sans text-label-md text-on-error-container">
+              {serverError}
+            </Text>
+          </View>
+        ) : null}
+
+        <Button label={submitLabel} loading={submitting} onPress={submit} />
+      </View>
     </View>
   );
 }

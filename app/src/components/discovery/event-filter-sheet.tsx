@@ -1,13 +1,15 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CategorySelector } from '@/components/discovery/category-selector';
 import { themes } from '@/design/themes';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import {
   DEFAULT_DISCOVERY_FILTERS,
+  type CategoryFilter,
   type DiscoveryFilters,
   type PriceFilter,
   type SortOption,
@@ -16,8 +18,9 @@ import {
 
 type EventFilterSheetProps = {
   visible: boolean;
+  category?: CategoryFilter;
   value: DiscoveryFilters;
-  onApply: (value: DiscoveryFilters) => void;
+  onApply: (value: DiscoveryFilters, category: CategoryFilter) => void;
   onClose: () => void;
 };
 
@@ -27,29 +30,36 @@ const SORT_OPTIONS: readonly SortOption[] = ['SOONEST', 'PRICE_ASC', 'PRICE_DESC
 
 export function EventFilterSheet({
   visible,
+  category,
   value,
   onApply,
   onClose,
 }: EventFilterSheetProps) {
   const { t } = useTranslation();
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const [draftCategory, setDraftCategory] = useState<CategoryFilter>(category ?? 'ALL');
   const [draft, setDraft] = useState<DiscoveryFilters>(value);
 
   useEffect(() => {
-    if (visible) setDraft(value);
-  }, [value, visible]);
+    if (visible) {
+      setDraft(value);
+      setDraftCategory(category ?? 'ALL');
+    }
+  }, [category, value, visible]);
 
   const reset = () => {
     setDraft(DEFAULT_DISCOVERY_FILTERS);
+    setDraftCategory('ALL');
   };
 
   const apply = () => {
-    onApply(draft);
+    onApply(draft, draftCategory);
     onClose();
   };
 
   return (
     <Modal
+      aria-label={t('home.filters.title')}
       animationType="fade"
       onRequestClose={onClose}
       statusBarTranslucent
@@ -58,8 +68,9 @@ export function EventFilterSheet({
     >
       <View className="flex-1 justify-end">
         <Pressable
-          accessibilityLabel={t('common.cancel')}
-          accessibilityRole="button"
+          aria-hidden
+          accessible={false}
+          tabIndex={-1}
           className="absolute inset-0 bg-black/50"
           onPress={onClose}
         />
@@ -85,27 +96,8 @@ export function EventFilterSheet({
           </View>
 
           <ScrollView className="shrink" contentContainerClassName="gap-6 px-container-padding py-5">
-            <FilterSection
-              label={t('home.filters.time.label')}
-              onSelect={(time) => setDraft((current) => ({ ...current, time }))}
-              options={TIME_OPTIONS}
-              selected={draft.time}
-              translationPrefix="home.filters.time"
-            />
-            <FilterSection
-              label={t('home.filters.price.label')}
-              onSelect={(price) => setDraft((current) => ({ ...current, price }))}
-              options={PRICE_OPTIONS}
-              selected={draft.price}
-              translationPrefix="home.filters.price"
-            />
-            <FilterSection
-              label={t('home.filters.sort.label')}
-              onSelect={(sort) => setDraft((current) => ({ ...current, sort }))}
-              options={SORT_OPTIONS}
-              selected={draft.sort}
-              translationPrefix="home.filters.sort"
-            />
+            {category !== undefined ? <CategorySelector value={draftCategory} onChange={setDraftCategory} wrap /> : null}
+            <DiscoveryFilterControls value={draft} onChange={setDraft} />
           </ScrollView>
 
           <View className="flex-row gap-3 border-t border-outline-variant px-container-padding py-3">
@@ -138,7 +130,27 @@ export function EventFilterSheet({
 
 type FilterValue = TimeFilter | PriceFilter | SortOption;
 
+export function DiscoveryFilterControls({
+  value,
+  onChange,
+  compact = false,
+}: {
+  value: DiscoveryFilters;
+  onChange: (value: DiscoveryFilters) => void;
+  compact?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <FilterSection compact={compact} label={t('home.filters.time.label')} onSelect={(time) => onChange({ ...value, time })} options={TIME_OPTIONS} selected={value.time} translationPrefix="home.filters.time" />
+      <FilterSection compact={compact} label={t('home.filters.price.label')} onSelect={(price) => onChange({ ...value, price })} options={PRICE_OPTIONS} selected={value.price} translationPrefix="home.filters.price" />
+      <FilterSection compact={compact} label={t('home.filters.sort.label')} onSelect={(sort) => onChange({ ...value, sort })} options={SORT_OPTIONS} selected={value.sort} translationPrefix="home.filters.sort" />
+    </>
+  );
+}
+
 type FilterSectionProps<TValue extends FilterValue> = {
+  compact: boolean;
   label: string;
   options: readonly TValue[];
   selected: TValue;
@@ -147,6 +159,7 @@ type FilterSectionProps<TValue extends FilterValue> = {
 };
 
 function FilterSection<TValue extends FilterValue>({
+  compact,
   label,
   onSelect,
   options,
@@ -157,44 +170,66 @@ function FilterSection<TValue extends FilterValue>({
 
   return (
     <View accessibilityLabel={label} accessibilityRole="radiogroup" className="gap-2">
-      <Text className="font-semibold text-body-lg text-on-surface">{label}</Text>
-      {options.map((option) => {
-        const isSelected = option === selected;
-        const optionLabel = t(`${translationPrefix}.${option}`);
+      <Text className={`font-semibold text-on-surface ${compact ? 'text-label-md' : 'text-body-lg'}`}>{label}</Text>
+      <View className={compact ? 'flex-row flex-wrap gap-1.5' : 'gap-2'}>
+        {options.map((option, index) => {
+          const isSelected = option === selected;
+          const optionLabel = t(`${translationPrefix}.${option}`);
+          const webKeyboard = Platform.OS === 'web' ? {
+            tabIndex: isSelected ? 0 as const : -1 as const,
+            onKeyDown(event: KeyboardEvent<HTMLElement>) {
+              if (event.key === ' ') {
+                event.preventDefault();
+                onSelect(option);
+                return;
+              }
+              const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
+                : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+              if (!direction) return;
+              event.preventDefault();
+              const next = (index + direction + options.length) % options.length;
+              onSelect(options[next]);
+              event.currentTarget.closest('[role="radiogroup"]')
+                ?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+            },
+          } : {};
 
-        return (
-          <Pressable
-            key={option}
-            accessibilityLabel={optionLabel}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
-            className={[
-              'min-h-touch-target-min flex-row items-center gap-3 rounded-lg border px-4 py-2 active:bg-surface-container',
-              isSelected
-                ? 'border-primary bg-primary-container'
-                : 'border-outline-variant bg-surface-container-lowest',
-            ].join(' ')}
-            onPress={() => onSelect(option)}
-          >
-            <View
+          return (
+            <Pressable
+              key={option}
+              accessibilityLabel={optionLabel}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: isSelected }}
+              aria-checked={isSelected}
+              {...webKeyboard}
               className={[
-                'h-5 w-5 items-center justify-center rounded-full border',
-                isSelected ? 'border-primary bg-primary' : 'border-outline',
+                `flex-row items-center rounded-ctl border active:bg-surface-container ${compact ? 'min-h-9 px-2 py-1' : 'min-h-touch-target-min gap-3 px-4 py-2'}`,
+                isSelected
+                  ? 'border-primary bg-primary-container'
+                  : 'border-outline-variant bg-surface-container-lowest',
               ].join(' ')}
+              onPress={() => onSelect(option)}
             >
-              {isSelected ? <MaterialIcons name="check" size={15} className="text-on-primary" /> : null}
-            </View>
-            <Text
-              className={[
-                'flex-1 font-medium text-body-md',
-                isSelected ? 'text-on-primary-container' : 'text-on-surface',
-              ].join(' ')}
-            >
-              {optionLabel}
-            </Text>
-          </Pressable>
-        );
-      })}
+              {!compact ? <View
+                className={[
+                  'h-5 w-5 items-center justify-center rounded-full border',
+                  isSelected ? 'border-primary bg-primary' : 'border-outline',
+                ].join(' ')}
+              >
+                {isSelected ? <MaterialIcons name="check" size={15} className="text-on-primary" /> : null}
+              </View> : null}
+              <Text
+                className={[
+                  compact ? 'font-medium text-xs' : 'flex-1 font-medium text-body-md',
+                  isSelected ? 'text-on-primary-container' : 'text-on-surface',
+                ].join(' ')}
+              >
+                {optionLabel}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }

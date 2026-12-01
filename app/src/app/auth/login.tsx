@@ -1,10 +1,9 @@
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View } from 'react-native';
 
-import { LogoMark } from '@/components/brand/logo-mark';
+import { AuthFrame } from '@/components/brand/auth-frame';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { login, updateMe } from '@/lib/api/auth';
@@ -58,85 +57,72 @@ export default function LoginScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface">
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-      >
-        <ScrollView
-          contentContainerClassName="flex-grow justify-center px-container-padding py-8"
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="w-full max-w-md self-center gap-8">
-            <View className="items-center gap-4">
-              <LogoMark size={64} />
-              <View className="items-center gap-1">
-                <Text className="font-bold text-display-sm text-on-surface">
-                  {t('auth.login.title')}
-                </Text>
-                <Text className="font-sans text-body-md text-on-surface-variant">
-                  {t('auth.login.subtitle')}
-                </Text>
-              </View>
-            </View>
+    <AuthFrame>
+      <View className="gap-5 border-b border-outline-variant pb-5">
+        <View className="gap-1">
+          <Text accessibilityRole="header" className="font-display text-display-lg text-on-surface">
+            {t('auth.login.title')}
+          </Text>
+          <Text className="font-sans text-body-md text-on-surface-variant">
+            {t('auth.login.subtitle')}
+          </Text>
+        </View>
+      </View>
 
-            <View className="gap-4">
-              <TextField
-                label={t('auth.field.email')}
-                placeholder={t('auth.field.emailPlaceholder')}
-                value={email}
-                onChangeText={setEmail}
-                error={errors.email}
-                autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
-                textContentType="emailAddress"
-              />
+      <View className="gap-4">
+        <TextField
+          label={t('auth.field.email')}
+          placeholder={t('auth.field.emailPlaceholder')}
+          value={email}
+          onChangeText={setEmail}
+          error={errors.email}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          textContentType="emailAddress"
+        />
 
-              <TextField
-                label={t('auth.field.password')}
-                placeholder={t('auth.field.passwordPlaceholder')}
-                value={password}
-                onChangeText={setPassword}
-                error={errors.password}
-                secureTextEntry
-                autoComplete="current-password"
-                textContentType="password"
-                onSubmitEditing={onSubmit}
-                returnKeyType="go"
-              />
+        <TextField
+          label={t('auth.field.password')}
+          placeholder={t('auth.field.passwordPlaceholder')}
+          value={password}
+          onChangeText={setPassword}
+          error={errors.password}
+          secureTextEntry
+          autoComplete="current-password"
+          textContentType="password"
+          onSubmitEditing={onSubmit}
+          returnKeyType="go"
+        />
 
-              {formError ? (
-                <View className="rounded-md bg-error-container px-4 py-3">
-                  <Text className="font-sans text-label-md text-on-error-container">
-                    {formError}
-                  </Text>
-                </View>
-              ) : null}
-
-              <Button label={t('auth.login.submit')} loading={loading} onPress={onSubmit} />
-            </View>
-
-            <View className="flex-row justify-center gap-1">
-              <Text className="font-sans text-body-md text-on-surface-variant">
-                {t('auth.login.noAccount')}
-              </Text>
-              <Link href="/auth/register" className="font-semibold text-body-md text-primary">
-                {t('auth.login.goRegister')}
-              </Link>
-            </View>
-
-            <View className="flex-row justify-center">
-              <Link
-                href="/auth/staff-connect"
-                className="font-semibold text-body-md text-primary"
-              >
-                {t('auth.login.goStaffConnect')}
-              </Link>
-            </View>
+        {formError ? (
+          <View accessibilityLiveRegion="polite" className="rounded-md bg-error-container px-4 py-3">
+            <Text className="font-sans text-label-md text-on-error-container">
+              {formError}
+            </Text>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        ) : null}
+
+        <Button label={t('auth.login.submit')} loading={loading} onPress={onSubmit} />
+      </View>
+
+      <View className="flex-row justify-center gap-1">
+        <Text className="font-sans text-body-md text-on-surface-variant">
+          {t('auth.login.noAccount')}
+        </Text>
+        <Link href="/auth/register" className="font-semibold text-body-md text-primary hover:underline">
+          {t('auth.login.goRegister')}
+        </Link>
+      </View>
+
+      <View className="flex-row justify-center">
+        <Link
+          href="/auth/staff-connect"
+          className="font-semibold text-body-md text-primary hover:underline"
+        >
+          {t('auth.login.goStaffConnect')}
+        </Link>
+      </View>
+    </AuthFrame>
   );
 }

@@ -109,7 +109,6 @@ export default function AdminAccountsScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <View className="w-full max-w-5xl flex-1 self-center">
         <AdminScreenHeader
-          eyebrow={t('admin.brand')}
           title={t('admin.accounts.title')}
           description={t('admin.accounts.description')}
         />
