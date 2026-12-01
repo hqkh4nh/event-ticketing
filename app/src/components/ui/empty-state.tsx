@@ -11,11 +11,11 @@ type Props = {
 export function EmptyState({ icon, title, description, action }: Props) {
   return (
     <View className="items-center gap-3 px-container-padding py-12">
-      <MaterialIcons name={icon} size={40} className="text-on-surface-variant" />
+      <MaterialIcons name={icon} size={32} className="text-on-surface-variant" />
 
-      <Text className="font-semibold text-headline-md text-on-surface">{title}</Text>
+      <Text accessibilityRole="header" className="text-center font-semibold text-headline-md text-on-surface">{title}</Text>
 
-      <Text className="max-w-content text-center font-sans text-label-md text-on-surface-variant">
+      <Text className="max-w-sm text-center font-sans text-label-md text-on-surface-variant">
         {description}
       </Text>
 

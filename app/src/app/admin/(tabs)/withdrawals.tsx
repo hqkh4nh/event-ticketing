@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdminScreenHeader } from '@/components/admin/admin-ui';
 import { AdminWithdrawalCard } from '@/components/admin/admin-withdrawal-card';
+import { ReviewWorkspace } from '@/components/ui/review-workspace';
 import { PromptDialog } from '@/components/ui/prompt-dialog';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -158,7 +159,6 @@ export default function AdminWithdrawalsScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <View className="w-full max-w-wide flex-1 self-center">
         <AdminScreenHeader
-          eyebrow={t('admin.brand')}
           title={t('admin.withdrawals.title')}
           description={t('admin.withdrawals.description')}
         />
@@ -310,8 +310,11 @@ export default function AdminWithdrawalsScreen() {
               }
             />
           ) : withdrawals.length ? (
-            <View className="flex-row flex-wrap justify-between gap-y-3">
-              {withdrawals.map((withdrawal) => {
+            <ReviewWorkspace
+              items={withdrawals}
+              scope={filter + query}
+              summarize={(withdrawal) => ({ id: withdrawal.id, title: withdrawal.organizerName, subtitle: currency(withdrawal.amountVnd) })}
+              renderDetail={(withdrawal) => {
                 const busy =
                   (approvalMutation.isPending &&
                     approvalMutation.variables === withdrawal.id) ||
@@ -321,7 +324,7 @@ export default function AdminWithdrawalsScreen() {
                     paymentMutation.variables?.id === withdrawal.id);
 
                 return (
-                  <View key={withdrawal.id} className="w-full md:w-[48%]">
+                  <View key={withdrawal.id} className="w-full">
                     <AdminWithdrawalCard
                       withdrawal={withdrawal}
                       busy={busy}
@@ -382,8 +385,8 @@ export default function AdminWithdrawalsScreen() {
                     />
                   </View>
                 );
-              })}
-            </View>
+              }}
+            />
           ) : (
             <EmptyState
               icon="account-balance-wallet"

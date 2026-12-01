@@ -32,7 +32,7 @@ import {
 import { createOrder, ordersKeys, ticketsKeys } from '@/lib/api/orders';
 import { formatDateTime, formatVndAmount } from '@/lib/format';
 
-const PHONE_POSTER_HEIGHT = 280;
+const PHONE_POSTER_HEIGHT = 208;
 const PANEL_WIDTH = 380;
 
 /**
@@ -57,6 +57,8 @@ export default function EventDetailScreen() {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [orderError, setOrderError] = useState<string | null>(null);
   const [orderErrorCode, setOrderErrorCode] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const ticketOffset = useRef(0);
   const requestId = useRef<string | null>(null);
   const eventId = Array.isArray(params.id) ? params.id[0] : (params.id ?? '');
   const isDesktop = width >= DESKTOP_BREAKPOINT;
@@ -204,10 +206,7 @@ export default function EventDetailScreen() {
       <Text className="font-sans text-label-md text-on-surface-variant">
         {t('event.total')}
       </Text>
-      {/* "Free" is a claim about the order, so it may only appear once
-          something is actually in it. With nothing selected the total is
-          zero, and zero is what it has to say. */}
-      <NumericText className="font-bold text-display-sm text-primary">
+      <NumericText className="font-bold text-display-sm text-on-surface">
         {selectedCount > 0 && total === 0
           ? t('event.free')
           : t('event.price', { price: formatVndAmount(total, i18n.language) })}
@@ -239,7 +238,7 @@ export default function EventDetailScreen() {
           <Pressable
             accessibilityLabel={t('event.back')}
             accessibilityRole="button"
-            className="min-h-touch-target-min flex-row items-center gap-1 self-start rounded-full pr-4 active:bg-surface-container"
+            className="min-h-touch-target-min flex-row items-center gap-1 self-start rounded-ctl border border-outline-variant px-3 active:bg-surface-container"
             onPress={goBack}
           >
             <MaterialIcons
@@ -256,14 +255,14 @@ export default function EventDetailScreen() {
             <View className="min-w-0 flex-1 gap-8">
               <View
                 className="overflow-hidden rounded-card border border-outline-variant"
-                style={{ aspectRatio: 16 / 9 }}
+                style={event.coverImageUrl ? { aspectRatio: 3 / 2 } : { height: 96 }}
               >
                 <EventPoster event={event} />
               </View>
 
               <View className="gap-4">
                 <EventTags event={event} />
-                <Text className="font-display text-display-lg text-on-surface">
+                <Text accessibilityRole="header" className="font-display text-display-lg text-on-surface">
                   {event.title}
                 </Text>
               </View>
@@ -290,7 +289,7 @@ export default function EventDetailScreen() {
                 {ticketPicker}
                 <View className="h-px bg-outline-variant" />
                 {orderErrorNotice}
-                {totalLine}
+                {selectedCount > 0 ? totalLine : null}
                 {buyButton}
               </View>
             </View>
@@ -303,8 +302,8 @@ export default function EventDetailScreen() {
   return (
     <View className="flex-1 bg-surface">
       <View className="w-full max-w-content flex-1 self-center">
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={{ height: PHONE_POSTER_HEIGHT }}>
+        <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false}>
+          <View style={{ height: event.coverImageUrl ? PHONE_POSTER_HEIGHT : 112 }}>
             <EventPoster event={event} />
           </View>
 
@@ -318,7 +317,7 @@ export default function EventDetailScreen() {
             <MaterialIcons name="arrow-back" size={22} className="text-on-surface" />
           </Pressable>
 
-          <View className="-mt-6 gap-6 rounded-t-xl bg-surface px-container-padding pb-8 pt-6">
+          <View className="-mt-6 gap-6 rounded-t-xl bg-surface px-container-padding pb-5 pt-6">
             <View className="gap-3">
               <EventTags event={event} />
               <Text className="font-display text-display-sm text-on-surface">
@@ -327,7 +326,13 @@ export default function EventDetailScreen() {
             </View>
 
             <EventFacts event={event} />
-
+          </View>
+          <View className="px-container-padding pb-6" onLayout={(e) => {
+            ticketOffset.current = e.nativeEvent.layout.y;
+          }}>
+            {ticketPicker}
+          </View>
+          <View className="px-container-padding pb-8">
             <View className="gap-3">
               <Text className="font-semibold text-headline-md text-on-surface">
                 {t('event.about')}
@@ -337,7 +342,6 @@ export default function EventDetailScreen() {
               </Text>
             </View>
 
-            {ticketPicker}
           </View>
         </ScrollView>
 
@@ -347,10 +351,16 @@ export default function EventDetailScreen() {
         >
           {orderErrorNotice}
 
-          <View className="flex-row items-center justify-between gap-4">
-            {totalLine}
-            {buyButton}
-          </View>
+          {selectedCount > 0 ? (
+            <View className="flex-row flex-wrap items-center justify-between gap-3">
+              {totalLine}
+              {buyButton}
+            </View>
+          ) : (
+            <Button label={t('event.chooseTickets')} onPress={() =>
+              scrollRef.current?.scrollTo({ y: ticketOffset.current, animated: false })
+            } />
+          )}
         </View>
       </View>
     </View>
@@ -360,8 +370,8 @@ export default function EventDetailScreen() {
 function EventPoster({ event }: { event: EventDetail }) {
   if (!event.coverImageUrl) {
     return (
-      <View className="h-full items-center justify-center bg-surface-container-low">
-        <MaterialIcons name="image-not-supported" size={40} className="text-outline" />
+      <View className="h-full items-center justify-center bg-secondary-container">
+        <MaterialIcons name="event-note" size={36} className="text-on-secondary-container" />
       </View>
     );
   }
@@ -382,9 +392,6 @@ function EventTags({ event }: { event: EventDetail }) {
   return (
     <View className="flex-row gap-2">
       <Chip label={t(`event.category.${event.category}`)} />
-      {event.featured ? (
-        <Chip label={t('event.hot')} tone="promo" icon="local-fire-department" />
-      ) : null}
     </View>
   );
 }
@@ -406,6 +413,13 @@ function EventFacts({ event }: { event: EventDetail }) {
       <InfoRow icon="place">
         <Text className="font-medium text-body-md text-on-surface">{event.venue}</Text>
       </InfoRow>
+      {event.ticketTypes.length > 0 ? (
+        <InfoRow icon="confirmation-number">
+          <NumericText className="font-semibold text-body-md text-on-surface">
+            {event.minPriceVnd === 0 ? t('event.free') : t('event.priceFrom', { price: formatVndAmount(event.minPriceVnd, i18n.language) })}
+          </NumericText>
+        </InfoRow>
+      ) : null}
     </View>
   );
 }
@@ -419,8 +433,8 @@ function InfoRow({
 }) {
   return (
     <View className="flex-row items-center gap-3">
-      <View className="h-10 w-10 items-center justify-center rounded bg-primary/10">
-        <MaterialIcons name={icon} size={20} className="text-primary" />
+      <View className="h-10 w-10 items-center justify-center rounded-ctl bg-secondary-container">
+        <MaterialIcons name={icon} size={20} className="text-on-secondary-container" />
       </View>
       <View className="flex-1">{children}</View>
     </View>
@@ -459,7 +473,7 @@ function TicketTypeRow({
       <View className="min-w-0 flex-1 gap-1">
         <Text className="font-semibold text-body-lg text-on-surface">{ticketType.name}</Text>
 
-        <NumericText className="font-medium text-body-md text-primary">
+        <NumericText className="font-semibold text-body-md text-on-surface">
           {ticketType.priceVnd === 0
             ? t('event.free')
             : t('event.price', { price: formatVndAmount(ticketType.priceVnd, i18n.language) })}

@@ -11,7 +11,7 @@ type Props = Omit<PressableProps, 'children'> & {
 
 const CONTAINER: Record<NonNullable<Props['variant']>, string> = {
   primary: 'bg-primary',
-  outline: 'border border-primary',
+  outline: 'border border-outline bg-surface-container-lowest',
   ghost: '',
 };
 
@@ -21,33 +21,38 @@ export function Button({
   loading = false,
   variant = 'primary',
   disabled,
+  className,
+  accessibilityState,
   ...props
 }: Props) {
   const isDisabled = disabled === true || loading;
-  const textTone = variant === 'primary' ? 'text-on-primary' : 'text-primary';
+  const unavailable = isDisabled && !loading;
+  const textTone = unavailable ? 'text-on-surface-variant'
+    : variant === 'primary' ? 'text-on-primary' : variant === 'outline' ? 'text-on-surface' : 'text-primary';
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      accessibilityLabel={label}
+      accessibilityState={{ ...accessibilityState, disabled: isDisabled, busy: loading }}
+      aria-busy={loading || undefined}
       disabled={isDisabled}
       className={[
-        'h-cta-height flex-row items-center justify-center gap-2 rounded-ctl px-6 active:scale-[0.98]',
-        CONTAINER[variant],
-        isDisabled ? 'opacity-40' : '',
+        'min-h-cta-height flex-row items-center justify-center gap-2 rounded-ctl px-4 py-2',
+        unavailable ? 'bg-surface-container' : CONTAINER[variant],
+        isDisabled ? '' : variant === 'primary'
+          ? 'hover:opacity-90 active:opacity-80'
+          : 'hover:bg-surface-container active:bg-surface-container-high',
+        className,
       ]
         .filter(Boolean)
         .join(' ')}
       {...props}
     >
-      {loading ? (
-        <ActivityIndicator className={textTone} />
-      ) : (
-        <>
-          {icon ? <MaterialIcons name={icon} size={20} className={textTone} /> : null}
-          <Text className={`font-semibold text-body-md ${textTone}`}>{label}</Text>
-        </>
-      )}
+      {loading ? <ActivityIndicator className={textTone} /> : icon ? (
+        <MaterialIcons name={icon} size={20} className={textTone} />
+      ) : null}
+      <Text className={`shrink text-center font-semibold text-body-md ${textTone}`}>{label}</Text>
     </Pressable>
   );
 }

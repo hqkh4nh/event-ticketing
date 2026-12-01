@@ -1,6 +1,13 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
 import type { MyTicket } from '@/lib/api/orders';
+
+const STATUS_ICONS = {
+  ISSUED: 'check-circle',
+  USED: 'history',
+  VOID: 'cancel',
+} as const;
 
 const STATUS_STYLES: Record<MyTicket['status'], { container: string; text: string }> = {
   // Valid tickets read as mint, not coral: coral is the brand/active colour,
@@ -22,14 +29,16 @@ const STATUS_STYLES: Record<MyTicket['status'], { container: string; text: strin
 type TicketStatusBadgeProps = {
   status: MyTicket['status'];
   label: string;
+  quiet?: boolean;
 };
 
-export function TicketStatusBadge({ status, label }: TicketStatusBadgeProps) {
+export function TicketStatusBadge({ status, label, quiet = false }: TicketStatusBadgeProps) {
   const style = STATUS_STYLES[status];
 
   return (
-    <View className={`self-start rounded-full px-3 py-1 ${style.container}`}>
-      <Text className={`font-medium text-label-sm ${style.text}`}>{label}</Text>
+    <View className={`flex-row items-center gap-1 self-start ${quiet ? '' : `rounded-ctl px-3 py-1 ${style.container}`}`}>
+      <MaterialIcons name={STATUS_ICONS[status]} size={15} className={style.text} />
+      <Text className={`shrink font-medium text-label-sm ${style.text}`}>{label}</Text>
     </View>
   );
 }

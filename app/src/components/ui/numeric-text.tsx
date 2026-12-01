@@ -14,13 +14,16 @@ export function NumericText({
   children,
   className,
   numberOfLines,
+  selectable,
 }: {
   children: ReactNode;
   className?: string;
   numberOfLines?: number;
+  selectable?: boolean;
 }) {
   return (
-    <Text style={styles.tabular} className={className} numberOfLines={numberOfLines}>
+    <Text style={styles.tabular} className={className} numberOfLines={numberOfLines}
+      selectable={selectable}>
       {children}
     </Text>
   );

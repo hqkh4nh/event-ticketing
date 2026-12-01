@@ -55,7 +55,8 @@ module.exports = {
     extend: {
       colors,
       fontSize: {
-        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em' }],
+        'display-xl': ['58px', { lineHeight: '64px', letterSpacing: '-0.035em' }],
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.025em' }],
         'display-sm': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em' }],
         'headline-md': ['20px', { lineHeight: '28px' }],
         'body-lg': ['18px', { lineHeight: '28px' }],
@@ -69,10 +70,8 @@ module.exports = {
         md: '0.75rem',
         lg: '1rem',
         xl: '1.5rem',
-        // Ember tier: cards 16, controls (button/input/small chip) 12,
-        // status badges + avatars full-pill.
-        card: '16px',
-        ctl: '12px',
+        card: '10px',
+        ctl: '8px',
         full: '9999px',
       },
       spacing: {
@@ -80,13 +79,13 @@ module.exports = {
         gutter: '16px',
         'touch-target-min': '48px',
         'cta-height': '52px',
-        'bottom-nav-height': '80px',
+        'bottom-nav-height': '72px',
       },
       maxWidth: {
         // Reading width for detail/form/ticket screens on desktop web.
         content: '800px',
         // Browse width for the Explore and management grids.
-        wide: '1200px',
+        wide: '1280px',
       },
       fontFamily: {
         sans: ['BeVietnamPro_400Regular'],

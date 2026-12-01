@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TicketQr } from '@/components/ticket/ticket-qr';
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { NumericText } from '@/components/ui/numeric-text';
+import { useTokens } from '@/hooks/use-tokens';
 import { toUserMessage } from '@/lib/api/error-message';
 import {
   cancelPendingOrder,
@@ -230,58 +231,42 @@ function PendingPayment({
   onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const tokens = useTokens();
   const payment = order.payment;
   if (!payment) return null;
 
   return (
     <View className="gap-4">
-      <View className="items-center gap-2">
-        <Text className="text-center font-bold text-headline-md text-on-surface">
+      <View className="flex-row flex-wrap justify-between gap-2 rounded-ctl bg-warning-container px-4 py-3">
+        <View className="flex-row items-center gap-2">
+          <ActivityIndicator color={tokens['on-warning-container']} />
+          <Text accessibilityLiveRegion="polite" className="shrink font-medium text-label-md text-on-warning-container">{t('order.waiting')}</Text>
+        </View>
+        <NumericText className="font-bold text-label-md text-on-warning-container">
+          {t('order.timeLeft', { time: formatCountdown(remainingMs) })}
+        </NumericText>
+      </View>
+      <View className="gap-2">
+        <Text accessibilityRole="header" className="font-display text-display-sm text-on-surface">
           {t('order.payTitle')}
         </Text>
-        <Text className="text-center font-sans text-body-md text-on-surface-variant">
+        <Text className="font-sans text-body-md text-on-surface-variant">
           {t('order.payBody')}
         </Text>
       </View>
 
-      <View className="items-center gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-5">
-        <Image
-          source={payment.qrImageUrl}
-          contentFit="contain"
-          style={{ width: 240, height: 240 }}
-        />
-        <View className="items-center gap-1">
-          <Text className="font-sans text-label-md text-on-surface-variant">
-            {t('order.amount')}
-          </Text>
-          <NumericText className="font-bold text-headline-md text-primary">
-            {t('event.price', { price: formatVndAmount(payment.amountVnd, i18n.language) })}
-          </NumericText>
+      <View className="gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-4 md:flex-row md:items-center">
+        <View className="min-w-0 gap-3 md:flex-1">
+          <TransferField label={t('order.amount')} value={String(payment.amountVnd)}
+            display={t('event.price', { price: formatVndAmount(payment.amountVnd, i18n.language) })} />
+          <View className="gap-1 border-t border-outline-variant pt-3">
+            <TransferField label={t('order.transferNote')} value={payment.transferCode} code />
+            <Text className="font-sans text-label-md text-on-surface-variant">{t('order.transferNoteHint')}</Text>
+          </View>
         </View>
-        <View className="w-full items-center gap-1 border-t border-outline-variant pt-3">
-          <Text className="font-sans text-label-md text-on-surface-variant">
-            {t('order.transferNote')}
-          </Text>
-          <NumericText className="font-semibold text-body-lg text-on-surface">
-            {payment.transferCode}
-          </NumericText>
-          <Text className="text-center font-sans text-label-sm text-on-surface-variant">
-            {t('order.transferNoteHint')}
-          </Text>
+        <View className="self-center rounded-ctl bg-white p-2">
+          <Image source={payment.qrImageUrl} contentFit="contain" style={{ width: 192, height: 192 }} />
         </View>
-      </View>
-
-      <View className="flex-row items-center justify-center gap-2">
-        <MaterialIcons name="schedule" size={18} className="text-on-surface-variant" />
-        <NumericText className="font-semibold text-body-lg text-on-surface">
-          {t('order.timeLeft', { time: formatCountdown(remainingMs) })}
-        </NumericText>
-      </View>
-      <View className="flex-row items-center justify-center gap-2">
-        <ActivityIndicator className="text-primary" />
-        <Text className="font-sans text-label-md text-on-surface-variant">
-          {t('order.waiting')}
-        </Text>
       </View>
       <Button
         icon="cancel"
@@ -289,6 +274,46 @@ function PendingPayment({
         label={t('order.cancelPending')}
         onPress={onCancel}
       />
+    </View>
+  );
+}
+
+function TransferField({ label, value, display, code = false }: {
+  label: string;
+  value: string;
+  display?: string;
+  code?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [feedback, setFeedback] = useState<'copied' | 'copyUnavailable'>();
+  const clipboard = Platform.OS === 'web' ? globalThis.navigator?.clipboard : undefined;
+
+  return (
+    <View className="flex-row flex-wrap items-center justify-between gap-2">
+      <View className="min-w-0 shrink gap-1">
+        <Text className="font-sans text-label-md text-on-surface-variant">{label}</Text>
+        <NumericText selectable className={code ? 'font-mono text-body-lg text-on-surface' : 'font-bold text-headline-md text-on-surface'}>
+          {display ?? value}
+        </NumericText>
+        {feedback ? (
+          <Text accessibilityLiveRegion="polite" className="font-sans text-label-md text-on-surface-variant">
+            {t(`order.${feedback}`)}
+          </Text>
+        ) : null}
+      </View>
+      {clipboard ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('order.copyField', { field: label })}
+          className="h-12 w-12 items-center justify-center rounded-ctl border border-outline active:bg-surface-container"
+          onPress={() => void clipboard.writeText(value).then(
+            () => setFeedback('copied'),
+            () => setFeedback('copyUnavailable'),
+          )}
+        >
+          <MaterialIcons name="content-copy" size={20} className="text-on-surface" />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -352,8 +377,8 @@ function PaidOrder({ order }: { order: OrderResponse }) {
   return (
     <>
       <View className="items-center gap-3">
-        <View className="h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <MaterialIcons name="check-circle" size={40} className="text-primary" />
+        <View className="h-16 w-16 items-center justify-center rounded-full bg-success-container">
+          <MaterialIcons name="check-circle" size={40} className="text-on-success-container" />
         </View>
         <Text className="text-center font-bold text-headline-md text-on-surface">
           {t('order.confirmedTitle')}

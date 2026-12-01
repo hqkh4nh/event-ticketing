@@ -159,7 +159,7 @@ export function NotificationCenterScreen() {
       <View className="w-full max-w-content flex-1 self-center">
         <View className="min-h-16 flex-row items-center justify-between gap-4 border-b border-outline-variant px-container-padding py-4">
           <View className="min-w-0 flex-1">
-            <Text className="font-bold text-display-sm text-on-surface">
+            <Text accessibilityRole="header" className="font-display text-display-sm text-on-surface lg:text-display-lg">
               {t('notifications.title')}
             </Text>
             {unreadCount > 0 ? (

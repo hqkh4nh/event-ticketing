@@ -28,20 +28,22 @@ export function AdminActionQueues({
   organizerQueue,
   eventQueue,
   paymentQueue,
+  withdrawalQueue,
   onOpenOrganizers,
   onOpenEvents,
   onOpenPayments,
+  onOpenWithdrawals,
 }: {
   organizerQueue: AdminQueueState;
   eventQueue: AdminQueueState;
   paymentQueue: AdminQueueState;
+  withdrawalQueue: AdminQueueState;
   onOpenOrganizers: () => void;
   onOpenEvents: () => void;
   onOpenPayments: () => void;
+  onOpenWithdrawals: () => void;
 }) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
-  const queueWidth = width >= 620 ? '48.5%' : '100%';
 
   return (
     <View className="gap-3">
@@ -49,13 +51,12 @@ export function AdminActionQueues({
         title={t('admin.overview.needsActionTitle')}
         description={t('admin.overview.needsActionDescription')}
       />
-      <View className="flex-row flex-wrap justify-between gap-y-3">
+        <View nativeID="admin-action-queues" className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
         <QueueCard
           icon="person-add-alt-1"
           title={t('admin.overview.pendingOrganizerQueueTitle')}
           description={t('admin.overview.pendingOrganizerQueueDescription')}
           state={organizerQueue}
-          style={{ width: queueWidth }}
           onOpen={onOpenOrganizers}
         />
         <QueueCard
@@ -63,16 +64,22 @@ export function AdminActionQueues({
           title={t('admin.overview.pendingEventQueueTitle')}
           description={t('admin.overview.pendingEventQueueDescription')}
           state={eventQueue}
-          style={{ width: queueWidth }}
           onOpen={onOpenEvents}
         />
-        <QueueCard
+<QueueCard
           icon="account-balance"
           title={t('admin.overview.paymentReviewQueueTitle')}
           description={t('admin.overview.paymentReviewQueueDescription')}
           state={paymentQueue}
-          style={{ width: queueWidth }}
           onOpen={onOpenPayments}
+        />
+        <QueueCard
+          icon="account-balance-wallet"
+          title={t('admin.tabs.withdrawals')}
+          description={t('admin.overview.withdrawalQueueDescription')}
+          state={withdrawalQueue}
+          onOpen={onOpenWithdrawals}
+            last
         />
       </View>
     </View>
@@ -128,19 +135,19 @@ export function AdminPlatformOverview({
       ) : statistics ? (
         <View className="gap-8">
           <View className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
-            <View className="flex-row items-center gap-3 border-b border-outline-variant bg-primary-container px-4 py-3">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary">
+            <View className="flex-row items-center gap-3 border-b border-outline-variant bg-secondary-container px-4 py-3">
+              <View className="h-10 w-10 items-center justify-center rounded-ctl bg-secondary">
                 <MaterialIcons
                   name="analytics"
                   size={21}
-                  className="text-on-primary"
+                  className="text-on-secondary"
                 />
               </View>
               <View className="min-w-0 flex-1">
-                <Text className="font-semibold text-body-md text-on-primary-container">
+                <Text className="font-semibold text-body-md text-on-secondary-container">
                   {t('admin.overview.platformPulse')}
                 </Text>
-                <Text className="font-sans text-label-sm text-on-primary-container">
+                <Text className="font-sans text-label-sm text-on-secondary-container">
                   {t('admin.overview.platformPulseDescription')}
                 </Text>
               </View>
@@ -150,7 +157,7 @@ export function AdminPlatformOverview({
                 icon="account-balance-wallet"
                 label={t('statistics.metrics.revenue')}
                 value={currency(statistics.summary.paidRevenueVnd)}
-                style={{ width: snapshotWidth }}
+                style={{ width: width < 760 ? '100%' : snapshotWidth }}
               />
               <SnapshotMetric
                 icon="confirmation-number"
@@ -204,34 +211,23 @@ function QueueCard({
   title,
   description,
   state,
-  style,
   onOpen,
+  last,
 }: {
   icon: IconName;
   title: string;
   description: string;
   state: AdminQueueState;
-  style?: ViewProps['style'];
   onOpen: () => void;
+  last?: boolean;
 }) {
   const { t } = useTranslation();
   const count = state.status === 'success' ? state.count : undefined;
-  const surface =
-    state.status === 'error'
-      ? 'border-error/40 bg-error-container'
-      : state.status === 'pending'
-        ? 'border-outline-variant bg-surface-container-lowest'
-        : state.count > 0
-          ? 'border-warning/50 bg-warning-container'
-          : 'border-success/40 bg-success-container';
-  const text =
-    state.status === 'error'
-      ? 'text-on-error-container'
-      : state.status === 'pending'
-        ? 'text-on-surface'
-        : state.count > 0
-          ? 'text-on-warning-container'
-          : 'text-on-success-container';
+  const text = state.status === 'error'
+    ? 'text-error'
+    : count
+      ? 'text-warning'
+      : 'text-on-surface-variant';
   const statusDescription =
     state.status === 'pending'
       ? t('admin.overview.queueLoading')
@@ -240,8 +236,7 @@ function QueueCard({
         : state.count === 0
           ? t('admin.overview.queueClear')
           : description;
-  const accessibilityStatus =
-    state.status === 'success' ? String(state.count) : statusDescription;
+  const accessibilityStatus = count ? String(count) : statusDescription;
 
   return (
     <Pressable
@@ -249,43 +244,21 @@ function QueueCard({
       accessibilityLabel={`${title}: ${accessibilityStatus}`}
       accessibilityState={{ busy: state.status === 'pending' }}
       onPress={state.status === 'error' ? state.onRetry : onOpen}
-      className={`min-h-36 justify-between gap-4 rounded-xl border p-4 active:opacity-80 ${surface}`}
-      style={style}
+      className={`min-h-14 flex-row items-center gap-3 px-4 py-3 hover:bg-surface-container active:bg-surface-container-high ${last ? '' : 'border-b border-outline-variant'}`}
     >
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="h-11 w-11 items-center justify-center rounded-lg bg-surface-container-lowest">
-          <MaterialIcons
-            name={state.status === 'error' ? 'cloud-off' : icon}
-            size={23}
-            className={text}
-          />
-        </View>
-        {state.status === 'pending' ? (
-          <ActivityIndicator className={text} />
-        ) : (
-          <Text className={`font-bold text-display-sm ${text}`}>
-            {count ?? '!'}
-          </Text>
-        )}
+      <MaterialIcons name={state.status === 'error' ? 'cloud-off' : icon} size={23} className={text} />
+      <View className="min-w-0 flex-1 gap-1">
+        <Text className="font-semibold text-body-md text-on-surface">{title}</Text>
+        {state.status !== 'pending' && count !== 0 ? (
+          <Text className="font-sans text-label-md text-on-surface-variant">{statusDescription}</Text>
+        ) : null}
       </View>
-      <View className="gap-1">
-        <Text className={`font-semibold text-body-md ${text}`}>{title}</Text>
-        <Text className={`font-sans text-label-sm ${text}`}>
-          {statusDescription}
-        </Text>
-        <View className="mt-1 min-h-11 flex-row items-center gap-1 self-start">
-          <Text className={`font-semibold text-label-md ${text}`}>
-            {state.status === 'error'
-              ? t('common.retry')
-              : t('admin.overview.reviewNow')}
-          </Text>
-          <MaterialIcons
-            name={state.status === 'error' ? 'refresh' : 'arrow-forward'}
-            size={17}
-            className={text}
-          />
-        </View>
-      </View>
+      {state.status === 'pending' ? (
+        <ActivityIndicator className={text} />
+      ) : count !== undefined ? (
+        <Text className={`font-bold text-headline-md ${text}`}>{count}</Text>
+      ) : null}
+      <MaterialIcons name={state.status === 'error' ? 'refresh' : 'chevron-right'} size={20} className={text} />
     </Pressable>
   );
 }
@@ -303,10 +276,10 @@ function SnapshotMetric({
 }) {
   return (
     <View
-      className="min-h-28 gap-3 rounded-lg bg-surface-container p-3"
+      className="min-h-24 gap-2 border-b border-outline-variant p-3"
       style={style}
     >
-      <MaterialIcons name={icon} size={20} className="text-primary" />
+      <MaterialIcons name={icon} size={18} className="text-on-surface-variant" />
       <View className="gap-0.5">
         <Text
           numberOfLines={1}

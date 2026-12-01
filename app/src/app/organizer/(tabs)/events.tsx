@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OrganizerEventDetail } from '@/components/organizer/organizer-event-detail';
 import { OrganizerEventCard } from '@/components/organizer/organizer-event-card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -25,13 +26,14 @@ import {
 import { toUserMessage } from '@/lib/api/error-message';
 
 type EventStatus = OrganizerEventSummary['status'];
-type EventFilter = 'ALL' | Exclude<EventStatus, 'HIDDEN'>;
+type EventFilter = 'ALL' | EventStatus;
 
 const FILTERS: EventFilter[] = [
   'ALL',
   'PENDING_REVIEW',
   'PUBLISHED',
   'DRAFT',
+  'HIDDEN',
   'CANCELLED',
 ];
 const EMPTY_EVENTS: OrganizerEventSummary[] = [];
@@ -63,10 +65,12 @@ export default function OrganizerEventsScreen() {
   const tokens = useTokens();
   const { width } = useWindowDimensions();
   const isWide = width >= 768;
-  const columns = isWide ? 2 : 1;
+  const split = width >= 1200;
+  const columns = isWide && !split ? 2 : 1;
   const isGrid = columns > 1;
   const [filter, setFilter] = useState<EventFilter>('ALL');
   const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<string>();
 
   const eventsQuery = useQuery({
     queryKey: ['organizer', 'events'],
@@ -86,6 +90,7 @@ export default function OrganizerEventsScreen() {
       return matchesStatus && matchesTitle;
     });
   }, [events, filter, query]);
+  const selected = visibleEvents.find((event) => event.id === selectedId) ?? visibleEvents[0];
   const hasQuery = query.trim().length > 0;
 
   const listHeader = (
@@ -233,31 +238,52 @@ export default function OrganizerEventsScreen() {
           </Pressable>
         </View>
 
-        <FlatList
-          key={columns}
-          data={visibleEvents}
-          keyExtractor={(item) => item.id}
-          numColumns={columns}
-          columnWrapperStyle={isGrid ? GRID_COLUMN_STYLE : undefined}
-          renderItem={({ item }) =>
-            isGrid ? (
-              <View style={GRID_CELL_STYLE}>
-                <OrganizerEventCard event={item} />
-              </View>
-            ) : (
-              <OrganizerEventCard event={item} />
-            )
-          }
-          ItemSeparatorComponent={isGrid ? undefined : () => <View className="h-3" />}
-          ListHeaderComponent={listHeader}
-          ListEmptyComponent={listEmpty}
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
-          refreshing={eventsQuery.isRefetching && !eventsQuery.isPending}
-          onRefresh={() => void eventsQuery.refetch()}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={isGrid ? GRID_CONTENT_STYLE : LIST_CONTENT_STYLE}
-        />
+        <View className={split ? "min-h-0 flex-1 flex-row" : "min-h-0 flex-1"}>
+          <View className={split ? "w-80 shrink-0" : "flex-1"}>
+            <FlatList
+              key={columns}
+              data={visibleEvents}
+              keyExtractor={(item) => item.id}
+              numColumns={columns}
+              columnWrapperStyle={isGrid ? GRID_COLUMN_STYLE : undefined}
+              renderItem={({ item }) =>
+                split ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: item.id === selected?.id }}
+                    onPress={() => setSelectedId(item.id)}
+                    className={`min-h-touch-target-min gap-1 border-b border-outline-variant px-3 py-3 ${item.id === selected?.id ? 'bg-secondary-container' : 'active:bg-surface-container'}`}
+                  >
+                    <Text className="font-semibold text-label-md text-on-surface">{item.title}</Text>
+                    <Text className="font-sans text-label-md text-on-surface-variant">
+                      {t(`organizer.status.${item.status}`)}
+                    </Text>
+                  </Pressable>
+                ) : isGrid ? (
+                  <View style={GRID_CELL_STYLE}>
+                    <OrganizerEventCard event={item} />
+                  </View>
+                ) : (
+                  <OrganizerEventCard event={item} />
+                )
+              }
+              ItemSeparatorComponent={isGrid ? undefined : () => <View className="h-3" />}
+              ListHeaderComponent={listHeader}
+              ListEmptyComponent={listEmpty}
+              keyboardDismissMode="on-drag"
+              keyboardShouldPersistTaps="handled"
+              refreshing={eventsQuery.isRefetching && !eventsQuery.isPending}
+              onRefresh={() => void eventsQuery.refetch()}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={isGrid ? GRID_CONTENT_STYLE : LIST_CONTENT_STYLE}
+            />
+          </View>
+        {split && selected ? (
+          <View className="min-w-0 flex-1 border-l border-outline-variant">
+            <OrganizerEventDetail key={selected.id} id={selected.id} onClose={() => setSelectedId(undefined)} />
+          </View>
+        ) : null}
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -275,7 +301,7 @@ function StatusFilter({
   return (
     <View
       accessibilityRole="tablist"
-      className="h-touch-target-min flex-row rounded-lg bg-surface-container p-1"
+      className="flex-row flex-wrap gap-1 rounded-lg bg-surface-container p-1"
     >
       {FILTERS.map((filter) => {
         const selected = filter === value;
@@ -288,14 +314,13 @@ function StatusFilter({
             accessibilityState={{ selected }}
             onPress={() => onChange(filter)}
             className={[
-              'flex-1 items-center justify-center rounded px-1 active:opacity-70',
+              'min-h-touch-target-min items-center justify-center rounded px-3 active:opacity-70',
               selected ? 'bg-surface-container-lowest' : '',
             ]
               .filter(Boolean)
               .join(' ')}
           >
             <Text
-              numberOfLines={1}
               className={[
                 'font-medium text-label-sm',
                 selected ? 'text-primary' : 'text-on-surface-variant',

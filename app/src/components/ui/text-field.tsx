@@ -1,5 +1,5 @@
-import { forwardRef } from 'react';
-import { Text, TextInput, type TextInputProps, View } from 'react-native';
+import { forwardRef, useId } from 'react';
+import { Platform, Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { useTokens } from '@/hooks/use-tokens';
 
@@ -11,11 +11,16 @@ type Props = TextInputProps & {
 
 /** Label above, error below. See DESIGN.md, "Input Fields". */
 export const TextField = forwardRef<TextInput, Props>(function TextField(
-  { label, error, helper, ...props },
+  { label, error, helper, className, ...props },
   ref,
 ) {
   const hasError = Boolean(error);
+  const messageId = useId();
   const tokens = useTokens();
+  const webSemantics = Platform.OS === 'web' ? {
+    'aria-invalid': hasError || undefined,
+    'aria-describedby': error || helper ? messageId : undefined,
+  } : {};
 
   return (
     <View className="gap-2">
@@ -24,21 +29,25 @@ export const TextField = forwardRef<TextInput, Props>(function TextField(
       <TextInput
         ref={ref}
         className={[
-          'h-touch-target-min rounded-ctl border px-4',
+          'min-h-touch-target-min rounded-ctl border px-4 py-3',
+          props.multiline ? 'min-h-28' : '',
           'font-sans text-body-md',
           'bg-surface-container-lowest text-on-surface',
-          // Coral focus ring; error border wins when present.
           hasError ? 'border-error' : 'border-outline focus:border-primary',
+          props.editable === false ? 'bg-surface-container-low text-on-surface-variant' : '',
+          className,
         ].join(' ')}
         placeholderTextColor={tokens['on-surface-variant']}
         accessibilityLabel={label}
+        textAlignVertical={props.multiline ? "top" : "center"}
         {...props}
+        {...webSemantics}
       />
 
       {hasError ? (
-        <Text className="font-sans text-label-sm text-error">{error}</Text>
+        <Text nativeID={messageId} accessibilityLiveRegion="polite" className="font-sans text-label-md text-error">{error}</Text>
       ) : helper ? (
-        <Text className="font-sans text-label-sm text-on-surface-variant">{helper}</Text>
+        <Text nativeID={messageId} className="font-sans text-label-sm text-on-surface-variant">{helper}</Text>
       ) : null}
     </View>
   );

@@ -4,12 +4,10 @@ import { Pressable, Text, View, type ViewProps } from 'react-native';
 type IconName = keyof typeof MaterialIcons.glyphMap;
 
 export function AdminScreenHeader({
-  eyebrow,
   title,
   description,
   action,
 }: {
-  eyebrow?: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -18,10 +16,7 @@ export function AdminScreenHeader({
     <View className="gap-3 border-b border-outline-variant px-container-padding py-5">
       <View className="flex-row items-center justify-between gap-4">
         <View className="min-w-0 flex-1 gap-1">
-          {eyebrow ? (
-            <Text className="font-medium text-label-sm uppercase text-primary">{eyebrow}</Text>
-          ) : null}
-          <Text className="font-bold text-display-sm text-on-surface">{title}</Text>
+          <Text accessibilityRole="header" className="font-display text-display-sm text-on-surface lg:text-display-lg">{title}</Text>
           {description ? (
             <Text className="font-sans text-label-md text-on-surface-variant">
               {description}

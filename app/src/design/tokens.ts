@@ -1,17 +1,4 @@
-/**
- * The only file in the repository that holds a colour value. Everything else
- * reaches colour through a NativeWind class name, which resolves to a CSS
- * variable fed from here.
- *
- * Mirrors the `colors` and `colorsDark` tables in DESIGN.md. The palette is the
- * "Ember" identity (warm Ink/Paper surfaces, coral primary, mint reserved for
- * success) carried on the Material 3 role set this product actually uses: the
- * `*-fixed` roles from the M3 spec are deliberately absent because nothing
- * renders them. Status roles (`secondary`, `tertiary`, `error`, `warning`) keep
- * their tuned values; only the surface ladder, `primary`, `success`, and the
- * neutral text/outline roles carry the Ember colours.
- */
-
+/** Semantic colors shared by NativeWind and React Native. */
 export type ColorRole =
   | 'surface'
   | 'surface-container-lowest'
@@ -50,92 +37,87 @@ export type ColorRole =
 export type Palette = Record<ColorRole, string>;
 
 const light: Palette = {
-  // Paper: a warm white, not cold grey-blue and not pure white.
-  surface: '#fbf7f4',
+  surface: '#f4f5f8',
   'surface-container-lowest': '#ffffff',
-  'surface-container-low': '#f6f1ed',
-  'surface-container': '#f1ebe6',
-  'surface-container-high': '#ebe4de',
-  'on-surface': '#1b1720',
-  'on-surface-variant': '#6b6472',
-  outline: '#8b8391',
-  'outline-variant': '#e4dcd5',
+  'surface-container-low': '#eff0f5',
+  'surface-container': '#e9ebf2',
+  'surface-container-high': '#dfe2ec',
+  'on-surface': '#181a22',
+  'on-surface-variant': '#535a69',
+  outline: '#737986',
+  'outline-variant': '#d6d9e2',
 
-  // Coral runs a touch deeper in light than in dark: the vivid #ff6b4a fails
-  // AA as small text on Paper, so light uses a coral dark enough to pass and
-  // pairs it with white text; dark keeps the vivid coral with dark-brown text.
-  primary: '#c7361a',
+  primary: '#ad3929',
   'on-primary': '#ffffff',
-  'primary-container': '#ffe3db',
-  'on-primary-container': '#7a2a17',
+  'primary-container': '#f9e9e6',
+  'on-primary-container': '#8b2d20',
 
-  secondary: '#a93349',
+  secondary: '#444e96',
   'on-secondary': '#ffffff',
-  'secondary-container': '#fe7488',
-  'on-secondary-container': '#730425',
+  'secondary-container': '#e8ebfc',
+  'on-secondary-container': '#394389',
 
-  tertiary: '#9b4426',
+  tertiary: '#704380',
   'on-tertiary': '#ffffff',
-  'tertiary-container': '#f38764',
-  'on-tertiary-container': '#6c2106',
+  'tertiary-container': '#f2e9f7',
+  'on-tertiary-container': '#613671',
 
-  error: '#ba1a1a',
+  error: '#a12f4a',
   'on-error': '#ffffff',
-  'error-container': '#ffdad6',
-  'on-error-container': '#93000a',
+  'error-container': '#f9e7ed',
+  'on-error-container': '#8d2841',
 
-  success: '#0f7350',
+  success: '#176145',
   'on-success': '#ffffff',
-  'success-container': '#a6f2ce',
-  'on-success-container': '#00382a',
+  'success-container': '#e2f3eb',
+  'on-success-container': '#16583f',
 
-  warning: '#8a5300',
+  warning: '#634d19',
   'on-warning': '#ffffff',
-  'warning-container': '#ffddb3',
-  'on-warning-container': '#2c1700',
+  'warning-container': '#f7efd8',
+  'on-warning-container': '#634d19',
 };
 
 const dark: Palette = {
-  // Ink: a warm near-black, never pure black, to keep depth in a dark hall.
-  surface: '#16141b',
-  'surface-container-lowest': '#221e2a',
-  'surface-container-low': '#1c1924',
-  'surface-container': '#272430',
-  'surface-container-high': '#2c2734',
-  'on-surface': '#f1edf4',
-  'on-surface-variant': '#a79fb0',
-  outline: '#786f82',
-  'outline-variant': '#302b39',
+  surface: '#111216',
+  'surface-container-lowest': '#1b1d23',
+  'surface-container-low': '#17191f',
+  'surface-container': '#272a32',
+  'surface-container-high': '#30333e',
+  'on-surface': '#f4f5f7',
+  'on-surface-variant': '#b0b4c1',
+  outline: '#7a7f8b',
+  'outline-variant': '#363943',
 
-  primary: '#ff6b4a',
-  'on-primary': '#2a0f07',
-  'primary-container': '#3a241d',
-  'on-primary-container': '#ffb4a1',
+  primary: '#ff7057',
+  'on-primary': '#191418',
+  'primary-container': '#302327',
+  'on-primary-container': '#ffafa1',
 
-  secondary: '#ffb2b9',
-  'on-secondary': '#5f1122',
-  'secondary-container': '#891933',
-  'on-secondary-container': '#ffdadc',
+  secondary: '#a5aff0',
+  'on-secondary': '#1e2545',
+  'secondary-container': '#2a3050',
+  'on-secondary-container': '#c4ccff',
 
-  tertiary: '#ffb59e',
-  'on-tertiary': '#5b1c00',
-  'tertiary-container': '#7c2d11',
-  'on-tertiary-container': '#ffdbd0',
+  tertiary: '#e0b9f0',
+  'on-tertiary': '#382440',
+  'tertiary-container': '#35293e',
+  'on-tertiary-container': '#e0b9f0',
 
-  error: '#ffb4ab',
-  'on-error': '#690005',
-  'error-container': '#93000a',
-  'on-error-container': '#ffdad6',
+  error: '#ffabb9',
+  'on-error': '#421d2a',
+  'error-container': '#402530',
+  'on-error-container': '#ffabb9',
 
-  success: '#34d399',
-  'on-success': '#05271c',
-  'success-container': '#123227',
-  'on-success-container': '#6ee7b7',
+  success: '#a2e3c2',
+  'on-success': '#153b2c',
+  'success-container': '#1e382e',
+  'on-success-container': '#a2e3c2',
 
-  warning: '#ffb95c',
-  'on-warning': '#4a2800',
-  'warning-container': '#693c00',
-  'on-warning-container': '#ffddb3',
+  warning: '#f1d695',
+  'on-warning': '#352a13',
+  'warning-container': '#3c3323',
+  'on-warning-container': '#f1d695',
 };
 
 export const palette = { light, dark };

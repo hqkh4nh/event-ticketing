@@ -69,12 +69,13 @@ export default function NewEventScreen() {
           contentContainerClassName="px-container-padding py-4"
           keyboardShouldPersistTaps="handled"
         >
-          <View className="w-full max-w-content self-center gap-6">
+          <View className="w-full max-w-wide self-center gap-6">
             <View className="flex-row items-center gap-2">
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={t('common.back')}
                 onPress={() => router.back()}
-                className="active:opacity-60"
+                className="h-12 w-12 items-center justify-center rounded-ctl active:bg-surface-container"
               >
                 <MaterialIcons
                   name="arrow-back"
@@ -82,7 +83,7 @@ export default function NewEventScreen() {
                   className="text-on-surface"
                 />
               </Pressable>
-              <Text className="font-bold text-headline-md text-on-surface">
+              <Text accessibilityRole="header" className="font-bold text-display-sm text-on-surface">
                 {t('organizer.form.createTitle')}
               </Text>
             </View>

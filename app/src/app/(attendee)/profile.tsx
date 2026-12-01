@@ -79,7 +79,7 @@ export default function ProfileScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <View className="w-full max-w-content flex-1 self-center">
         <View className="border-b border-outline-variant px-container-padding py-4">
-          <Text className="font-bold text-display-sm text-on-surface">{t('profile.title')}</Text>
+          <Text accessibilityRole="header" className="font-display text-display-sm text-on-surface lg:text-display-lg">{t('profile.title')}</Text>
         </View>
 
         <ScrollView

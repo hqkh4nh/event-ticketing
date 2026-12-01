@@ -1,136 +1,96 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { Chip } from '@/components/ui/chip';
 import { NumericText } from '@/components/ui/numeric-text';
-import { TicketSurface } from '@/components/ui/ticket-surface';
-import { palette } from '@/design/tokens';
 import type { EventSummary } from '@/lib/api/events';
 import { formatDayMonth, formatVndAmount } from '@/lib/format';
 
-// The scrim is always Ink so the overlaid white title reads regardless of theme.
-const SCRIM = palette.dark.surface;
-
-/**
- * Wide card for the horizontal "featured" carousel. Shaped as a ticket: the
- * poster is the face, the details sit on the stub. The title is laid over the
- * poster on a dark scrim so the image leads and the type stays legible, with a
- * single category chip in the corner - the poster carries the rest.
- */
-/** `fullWidth` fills the parent; `posterHeight` creates the taller carousel variant. */
 export function FeaturedEventCard({
   event,
   fullWidth = false,
   posterHeight,
+  posterRatio,
+  layout = 'shelf',
 }: {
   event: EventSummary;
   fullWidth?: boolean;
   posterHeight?: number;
+  posterRatio?: number;
+  layout?: 'shelf' | 'lead' | 'lead-wide' | 'support' | 'poster';
 }) {
   const { t, i18n } = useTranslation();
-  const isCarousel = posterHeight !== undefined;
-
-  const isFree = event.minPriceVnd === 0;
-  const priceLabel = isFree
+  const [failedImage, setFailedImage] = useState<string>();
+  const hasPoster = event.coverImageUrl && event.coverImageUrl !== failedImage;
+  const price = event.minPriceVnd === 0
     ? t('event.free')
     : t('event.priceFrom', { price: formatVndAmount(event.minPriceVnd, i18n.language) });
 
-  return (
-    <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
-      <Pressable
-        accessibilityRole="button"
-        className={`${fullWidth ? 'w-full' : 'w-[280px]'} active:opacity-90`}
-      >
-        <TicketSurface
-          stub={
-            <View className={isCarousel ? 'gap-3 px-5 py-4' : 'gap-2 p-4'}>
-              <View className="flex-row items-center gap-2">
-                <MaterialIcons
-                  name="calendar-today"
-                  size={isCarousel ? 16 : 14}
-                  className="text-on-surface-variant"
-                />
-                <Text
-                  numberOfLines={1}
-                  className={[
-                    'flex-1 font-sans text-on-surface-variant',
-                    isCarousel ? 'text-body-md' : 'text-label-md',
-                  ].join(' ')}
-                >
-                  {formatDayMonth(event.startAt, i18n.language)} · {event.city}
-                </Text>
-              </View>
-
-              <NumericText
-                className={[
-                  'font-semibold text-primary',
-                  isCarousel ? 'text-body-md' : 'text-label-md',
-                ].join(' ')}
-              >
-                {priceLabel}
-              </NumericText>
-            </View>
-          }
-        >
+  if (layout !== 'shelf') {
+    const lead = layout === 'lead' || layout === 'lead-wide';
+    const split = layout === 'lead-wide' || layout === 'support';
+    const support = layout === 'support';
+    return (
+      <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
+        <Pressable className={`flex-1 overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest active:bg-surface-container ${split ? 'flex-row' : ''}`}>
           <View
-            className={isCarousel ? 'relative' : 'relative h-40'}
-            style={isCarousel ? { height: posterHeight } : undefined}
+            className={`overflow-hidden bg-secondary-container ${layout === 'lead-wide' ? 'w-[54%]' : support ? 'w-[34%]' : 'w-full'}`}
+            style={layout === 'lead-wide' ? { minHeight: 340 } : support ? { minHeight: 128 } : { aspectRatio: posterRatio ?? (lead ? 2 : 4 / 3) }}
           >
-            {event.coverImageUrl ? (
-              <Image
-                source={event.coverImageUrl}
-                contentFit="cover"
-                transition={200}
-                style={{ width: '100%', height: '100%' }}
-              />
-            ) : (
-              <View className="h-full items-center justify-center bg-surface-container-low">
-                <MaterialIcons name="image-not-supported" size={32} className="text-outline" />
+            {hasPoster ? <Image source={event.coverImageUrl} contentFit="cover" style={{ flex: 1 }} onError={() => setFailedImage(event.coverImageUrl ?? undefined)} /> : (
+              <View className="flex-1 items-center justify-center">
+                <MaterialIcons name="event-note" size={support ? 26 : 42} className="text-on-secondary-container" />
               </View>
             )}
-
-            {/* Dark scrim, transparent at the top, so the overlaid title reads. */}
-            <View
-              className={[
-                'absolute inset-x-0 bottom-0',
-                isCarousel ? 'h-32' : 'h-24',
-              ].join(' ')}
-            >
-              <Svg width="100%" height="100%">
-                <Defs>
-                  <LinearGradient id="posterScrim" x1="0" y1="0" x2="0" y2="1">
-                    <Stop offset="0" stopColor={SCRIM} stopOpacity="0" />
-                    <Stop offset="1" stopColor={SCRIM} stopOpacity="0.82" />
-                  </LinearGradient>
-                </Defs>
-                <Rect width="100%" height="100%" fill="url(#posterScrim)" />
-              </Svg>
-            </View>
-
-            <View
-              className={[
-                'absolute',
-                isCarousel ? 'left-4 top-4' : 'left-3 top-3',
-              ].join(' ')}
-            >
-              <Chip tone="primary" label={t(`event.category.${event.category}`)} />
-            </View>
-
-            <Text
-              numberOfLines={2}
-              className={[
-                'absolute inset-x-0 bottom-0 font-display text-white',
-                isCarousel ? 'p-4 text-headline-md' : 'p-3 text-body-lg',
-              ].join(' ')}
-            >
+          </View>
+          <View className={`min-w-0 flex-1 gap-1.5 ${layout === 'lead-wide' ? 'justify-center p-5 xl:p-7' : lead ? 'p-4' : 'p-3'}`}>
+            <Text className="font-medium text-xs text-secondary">
+              {formatDayMonth(event.startAt, i18n.language)} {' · '} {t(`event.category.${event.category}`)}
+            </Text>
+            <Text className={`text-on-surface ${layout === 'lead-wide' ? 'font-display text-display-lg web:text-balance xl:text-[46px] xl:leading-[48px]' : lead ? 'font-display text-display-sm' : support ? 'font-semibold text-label-md' : 'font-display text-body-lg'}`}>
               {event.title}
             </Text>
+            <Text className="font-sans text-xs text-on-surface-variant">{event.city}</Text>
+            <View className={`flex-row items-center gap-2 self-start ${lead ? 'mt-3 rounded-ctl bg-primary px-3 py-2' : 'mt-auto pt-1'}`}>
+              <NumericText className={`shrink font-semibold text-label-sm ${lead ? 'text-on-primary' : 'text-on-surface'}`}>{price}</NumericText>
+              <MaterialIcons name="arrow-forward" size={lead ? 18 : 15} className={lead ? 'text-on-primary' : 'text-primary'} />
+            </View>
           </View>
-        </TicketSurface>
+        </Pressable>
+      </Link>
+    );
+  }
+
+  return (
+    <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
+      <Pressable className={fullWidth ? 'w-full active:opacity-80' : 'w-[280px] active:opacity-80'}>
+        <View
+          className="overflow-hidden rounded-lg bg-secondary-container"
+          style={{ height: hasPoster ? Math.min(posterHeight ?? 160, 192) : 92 }}
+        >
+          {hasPoster ? (
+            <Image source={event.coverImageUrl} contentFit="cover" style={{ flex: 1 }}
+              onError={() => setFailedImage(event.coverImageUrl ?? undefined)}
+            />
+          ) : (
+            <View className="flex-1 flex-row items-end justify-between p-4">
+              <Text className="font-display text-display-sm text-on-secondary-container">
+                {formatDayMonth(event.startAt, i18n.language)}
+              </Text>
+              <MaterialIcons name="event-note" size={30} className="text-on-secondary-container" />
+            </View>
+          )}
+        </View>
+        <View className="gap-1 border-b border-outline-variant py-3">
+          <Text className="font-semibold text-body-lg text-on-surface">{event.title}</Text>
+          <Text className="font-sans text-label-md text-on-surface-variant">
+            {formatDayMonth(event.startAt, i18n.language)} {' · '} {event.city}
+          </Text>
+          <NumericText className="font-semibold text-label-md text-on-surface">{price}</NumericText>
+        </View>
       </Pressable>
     </Link>
   );

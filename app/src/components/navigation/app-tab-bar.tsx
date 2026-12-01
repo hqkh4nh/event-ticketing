@@ -2,7 +2,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { WIDE_BREAKPOINT, WIDE_WIDTH } from '@/constants/breakpoints';
+import { DESKTOP_BREAKPOINT, WIDE_BREAKPOINT, WIDE_WIDTH } from '@/constants/breakpoints';
 import { useTokens } from '@/hooks/use-tokens';
 
 type IconName = keyof typeof MaterialIcons.glyphMap;
@@ -20,7 +20,7 @@ export function AppTabIcon({
 }) {
   return (
     <View
-      className={`h-8 w-8 items-center justify-center rounded-full ${focused ? 'bg-primary/10' : ''}`}
+      className={`h-8 w-9 items-center justify-center rounded-ctl ${focused ? 'bg-primary-container' : ''}`}
     >
       <MaterialIcons name={name} size={size} color={color} />
     </View>
@@ -28,22 +28,27 @@ export function AppTabIcon({
 }
 
 /** Shared tab behavior for role shells: bottom on phones, top at desktop width. */
-export function useAppTabScreenOptions() {
+export function useAppTabScreenOptions(operations = false) {
   const tokens = useTokens();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const isWide = width >= WIDE_BREAKPOINT;
 
+  const rail = operations && width >= DESKTOP_BREAKPOINT;
+
   return {
     headerShown: false,
-    tabBarPosition: isWide ? ('top' as const) : ('bottom' as const),
+    tabBarPosition: rail ? ('left' as const) : isWide ? ('top' as const) : ('bottom' as const),
+    tabBarLabelPosition: rail ? ('beside-icon' as const) : undefined,
+    tabBarVariant: rail ? ('material' as const) : ('uikit' as const),
+    tabBarActiveBackgroundColor: rail ? tokens['primary-container'] : undefined,
     tabBarActiveTintColor: tokens.primary,
     tabBarInactiveTintColor: tokens['on-surface-variant'],
     tabBarStyle: {
-      backgroundColor: tokens.surface,
+      backgroundColor: tokens['surface-container-lowest'],
       borderTopColor: tokens['outline-variant'],
       borderBottomColor: tokens['outline-variant'],
-      ...(isWide
+      ...(rail ? { width: 208, paddingTop: insets.top + 16, paddingHorizontal: 8, borderRightColor: tokens['outline-variant'] } : isWide
         ? {
             // Matches the browse width the screens themselves use. At the old
             // 800px the bar and the content below it were centred on two
@@ -54,15 +59,16 @@ export function useAppTabScreenOptions() {
             alignSelf: 'center' as const,
           }
         : {
-            height: 80 + insets.bottom,
-            paddingTop: 8,
+            height: 72 + insets.bottom,
+            paddingTop: 4,
             paddingBottom: insets.bottom,
           }),
     },
     tabBarLabelStyle: {
       fontFamily: 'BeVietnamPro_500Medium',
-      fontSize: 12,
+      fontSize: width < 360 ? 10 : 12,
     },
+    tabBarAllowFontScaling: true,
     tabBarIconStyle: {
       width: 32,
       height: 32,

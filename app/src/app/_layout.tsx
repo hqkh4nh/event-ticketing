@@ -16,9 +16,10 @@ import {
 } from '@expo-google-fonts/space-grotesk';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { focusManager, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -33,15 +34,43 @@ import { useThemeStore } from '@/stores/theme-store';
 
 void SplashScreen.preventAutoHideAsync();
 
+const webPageTitles: Record<string, string> = {
+  '/': 'tabs.explore',
+  '/tickets': 'tabs.tickets',
+  '/notifications': 'tabs.notifications',
+  '/profile': 'tabs.profile',
+  '/auth/login': 'auth.login.title',
+  '/auth/register': 'auth.register.title',
+  '/auth/staff-connect': 'auth.staffConnect.title',
+  '/event': 'event.pageTitle',
+  '/order': 'order.pageTitle',
+  '/organizer': 'organizer.overview.title',
+  '/organizer/events': 'organizer.title',
+  '/organizer/notifications': 'tabs.notifications',
+  '/organizer/profile': 'organizer.tabs.account',
+  '/admin': 'admin.tabs.overview',
+  '/admin/accounts': 'admin.accounts.title',
+  '/admin/events': 'admin.tabs.events',
+  '/admin/withdrawals': 'admin.tabs.withdrawals',
+  '/admin/notifications': 'tabs.notifications',
+  '/admin/profile': 'tabs.profile',
+  '/admin/payments/review': 'admin.overview.paymentReviewQueueTitle',
+  '/scanner': 'scanner.title',
+  '/scanner/scan': 'scanner.scanTitle',
+};
+
 export default function RootLayout() {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const tokens = useTokens();
   const hydrateAuth = useAuthStore((state) => state.hydrate);
   const hydrateLanguage = useLanguageStore((state) => state.hydrate);
+  const language = useLanguageStore((state) => state.language);
   const hydrateTheme = useThemeStore((state) => state.hydrate);
   const isAuthLoading = useAuthStore((s) => s.isLoading);
   const isThemeLoading = useThemeStore((state) => state.isLoading);
   const token = useAuthStore((state) => state.token);
+  const pathname = usePathname();
   const [launchState, setLaunchState] = useState<'pending' | 'show' | 'complete'>(
     'pending',
   );
@@ -84,6 +113,16 @@ export default function RootLayout() {
   }, [hydrateAuth, hydrateLanguage, hydrateTheme]);
 
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      document.documentElement.lang = language;
+      document.documentElement.style.colorScheme = colorScheme;
+      const parentPath = pathname.slice(0, pathname.lastIndexOf('/'));
+      const title = webPageTitles[pathname] ?? webPageTitles[parentPath];
+      document.title = title ? `${t(title)} · eTicket` : 'eTicket';
+    }
+  }, [colorScheme, language, pathname, t]);
+
+  useEffect(() => {
     if (Platform.OS === 'web') return;
 
     focusManager.setFocused(AppState.currentState === 'active');
@@ -101,9 +140,9 @@ export default function RootLayout() {
       !isThemeLoading &&
       launchState === 'pending'
     ) {
-      setLaunchState(token ? 'complete' : 'show');
+      setLaunchState(token || pathname !== '/' ? 'complete' : 'show');
     }
-  }, [fontError, fontsLoaded, isAuthLoading, isThemeLoading, launchState, token]);
+  }, [fontError, fontsLoaded, isAuthLoading, isThemeLoading, launchState, pathname, token]);
 
   useEffect(() => {
     if (
@@ -126,10 +165,15 @@ export default function RootLayout() {
               resolves variables through context, so anything rendered outside
               this View, such as a portal, would see no theme at all. */}
           <View style={themes[colorScheme]} className="flex-1 bg-surface">
+            {launchState !== 'pending' ? (
+              <View className={launchState === 'show' ? 'hidden' : 'flex-1'}>
+                <Stack screenOptions={{ headerShown: false }} />
+              </View>
+            ) : null}
             {launchState === 'show' ? (
-              <LaunchSplash onComplete={() => setLaunchState('complete')} />
-            ) : launchState === 'complete' ? (
-              <Stack screenOptions={{ headerShown: false }} />
+              <View className="absolute inset-0">
+                <LaunchSplash onComplete={() => setLaunchState('complete')} />
+              </View>
             ) : null}
           </View>
         </ThemeProvider>

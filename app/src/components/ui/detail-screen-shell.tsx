@@ -9,36 +9,41 @@ type DetailScreenShellProps = {
   title: string;
   description?: string;
   children: ReactNode;
+  wide?: boolean;
+  embedded?: boolean;
 };
 
 export function DetailScreenShell({
   title,
   description,
   children,
+  wide = false,
+  embedded = false,
 }: DetailScreenShellProps) {
   const router = useRouter();
   const { t } = useTranslation();
 
+  if (embedded) return <View className="gap-5">{children}</View>;
+
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface">
-      <View className="w-full max-w-content flex-1 self-center">
+      <View className={wide ? "w-full max-w-wide flex-1 self-center" : "w-full max-w-content flex-1 self-center"}>
         <View className="min-h-16 flex-row items-center gap-3 border-b border-outline-variant px-container-padding py-2">
           <Pressable
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
             hitSlop={8}
             onPress={() => router.back()}
-            className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-container"
+            className="h-11 w-11 items-center justify-center rounded-ctl border border-outline-variant active:bg-surface-container"
           >
             <MaterialIcons name="arrow-back" size={23} className="text-on-surface" />
           </Pressable>
           <Text
-            numberOfLines={2}
-            className="min-w-0 flex-1 text-center font-semibold text-headline-md text-on-surface"
+            accessibilityRole="header"
+            className="min-w-0 flex-1 font-display text-display-sm text-on-surface"
           >
             {title}
           </Text>
-          <View className="h-11 w-11" />
         </View>
 
         <ScrollView

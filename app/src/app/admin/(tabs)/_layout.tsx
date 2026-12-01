@@ -1,10 +1,11 @@
 import { Tabs } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppTabIcon } from '@/components/navigation/app-tab-bar';
+import { OperationsRail } from '@/components/navigation/web-tab-bars';
 import { useTokens } from '@/hooks/use-tokens';
 import { adminKeys, listAdminOrganizers } from '@/lib/api/admin';
 import {
@@ -44,6 +45,7 @@ export default function AdminTabsLayout() {
 
   return (
     <Tabs
+      tabBar={Platform.OS === 'web' && isWide ? (props) => <OperationsRail role="ADMIN" {...props} /> : undefined}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: tokens.surface },
@@ -62,7 +64,7 @@ export default function AdminTabsLayout() {
               borderRightColor: tokens['outline-variant'],
             }
           : {
-              height: 80 + insets.bottom,
+              height: 72 + insets.bottom,
               paddingTop: 8,
               paddingBottom: insets.bottom,
               backgroundColor: tokens.surface,
@@ -77,7 +79,7 @@ export default function AdminTabsLayout() {
           : undefined,
         tabBarLabelStyle: {
           fontFamily: 'BeVietnamPro_500Medium',
-          fontSize: isWide ? 14 : 12,
+          fontSize: isWide ? 14 : 10,
         },
         tabBarIconStyle: {
           width: 32,
@@ -111,6 +113,7 @@ export default function AdminTabsLayout() {
         name="withdrawals"
         options={{
           title: t('admin.tabs.withdrawals'),
+          tabBarLabel: isWide ? undefined : t('admin.tabs.payouts'),
           tabBarBadge: pendingWithdrawalCount ? pendingWithdrawalCount : undefined,
           tabBarIcon: (props) => (
             <AppTabIcon name="account-balance-wallet" {...props} />
@@ -121,6 +124,7 @@ export default function AdminTabsLayout() {
         name="notifications"
         options={{
           title: t('admin.tabs.notifications'),
+          href: isWide ? undefined : null,
           tabBarBadge: unreadCount ? unreadCount : undefined,
           tabBarIcon: (props) => <AppTabIcon name="notifications" {...props} />,
         }}
@@ -129,7 +133,17 @@ export default function AdminTabsLayout() {
         name="profile"
         options={{
           title: t('admin.tabs.profile'),
+          href: isWide ? undefined : null,
           tabBarIcon: (props) => <AppTabIcon name="admin-panel-settings" {...props} />,
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          href: isWide ? null : undefined,
+          title: t('admin.tabs.more'),
+          tabBarBadge: unreadCount ? unreadCount : undefined,
+          tabBarIcon: (props) => <AppTabIcon name="more-horiz" {...props} />,
         }}
       />
     </Tabs>

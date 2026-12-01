@@ -14,4 +14,4 @@ export const DESKTOP_BREAKPOINT = 1024;
 export const CONTENT_WIDTH = 800;
 
 /** Browse width for the discovery grid and the shells that frame it. */
-export const WIDE_WIDTH = 1200;
+export const WIDE_WIDTH = 1280;

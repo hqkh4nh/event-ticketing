@@ -24,11 +24,11 @@ export function EventSearchBar({
 
   return (
     <View className="flex-row items-center gap-2">
-      <View className="h-touch-target-min min-w-0 flex-1 flex-row items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4">
+      <View className="h-touch-target-min min-w-0 flex-1 flex-row items-center gap-2 rounded-ctl border border-outline bg-surface-container-lowest px-4">
         <MaterialIcons name="search" size={20} className="text-on-surface-variant" />
         <TextInput
           accessibilityLabel={t('home.searchPlaceholder')}
-          className="h-full flex-1 py-0 font-sans text-body-md text-on-surface"
+          className="h-full min-w-0 flex-1 py-0 font-sans text-label-md text-on-surface"
           onChangeText={onChangeQuery}
           placeholder={t('home.searchPlaceholder')}
           placeholderTextColor={tokens['on-surface-variant']}
@@ -40,7 +40,7 @@ export function EventSearchBar({
           <Pressable
             accessibilityLabel={t('home.clearSearch')}
             accessibilityRole="button"
-            className="h-touch-target-min w-touch-target-min -mr-3 items-center justify-center rounded-full active:bg-surface-container"
+            className="h-touch-target-min w-touch-target-min -mr-3 items-center justify-center rounded-ctl hover:bg-surface-container active:bg-surface-container-high"
             onPress={() => onChangeQuery('')}
           >
             <MaterialIcons name="close" size={20} className="text-on-surface-variant" />
@@ -55,7 +55,7 @@ export function EventSearchBar({
         accessibilityLabel={t('home.openFilters')}
         accessibilityRole="button"
         accessibilityState={{ selected: hasActiveFilters }}
-        className="relative h-touch-target-min w-touch-target-min items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest active:bg-surface-container"
+        className={`relative h-touch-target-min w-touch-target-min items-center justify-center rounded-ctl border hover:bg-surface-container active:bg-surface-container-high ${hasActiveFilters ? 'border-primary bg-primary-container' : 'border-outline bg-surface-container-lowest'}`}
         onPress={onOpenFilters}
       >
         <MaterialIcons name="tune" size={21} className="text-on-surface" />

@@ -1,3 +1,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:focus-visible {
+  /* React Native Web resets outlines in its generated component styles. */
+  outline: 2px solid rgb(var(--color-secondary)) !important;
+  outline-offset: 2px;
+}
+
+#review-queue [role='button']:focus-visible,
+#admin-action-queues [role='button']:focus-visible,
+[role='tab']:focus-visible {
+  outline-offset: -2px;
+}
+
+input,
+textarea {
+  caret-color: rgb(var(--color-primary));
+}
+
+a {
+  text-underline-offset: 0.18em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #review-queue [role='button']:not([aria-current='true']):hover {
+    background-color: rgb(var(--color-surface-container));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'] {
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out;
+  }
+}
+
+#review-queue [role='button'],
+#scanner-event-context {
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background-color: rgb(var(--color-secondary-container));
+  color: rgb(var(--color-on-secondary-container));
+}

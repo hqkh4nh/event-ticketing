@@ -86,7 +86,6 @@ export default function AdminProfileScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <View className="w-full max-w-5xl flex-1 self-center">
         <AdminScreenHeader
-          eyebrow={t('admin.brand')}
           title={t('admin.profile.title')}
           description={t('admin.profile.description')}
         />
