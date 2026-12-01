@@ -104,8 +104,8 @@ function MetricCard({
 }) {
   const colors = {
     primary: ['bg-primary-container', 'text-on-primary-container'],
-    success: ['bg-success-container', 'text-on-success-container'],
-    warning: ['bg-warning-container', 'text-on-warning-container'],
+    success: ['bg-status-success-bg', 'text-status-success-fg'],
+    warning: ['bg-status-warning-bg', 'text-status-warning-fg'],
   }[tone];
 
   return (
@@ -196,17 +196,17 @@ export function SalesTrendChart({
           accessibilityRole="image"
           accessibilityLabel={`${t('statistics.trendTitle')}: ${formattedTotal}`}
         >
-          <View className="h-28 flex-row items-end gap-0.5 border-b border-outline-variant pb-1">
+          <View className="h-28 flex-row items-end gap-0.5 border-b border-chart-grid pb-1">
             {values.map((value, index) => (
               <View
                 key={daily[index]?.date ?? index}
-                className="flex-1 overflow-hidden rounded-t-sm bg-primary-container"
+                className="flex-1 overflow-hidden rounded-t-sm"
                 style={{
                   height:
                     value === 0 ? 0 : `${Math.max(4, (value / max) * 100)}%`,
                 }}
               >
-                <View className="h-full bg-primary" />
+                <View className={`h-full ${metric === 'revenue' ? 'bg-chart-revenue' : 'bg-chart-tickets'}`} />
               </View>
             ))}
           </View>
@@ -251,10 +251,10 @@ function ChartToggle({
       accessibilityState={{ selected }}
       aria-pressed={selected}
       onPress={onPress}
-      className={`min-h-touch-target-min justify-center rounded-ctl px-3 ${selected ? 'bg-primary' : 'hover:bg-surface-container-high active:bg-surface-container-lowest'}`}
+      className={`min-h-touch-target-min justify-center rounded-ctl px-3 ${selected ? 'bg-control-selected-bg' : 'hover:bg-surface-container-high active:bg-surface-container-lowest'}`}
     >
       <Text
-        className={`font-semibold text-label-sm ${selected ? 'text-on-primary' : 'text-on-surface-variant'}`}
+        className={`font-semibold text-label-sm ${selected ? 'text-control-selected-fg' : 'text-on-surface-variant'}`}
       >
         {label}
       </Text>
@@ -284,8 +284,8 @@ export function TopEventsSection({
           {events.map((event, index) => {
             const content = (
               <>
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-container">
-                  <Text className="font-bold text-label-lg text-on-primary-container">
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-surface-container">
+                  <Text className="font-bold text-label-lg text-on-surface">
                     {index + 1}
                   </Text>
                 </View>
@@ -310,7 +310,7 @@ export function TopEventsSection({
                   <Text
                     numberOfLines={1}
                     adjustsFontSizeToFit
-                    className="font-bold text-body-md text-primary"
+                    className="font-bold text-body-md text-on-surface"
                   >
                     {currency(event.revenueVnd)}
                   </Text>

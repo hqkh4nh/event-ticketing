@@ -28,16 +28,16 @@ export default function PaymentInfoScreen() {
     >
       <View className="gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
         <View className="flex-row items-center gap-3">
-          <View className="h-12 w-12 items-center justify-center rounded-full bg-primary-container">
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-surface-container">
             <MaterialIcons
               name="account-balance"
               size={24}
-              className="text-on-primary-container"
+              className="text-icon-default"
             />
           </View>
           <View className="min-w-0 flex-1 gap-1">
-            <View className="self-start rounded-full bg-primary-container px-2.5 py-1">
-              <Text className="font-medium text-label-sm text-on-primary-container">
+            <View className="self-start rounded-full bg-surface-container px-2.5 py-1">
+              <Text className="font-medium text-label-sm text-icon-default">
                 {t('paymentInfo.available')}
               </Text>
             </View>
@@ -88,14 +88,14 @@ export default function PaymentInfoScreen() {
 
       <View className="gap-3 rounded-xl bg-surface-container p-4">
         <View className="flex-row items-center gap-2">
-          <MaterialIcons name="info-outline" size={21} className="text-primary" />
+          <MaterialIcons name="info-outline" size={21} className="text-status-info-icon" />
           <Text className="font-semibold text-body-md text-on-surface">
             {t('paymentInfo.notesTitle')}
           </Text>
         </View>
         {PAYMENT_NOTES.map((note) => (
           <View key={note} className="flex-row items-start gap-2">
-            <MaterialIcons name="check-circle" size={18} className="mt-0.5 text-primary" />
+            <MaterialIcons name="check-circle" size={18} className="mt-0.5 text-status-success-icon" />
             <Text className="min-w-0 flex-1 font-sans text-label-md leading-5 text-on-surface-variant">
               {t(`paymentInfo.notes.${note}`)}
             </Text>

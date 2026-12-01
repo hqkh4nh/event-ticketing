@@ -121,7 +121,7 @@ export function RevenueReportDialog({
         <Pressable
           accessibilityLabel={t("common.cancel")}
           accessibilityRole="button"
-          className="absolute inset-0 bg-black/50"
+          className="absolute inset-0 bg-media-overlay/50"
           onPress={onClose}
         />
         <SafeAreaView
@@ -172,7 +172,7 @@ export function RevenueReportDialog({
                       className={[
                         "min-h-touch-target-min justify-center rounded-full border px-4",
                         selected
-                          ? "border-primary bg-primary-container"
+                          ? "border-primary bg-control-selected-bg"
                           : "border-outline-variant bg-surface-container-lowest",
                       ].join(" ")}
                       onPress={() => selectPreset(option)}
@@ -217,7 +217,7 @@ export function RevenueReportDialog({
             <View
               className={[
                 "flex-row items-start gap-2 rounded-lg px-3 py-2",
-                rangeInvalid ? "bg-error-container" : "bg-surface-container",
+                rangeInvalid ? "bg-status-danger-bg" : "bg-surface-container",
               ].join(" ")}
             >
               <MaterialIcons
@@ -229,7 +229,7 @@ export function RevenueReportDialog({
                 className={[
                   "flex-1 font-sans text-label-sm",
                   rangeInvalid
-                    ? "text-on-error-container"
+                    ? "text-status-danger-fg"
                     : "text-on-surface-variant",
                 ].join(" ")}
               >
@@ -320,7 +320,7 @@ function ReportDateField({
           <MaterialIcons
             name="calendar-today"
             size={18}
-            className="text-primary"
+            className="text-icon-default"
           />
           <Text
             adjustsFontSizeToFit
@@ -378,9 +378,9 @@ function ReportTypeButton({
     >
       <View className="h-11 w-11 items-center justify-center rounded-lg bg-primary-container">
         {loading ? (
-          <ActivityIndicator className="text-primary" />
+          <ActivityIndicator className="text-icon-default" />
         ) : (
-          <MaterialIcons name={icon} size={23} className="text-primary" />
+          <MaterialIcons name={icon} size={23} className="text-icon-default" />
         )}
       </View>
       <View className="min-w-0 flex-1 gap-0.5">
@@ -391,7 +391,7 @@ function ReportTypeButton({
           {description}
         </Text>
       </View>
-      <MaterialIcons name="file-download" size={22} className="text-primary" />
+      <MaterialIcons name="file-download" size={22} className="text-icon-default" />
     </Pressable>
   );
 }
@@ -406,7 +406,7 @@ function StatusMessage({
   const success = tone === "success";
   return (
     <View
-      className={`flex-row items-center gap-2 rounded-lg px-3 py-3 ${success ? "bg-success-container" : "bg-error-container"}`}
+      className={`flex-row items-center gap-2 rounded-lg px-3 py-3 ${success ? "bg-status-success-bg" : "bg-status-danger-bg"}`}
     >
       <MaterialIcons
         name={success ? "check-circle" : "error"}
@@ -414,7 +414,7 @@ function StatusMessage({
         className={success ? "text-success" : "text-error"}
       />
       <Text
-        className={`flex-1 font-medium text-label-md ${success ? "text-on-success-container" : "text-on-error-container"}`}
+        className={`flex-1 font-medium text-label-md ${success ? "text-status-success-fg" : "text-status-danger-fg"}`}
       >
         {text}
       </Text>

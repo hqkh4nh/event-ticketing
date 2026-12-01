@@ -22,7 +22,7 @@ function NavigationItems({ state, descriptors, navigation, rail = false }: TabBa
         const selected = state.index === index;
         const color = selected ? tokens.primary : tokens['on-surface-variant'];
         const layout = rail ? 'min-h-12 gap-2 rounded-ctl border px-2' : 'h-full gap-1 border-b-2 px-2';
-        const selection = selected ? rail ? 'border-primary bg-primary-container' : 'border-primary' : 'border-transparent hover:bg-surface-container';
+        const selection = selected ? rail ? 'border-primary bg-control-selected-bg' : 'border-primary' : 'border-transparent hover:bg-surface-container';
         return (
           <Pressable
             key={route.key}
@@ -39,7 +39,7 @@ function NavigationItems({ state, descriptors, navigation, rail = false }: TabBa
           >
             {options.tabBarIcon?.({ color, focused: selected, size: 18 })}
             <Text className={`font-semibold ${rail ? 'min-w-0 flex-1 text-label-md' : 'text-label-sm'} ${selected ? 'text-on-surface' : 'text-on-surface-variant'}`}>{options.title ?? route.name}</Text>
-            {options.tabBarBadge ? <Text className="rounded-ctl bg-primary px-1 font-bold text-xs text-on-primary">{options.tabBarBadge}</Text> : null}
+            {options.tabBarBadge ? <Text className="rounded-ctl bg-notification-bg px-1 font-bold text-xs text-notification-fg">{options.tabBarBadge}</Text> : null}
           </Pressable>
         );
       })}
@@ -57,7 +57,7 @@ export function OperationsRail({ role, ...props }: TabBarProps & { role: 'ADMIN'
           <Wordmark />
         </Pressable>
       </Link>
-      <Text className="px-2 font-semibold text-label-sm text-secondary">{t(`accountProfile.roles.${role}`)}</Text>
+      <Text className="px-2 font-semibold text-label-sm text-on-surface-variant">{t(`accountProfile.roles.${role}`)}</Text>
       <NavigationItems {...props} rail />
     </ScrollView>
   );

@@ -50,16 +50,16 @@ export function AdminEventCard({
         onPress={onOpen}
         className="flex-row gap-3 p-4 active:bg-surface-container-low"
       >
-        <View className="h-20 w-20 items-center justify-center rounded-lg bg-primary-container">
-          <MaterialIcons name="event" size={32} className="text-on-primary-container" />
+        <View className="h-20 w-20 items-center justify-center rounded-lg bg-surface-container">
+          <MaterialIcons name="event" size={32} className="text-icon-default" />
         </View>
         <View className="min-w-0 flex-1 gap-1.5">
           <View className="flex-row flex-wrap items-center gap-2">
             <AdminStatusBadge status={event.status} label={statusLabel} />
             {event.featured ? (
-              <View className="flex-row items-center gap-1 rounded-full bg-secondary-container px-2.5 py-1">
-                <MaterialIcons name="star" size={13} className="text-on-secondary-container" />
-                <Text className="font-medium text-label-sm text-on-secondary-container">
+              <View className="flex-row items-center gap-1 rounded-full bg-status-info-bg px-2.5 py-1">
+                <MaterialIcons name="star" size={13} className="text-status-info-icon" />
+                <Text className="font-medium text-label-sm text-status-info-fg">
                   {featuredLabel}
                 </Text>
               </View>
@@ -92,17 +92,17 @@ export function AdminEventCard({
           </Text>
         </View>
         <View className="flex-row items-center gap-2">
-          <MaterialIcons name="confirmation-number" size={17} className="text-primary" />
-          <Text className="font-medium text-label-sm text-primary">
+          <MaterialIcons name="confirmation-number" size={17} className="text-icon-default" />
+          <Text className="font-medium text-label-sm text-on-surface-variant">
             {soldLabel}
           </Text>
         </View>
         {event.hiddenReason ? (
           <View className="flex-row items-start gap-2">
-            <MaterialIcons name="visibility-off" size={17} className="text-warning" />
+            <MaterialIcons name="visibility-off" size={17} className="text-status-neutral-icon" />
             <Text
               numberOfLines={2}
-              className="min-w-0 flex-1 font-sans text-label-sm text-warning"
+              className="min-w-0 flex-1 font-sans text-label-sm text-status-neutral-fg"
             >
               {event.hiddenReason}
             </Text>

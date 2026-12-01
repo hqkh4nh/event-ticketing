@@ -24,7 +24,7 @@ import {
 } from '@/components/organizer/event-form';
 import { StaffDevicesSection } from '@/components/organizer/staff-devices-section';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
+import { eventStatusAppearance, StatusBadge } from '@/components/ui/status-badge';
 import { TextField } from '@/components/ui/text-field';
 import {
   addTicketType,
@@ -115,7 +115,7 @@ export function OrganizerEventDetail({ id, onClose }: { id: string; onClose?: ()
   if (isLoading) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-surface">
-        <ActivityIndicator className="text-primary" />
+        <ActivityIndicator className="text-icon-default" />
       </SafeAreaView>
     );
   }
@@ -168,32 +168,32 @@ export function OrganizerEventDetail({ id, onClose }: { id: string; onClose?: ()
                   {formatDateTime(event.startAt, i18n.language)} {' · '} {event.venue}
                 </Text>
               </View>
-              <Chip
+              <StatusBadge
                 label={t(`organizer.status.${event.status}`)}
-                tone={event.status === 'PUBLISHED' ? 'primary' : 'neutral'}
-              />
+                {...eventStatusAppearance[event.status]}
+                />
             </View>
 
             {actionError ? (
-              <View className="rounded-md bg-error-container px-4 py-3">
-                <Text className="font-sans text-label-md text-on-error-container">
+              <View className="rounded-md bg-status-danger-bg px-4 py-3">
+                <Text className="font-sans text-label-md text-status-danger-fg">
                   {actionError}
                 </Text>
               </View>
             ) : null}
 
             {event.status === 'HIDDEN' ? (
-              <View className="flex-row items-start gap-3 rounded-md bg-warning-container px-4 py-4">
+              <View className="flex-row items-start gap-3 rounded-md bg-status-warning-bg px-4 py-4">
                 <MaterialIcons
                   name="visibility-off"
                   size={22}
-                  className="text-on-warning-container"
+                  className="text-status-warning-icon"
                 />
                 <View className="min-w-0 flex-1 gap-1">
-                  <Text className="font-semibold text-body-md text-on-warning-container">
+                  <Text className="font-semibold text-body-md text-status-warning-fg">
                     {t('organizer.hidden.title')}
                   </Text>
-                  <Text className="font-sans text-label-md text-on-warning-container">
+                  <Text className="font-sans text-label-md text-status-warning-fg">
                     {event.hiddenReason ?? t('organizer.hidden.noReason')}
                   </Text>
                 </View>
@@ -401,7 +401,7 @@ function CheckinLiveSection({
         {t('organizer.checkin.heading')}
       </Text>
       <View className="flex-row items-center gap-3 rounded-md bg-surface-container px-4 py-4">
-        <MaterialIcons name="how-to-reg" size={28} className="text-primary" />
+        <MaterialIcons name="how-to-reg" size={28} className="text-icon-default" />
         <View className="flex-1">
           <Text className="font-bold text-display-sm text-on-surface">
             {count}
@@ -598,14 +598,14 @@ function TicketTypesSection({
                       onPress={() => beginEdit(tt)}
                       className="h-10 w-10 items-center justify-center rounded-full active:bg-primary-container"
                     >
-                      <MaterialIcons name="edit" size={21} className="text-primary" />
+                      <MaterialIcons name="edit" size={21} className="text-icon-default" />
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={t('organizer.ticketTypes.remove')}
                       disabled={editType.isPending || removeType.isPending}
                       onPress={() => removeType.mutate(tt.id)}
-                      className="h-10 w-10 items-center justify-center rounded-full active:bg-error-container"
+                      className="h-10 w-10 items-center justify-center rounded-full active:bg-status-danger-bg"
                     >
                       <MaterialIcons
                         name="delete-outline"

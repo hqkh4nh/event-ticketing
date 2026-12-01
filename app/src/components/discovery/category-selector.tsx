@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { CategoryFilter } from '@/lib/discovery';
 
 type CategorySelectorProps = {
   value: CategoryFilter;
-  wrap?: boolean;
   compact?: boolean;
   onChange: (value: CategoryFilter) => void;
 };
@@ -19,7 +18,7 @@ const CATEGORIES: readonly CategoryFilter[] = [
   'WORKSHOP',
 ];
 
-export function CategorySelector({ value, onChange, wrap = false, compact = false }: CategorySelectorProps) {
+export function CategorySelector({ value, onChange, compact = false }: CategorySelectorProps) {
   const { t } = useTranslation();
 
   const options = CATEGORIES.map((category) => {
@@ -37,7 +36,7 @@ export function CategorySelector({ value, onChange, wrap = false, compact = fals
         className={[
           `items-center justify-center rounded-ctl active:bg-surface-container ${compact ? 'min-h-9 border px-2' : 'min-h-touch-target-min min-w-11 border-b-2 px-3'}`,
           selected
-            ? 'border-primary bg-primary-container'
+            ? 'border-primary bg-control-selected-bg'
             : compact ? 'border-outline-variant' : 'border-transparent',
         ].join(' ')}
         onPress={() => onChange(category)}
@@ -54,11 +53,5 @@ export function CategorySelector({ value, onChange, wrap = false, compact = fals
     );
   });
 
-  return wrap ? (
-    <View className="flex-row flex-wrap gap-2">{options}</View>
-  ) : (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pr-container-padding">
-      {options}
-    </ScrollView>
-  );
+  return <View className="flex-row flex-wrap gap-x-2 gap-y-1">{options}</View>;
 }

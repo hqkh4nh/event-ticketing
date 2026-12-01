@@ -34,6 +34,7 @@ export function ConfirmDialog({
 
   return (
     <Modal
+      aria-label={title}
       animationType="fade"
       onRequestClose={() => {
         if (!loading) onCancel();
@@ -44,9 +45,10 @@ export function ConfirmDialog({
     >
       <View className="flex-1 items-center justify-center px-container-padding">
         <Pressable
-          accessibilityLabel={cancelLabel}
-          accessibilityRole="button"
-          className="absolute inset-0 bg-black/60"
+          aria-hidden
+          accessible={false}
+          tabIndex={-1}
+          className="absolute inset-0 bg-media-overlay/60"
           disabled={loading}
           onPress={loading ? undefined : onCancel}
         />
@@ -59,14 +61,14 @@ export function ConfirmDialog({
           <View
             className={[
               'h-14 w-14 items-center justify-center rounded-full',
-              isPrimary ? 'bg-primary-container' : 'bg-error-container',
+              isPrimary ? 'bg-primary-container' : 'bg-status-danger-bg',
             ].join(' ')}
           >
             <MaterialIcons
               name={icon}
               size={28}
               className={
-                isPrimary ? 'text-on-primary-container' : 'text-on-error-container'
+                isPrimary ? 'text-on-primary-container' : 'text-status-danger-fg'
               }
             />
           </View>

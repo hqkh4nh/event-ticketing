@@ -263,7 +263,7 @@ export default function TicketsScreen() {
       >
         {mobileDetail ? (
           <Pressable ref={backRef} accessibilityRole="button" onPress={closeTicket} className="min-h-11 flex-row items-center gap-2 self-start">
-            <MaterialIcons name="arrow-back" size={19} className="text-primary" />
+            <MaterialIcons name="arrow-back" size={19} className="text-icon-default" />
             <Text className="font-semibold text-label-md text-primary">{t('tickets.backToList')}</Text>
           </Pressable>
         ) : (
@@ -298,14 +298,14 @@ export default function TicketsScreen() {
             {cancelError ? (
               <View
                 accessibilityRole="alert"
-                className="flex-row items-start gap-2 rounded-lg bg-error-container p-3"
+                className="flex-row items-start gap-2 rounded-lg bg-status-danger-bg p-3"
               >
                 <MaterialIcons
                   name="error-outline"
                   size={20}
-                  className="text-on-error-container"
+                  className="text-status-danger-icon"
                 />
-                <Text className="min-w-0 flex-1 font-sans text-label-md text-on-error-container">
+                <Text className="min-w-0 flex-1 font-sans text-label-md text-status-danger-fg">
                   {cancelError}
                 </Text>
                 <Pressable
@@ -317,7 +317,7 @@ export default function TicketsScreen() {
                   <MaterialIcons
                     name="close"
                     size={18}
-                    className="text-on-error-container"
+                    className="text-status-danger-icon"
                   />
                 </Pressable>
               </View>
@@ -325,20 +325,20 @@ export default function TicketsScreen() {
 
             {pendingOrdersQuery.isPending ? (
               <View className="items-center gap-2 py-4">
-                <ActivityIndicator className="text-primary" />
+                <ActivityIndicator className="text-icon-default" />
                 <Text className="font-sans text-label-md text-on-surface-variant">
                   {t('tickets.pending.loading')}
                 </Text>
               </View>
             ) : pendingOrdersQuery.isError ? (
-              <View className="gap-3 rounded-xl border border-error/30 bg-error-container p-4">
+              <View className="gap-3 rounded-xl border border-error/30 bg-status-danger-bg p-4">
                 <View className="flex-row items-start gap-2">
-                  <MaterialIcons name="cloud-off" size={20} className="text-on-error-container" />
+                  <MaterialIcons name="cloud-off" size={20} className="text-status-danger-icon" />
                   <View className="min-w-0 flex-1 gap-1">
-                    <Text className="font-semibold text-body-md text-on-error-container">
+                    <Text className="font-semibold text-body-md text-status-danger-fg">
                       {t('tickets.pending.loadErrorTitle')}
                     </Text>
-                    <Text className="font-sans text-label-md text-on-error-container">
+                    <Text className="font-sans text-label-md text-status-danger-fg">
                       {toUserMessage(pendingOrdersQuery.error, t)}
                     </Text>
                   </View>
@@ -402,7 +402,7 @@ export default function TicketsScreen() {
 
             {ticketsQuery.isPending ? (
               <View className="items-center py-8">
-                <ActivityIndicator className="text-primary" />
+                <ActivityIndicator className="text-icon-default" />
               </View>
             ) : ticketsQuery.isError ? (
               <EmptyState
@@ -431,13 +431,13 @@ export default function TicketsScreen() {
                       accessibilityState={split ? { selected: isSelected } : undefined}
                         aria-pressed={split ? isSelected : undefined}
                       onPress={() => openTicket(ticket)}
-                      className={`min-h-[84px] flex-row items-center gap-2.5 rounded-ctl border px-2.5 py-3 active:bg-surface-container ${isSelected ? 'border-primary bg-primary-container' : 'border-transparent border-b-outline-variant'}`}
+                      className={`min-h-[84px] flex-row items-center gap-2.5 rounded-ctl border px-2.5 py-3 active:bg-surface-container ${isSelected ? 'border-primary bg-control-selected-bg' : 'border-transparent border-b-outline-variant'}`}
                     >
                       <TicketArtwork uri={artwork.get(ticket.eventId)} date={ticket.eventStartAt} thumbnail />
                       <View className="min-w-0 flex-1 gap-0.5">
                         <Text className="font-semibold text-label-md text-on-surface">{ticket.eventTitle}</Text>
                         <Text className="font-sans text-xs text-on-surface-variant">{formatDayMonth(ticket.eventStartAt, i18n.language)} {' · '} {ticket.ticketTypeName}</Text>
-                        <Text className="font-mono text-xs text-secondary">{ticket.code}</Text>
+                        <Text className="font-mono text-xs text-on-surface-variant">{ticket.code}</Text>
                       </View>
                       <View className="max-w-[28%]">
                         <TicketStatusBadge status={ticket.status} label={t(`tickets.status.${ticket.status.toLowerCase()}`)} quiet />
@@ -493,7 +493,7 @@ export default function TicketsScreen() {
           <Pressable
             accessibilityLabel={t('tickets.close')}
             accessibilityRole="button"
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-media-overlay/60"
             disabled={isSaving}
             onPress={closeTicket}
           />
@@ -538,14 +538,14 @@ export default function TicketsScreen() {
                     accessibilityRole="alert"
                     className={[
                       'flex-row items-start gap-2 rounded-lg p-3',
-                      saveFeedback === 'success' ? 'bg-success-container' : 'bg-error-container',
+                      saveFeedback === 'success' ? 'bg-status-success-bg' : 'bg-status-danger-bg',
                     ].join(' ')}
                   >
                     <MaterialIcons
                       name={saveFeedback === 'success' ? 'check-circle' : 'error-outline'}
                       size={20}
                       className={
-                        saveFeedback === 'success' ? 'text-on-success-container' : 'text-on-error-container'
+                        saveFeedback === 'success' ? 'text-status-success-fg' : 'text-status-danger-fg'
                       }
                     />
                     <View className="min-w-0 flex-1 gap-1">
@@ -553,8 +553,8 @@ export default function TicketsScreen() {
                         className={[
                           'font-sans text-label-md',
                           saveFeedback === 'success'
-                            ? 'text-on-success-container'
-                            : 'text-on-error-container',
+                            ? 'text-status-success-fg'
+                            : 'text-status-danger-fg',
                         ].join(' ')}
                       >
                         {t(`tickets.saveFeedback.${saveFeedback}`)}
@@ -565,7 +565,7 @@ export default function TicketsScreen() {
                           className="self-start py-1"
                           onPress={() => void Linking.openSettings()}
                         >
-                          <Text className="font-semibold text-label-md text-on-error-container underline">
+                          <Text className="font-semibold text-label-md text-status-danger-fg underline">
                             {t('tickets.openSettings')}
                           </Text>
                         </Pressable>

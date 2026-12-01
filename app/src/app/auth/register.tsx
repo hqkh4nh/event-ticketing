@@ -135,7 +135,7 @@ export default function RegisterScreen() {
                   className={[
                     'h-touch-target-min flex-1 items-center justify-center rounded-md border',
                     selected
-                      ? 'border-primary bg-primary-container'
+                      ? 'border-primary bg-control-selected-bg'
                       : 'border-outline',
                   ].join(' ')}
                 >
@@ -152,11 +152,11 @@ export default function RegisterScreen() {
             })}
           </View>
 
-          {/* AC-17: warn up front, so the approval wait is not a
+          {/* AC-17: explain the approval step, so the approval wait is not a
               surprise the first time an action is blocked. */}
           {role === 'ORGANIZER' ? (
-            <View className="rounded-md bg-warning-container px-4 py-3">
-              <Text className="font-sans text-label-md text-on-warning-container">
+            <View className="rounded-md bg-status-info-bg px-4 py-3">
+              <Text className="font-sans text-label-md text-status-info-fg">
                 {t('auth.register.organizerNotice')}
               </Text>
             </View>
@@ -164,8 +164,8 @@ export default function RegisterScreen() {
         </View>
 
         {formError ? (
-          <View accessibilityLiveRegion="polite" className="rounded-md bg-error-container px-4 py-3">
-            <Text className="font-sans text-label-md text-on-error-container">
+          <View accessibilityLiveRegion="polite" className="rounded-md bg-status-danger-bg px-4 py-3">
+            <Text className="font-sans text-label-md text-status-danger-fg">
               {formError}
             </Text>
           </View>

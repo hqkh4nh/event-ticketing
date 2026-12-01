@@ -17,27 +17,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { CameraView, useCameraPermissions } from '@/components/ui/qr-camera';
+import { statusStyles, type StatusAppearance } from '@/components/ui/status-badge';
 import { TextField } from '@/components/ui/text-field';
 import { postCheckin, type CheckinResponse, type CheckinResult } from '@/lib/api/checkin';
 import { toUserMessage } from '@/lib/api/error-message';
 import { getScannerEvents, scannerKeys } from '@/lib/api/scanner';
 import { formatDateTime } from '@/lib/format';
 
-// Each check-in result maps to its status container plus a distinct icon, so a
-// gate operator never reads colour alone (see DESIGN.md, "Scanner Result").
-// WRONG_EVENT is tertiary, not error: it must not read as an invalid ticket.
-const RESULT_STYLE: Record<CheckinResult, { container: string; foreground: string }> = {
-  VALID: { container: 'bg-success-container', foreground: 'text-on-success-container' },
-  ALREADY_USED: { container: 'bg-warning-container', foreground: 'text-on-warning-container' },
-  INVALID: { container: 'bg-error-container', foreground: 'text-on-error-container' },
-  WRONG_EVENT: { container: 'bg-tertiary-container', foreground: 'text-on-tertiary-container' },
-};
-
-const RESULT_ICON: Record<CheckinResult, keyof typeof MaterialIcons.glyphMap> = {
-  VALID: 'check-circle',
-  ALREADY_USED: 'history',
-  INVALID: 'cancel',
-  WRONG_EVENT: 'error',
+const RESULTS: Record<CheckinResult, StatusAppearance> = {
+  VALID: { tone: 'success', icon: 'check-circle' },
+  ALREADY_USED: { tone: 'warning', icon: 'history' },
+  INVALID: { tone: 'danger', icon: 'cancel' },
+  WRONG_EVENT: { tone: 'info', icon: 'event-busy' },
 };
 
 function focusWebResult(node: View | null) {
@@ -62,6 +53,7 @@ export default function ScanScreen() {
   const [active, setActive] = useState(true);
   const [response, setResponse] = useState<CheckinResponse | null>(null);
   const result = response?.result;
+  const resultStyle = result ? statusStyles[RESULTS[result].tone] : null;
   const [count, setCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -150,25 +142,25 @@ export default function ScanScreen() {
               ) : null}
             </View>
 
-            {result ? (
+            {result && resultStyle ? (
               <View
                 ref={focusWebResult}
                 tabIndex={cameraSupported ? undefined : -1}
                 accessibilityLiveRegion="polite"
-                className={`items-start gap-3 rounded-card px-5 py-7 ${RESULT_STYLE[result].container}`}
+                className={`items-start gap-3 rounded-card border px-5 py-7 ${resultStyle.background} ${resultStyle.border}`}
               >
                 <MaterialIcons
-                  name={RESULT_ICON[result]}
+                  name={RESULTS[result].icon}
                   size={40}
-                  className={RESULT_STYLE[result].foreground}
+                  className={resultStyle.icon}
                 />
                 <Text
-                  className={`font-display text-display-lg ${RESULT_STYLE[result].foreground}`}
+                  className={`font-display text-display-lg ${resultStyle.text}`}
                 >
                   {t(`scanner.result.${result}`)}
                 </Text>
                 {response?.ticket ? (
-                  <Text className={`font-semibold text-body-md ${RESULT_STYLE[result].foreground}`}>
+                  <Text className={`font-semibold text-body-md ${resultStyle.text}`}>
                     {response.ticket.ticketTypeName}
                   </Text>
                 ) : null}
@@ -180,9 +172,9 @@ export default function ScanScreen() {
                 ref={focusWebResult}
                 tabIndex={cameraSupported ? undefined : -1}
                 accessibilityLiveRegion="assertive"
-                className="rounded-md bg-error-container px-4 py-3"
+                className="rounded-md bg-status-danger-bg px-4 py-3"
               >
-                <Text className="font-sans text-label-md text-on-error-container">
+                <Text className="font-sans text-label-md text-status-danger-fg">
                   {error}
                 </Text>
               </View>
@@ -200,7 +192,7 @@ export default function ScanScreen() {
                   ) : (
                     <View className="flex-1 items-center justify-center">
                       {pending ? (
-                        <ActivityIndicator className="text-primary" />
+                        <ActivityIndicator className="text-icon-default" />
                       ) : (
                         <MaterialIcons
                           name="qr-code-scanner"
@@ -224,9 +216,9 @@ export default function ScanScreen() {
                 </View>
               )
             ) : !cameraSupported && !result && !error ? (
-              <View className="flex-row items-start gap-2.5 rounded-ctl bg-secondary-container px-4 py-3">
-                <MaterialIcons name="info-outline" size={18} className="text-on-secondary-container" />
-                <Text className="min-w-0 flex-1 font-sans text-label-md text-on-secondary-container">
+              <View className="flex-row items-start gap-2.5 rounded-ctl bg-status-info-bg px-4 py-3">
+                <MaterialIcons name="info-outline" size={18} className="text-status-info-icon" />
+                <Text className="min-w-0 flex-1 font-sans text-label-md text-status-info-fg">
                   {t('scanner.cameraUnavailable')}
                 </Text>
               </View>

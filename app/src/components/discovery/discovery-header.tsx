@@ -25,7 +25,7 @@ export function DiscoveryHeader({
       className={`min-h-touch-target-min flex-row items-center gap-1.5 rounded-ctl border border-outline bg-surface-container-lowest px-3 active:bg-surface-container ${condensed ? 'max-w-[46%]' : 'w-full'}`}
       onPress={onOpenCityPicker}
     >
-      <MaterialIcons name="location-on" size={18} className="text-primary" />
+      <MaterialIcons name="location-on" size={18} className="text-icon-default" />
       {!iconOnly ? (
         <Text numberOfLines={1} className="shrink font-medium text-label-sm text-on-surface">
           {cityLabel}

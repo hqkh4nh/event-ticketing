@@ -96,8 +96,8 @@ export default function AccountSecurityScreen() {
       description={t('accountSecurity.description')}
     >
       <View className="flex-row items-start gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-container">
-          <MaterialIcons name="verified-user" size={21} className="text-on-primary-container" />
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-surface-container">
+          <MaterialIcons name="verified-user" size={21} className="text-status-success-icon" />
         </View>
         <View className="min-w-0 flex-1 gap-1">
           <Text className="font-semibold text-body-md text-on-surface">
@@ -115,23 +115,23 @@ export default function AccountSecurityScreen() {
           className={[
             'flex-row items-start gap-3 rounded-xl border p-4',
             feedback.tone === 'success'
-              ? 'border-primary bg-primary-container'
-              : 'border-error bg-error-container',
+              ? 'border-status-success-border bg-status-success-bg'
+              : 'border-error bg-status-danger-bg',
           ].join(' ')}
         >
           <MaterialIcons
             name={feedback.tone === 'success' ? 'check-circle' : 'error-outline'}
             size={21}
             className={
-              feedback.tone === 'success' ? 'text-on-primary-container' : 'text-on-error-container'
+              feedback.tone === 'success' ? 'text-status-success-fg' : 'text-status-danger-fg'
             }
           />
           <Text
             className={[
               'min-w-0 flex-1 font-sans text-body-md',
               feedback.tone === 'success'
-                ? 'text-on-primary-container'
-                : 'text-on-error-container',
+                ? 'text-status-success-fg'
+                : 'text-status-danger-fg',
             ].join(' ')}
           >
             {feedback.message}

@@ -1,6 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
+import { StatusBadge } from '@/components/ui/status-badge';
 import type { PaymentReview } from '@/lib/api/payment-reviews';
 
 function DetailRow({
@@ -53,37 +54,17 @@ export function AdminPaymentReviewCard({
   busy?: boolean;
 }) {
   const open = review.reviewedAt === null;
-  // UNMATCHED means the transfer matched no order at all, which is the harder
-  // case to chase, so it reads as an error rather than a warning.
-  const tone =
-    review.status === 'UNMATCHED'
-      ? {
-          chip: 'bg-error-container',
-          text: 'text-on-error-container',
-          icon: 'help-outline' as const,
-        }
-      : {
-          chip: 'bg-warning-container',
-          text: 'text-on-warning-container',
-          icon: 'schedule' as const,
-        };
+  const unmatched = review.status === 'UNMATCHED';
 
   return (
     <View className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
       <View className="gap-2 p-4">
         <View className="flex-row flex-wrap items-center gap-2">
-          <View
-            className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${tone.chip}`}
-          >
-            <MaterialIcons
-              name={tone.icon}
-              size={13}
-              className={tone.text}
-            />
-            <Text className={`font-medium text-label-sm ${tone.text}`}>
-              {statusLabel}
-            </Text>
-          </View>
+          <StatusBadge
+            tone={!open ? 'neutral' : unmatched ? 'danger' : 'warning'}
+            icon={!open ? 'task-alt' : unmatched ? 'error-outline' : 'schedule'}
+            label={statusLabel}
+          />
         </View>
         <Text className="font-bold text-numeric-lg text-on-surface">
           {amountLabel}

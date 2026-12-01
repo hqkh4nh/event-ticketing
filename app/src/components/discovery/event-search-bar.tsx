@@ -9,6 +9,7 @@ type EventSearchBarProps = {
   onChangeQuery: (query: string) => void;
   onOpenFilters: () => void;
   activeFilterCount: number;
+  filtersExpanded?: boolean;
 };
 
 export function EventSearchBar({
@@ -16,6 +17,7 @@ export function EventSearchBar({
   onChangeQuery,
   onOpenFilters,
   activeFilterCount,
+  filtersExpanded,
 }: EventSearchBarProps) {
   const { t } = useTranslation();
   const tokens = useTokens();
@@ -52,10 +54,11 @@ export function EventSearchBar({
         accessibilityHint={
           hasActiveFilters ? t('home.activeFilterCount', { count: activeFilterCount }) : undefined
         }
-        accessibilityLabel={t('home.openFilters')}
+        accessibilityLabel={t(filtersExpanded ? 'home.closeFilters' : 'home.openFilters')}
         accessibilityRole="button"
-        accessibilityState={{ selected: hasActiveFilters }}
-        className={`relative h-touch-target-min w-touch-target-min items-center justify-center rounded-ctl border hover:bg-surface-container active:bg-surface-container-high ${hasActiveFilters ? 'border-primary bg-primary-container' : 'border-outline bg-surface-container-lowest'}`}
+        accessibilityState={{ expanded: filtersExpanded }}
+        aria-expanded={filtersExpanded}
+        className={`relative h-touch-target-min w-touch-target-min items-center justify-center rounded-ctl border hover:bg-surface-container active:bg-surface-container-high ${hasActiveFilters || filtersExpanded ? 'border-primary bg-control-selected-bg' : 'border-outline bg-surface-container-lowest'}`}
         onPress={onOpenFilters}
       >
         <MaterialIcons name="tune" size={21} className="text-on-surface" />

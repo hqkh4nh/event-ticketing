@@ -57,7 +57,7 @@ export function PromptDialog({
         <Pressable
           accessibilityLabel={cancelLabel}
           accessibilityRole="button"
-          className="absolute inset-0 bg-black/60"
+          className="absolute inset-0 bg-media-overlay/60"
           disabled={loading}
           onPress={loading ? undefined : onCancel}
         />
@@ -71,7 +71,7 @@ export function PromptDialog({
             <View
               className={[
                 'h-14 w-14 items-center justify-center rounded-full',
-                isPrimary ? 'bg-primary-container' : 'bg-error-container',
+                isPrimary ? 'bg-primary-container' : 'bg-status-danger-bg',
               ].join(' ')}
             >
               <MaterialIcons
@@ -80,7 +80,7 @@ export function PromptDialog({
                 className={
                   isPrimary
                     ? 'text-on-primary-container'
-                    : 'text-on-error-container'
+                    : 'text-status-danger-fg'
                 }
               />
             </View>

@@ -69,14 +69,14 @@ export default function AdminPaymentReviewScreen() {
       {error ? (
         <View
           accessibilityLiveRegion="polite"
-          className="flex-row items-center gap-2 rounded-lg bg-error-container px-4 py-3"
+          className="flex-row items-center gap-2 rounded-lg bg-status-danger-bg px-4 py-3"
         >
           <MaterialIcons
             name="error"
             size={19}
-            className="text-on-error-container"
+            className="text-status-danger-icon"
           />
-          <Text className="min-w-0 flex-1 font-medium text-label-md text-on-error-container">
+          <Text className="min-w-0 flex-1 font-medium text-label-md text-status-danger-fg">
             {error}
           </Text>
         </View>
@@ -115,7 +115,7 @@ export default function AdminPaymentReviewScreen() {
 
       {reviewsQuery.isPending ? (
         <View className="items-center py-16">
-          <ActivityIndicator className="text-primary" />
+          <ActivityIndicator className="text-icon-default" />
         </View>
       ) : reviewsQuery.isError ? (
         <EmptyState

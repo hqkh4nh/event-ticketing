@@ -52,7 +52,7 @@ export function EventListItem({ event }: { event: EventSummary }) {
             {formatDayMonth(event.startAt, i18n.language)} · {event.city}
           </Text>
 
-          <NumericText className="font-medium text-label-md text-primary">
+          <NumericText className="font-medium text-label-md text-on-surface">
             {priceLabel}
           </NumericText>
         </View>

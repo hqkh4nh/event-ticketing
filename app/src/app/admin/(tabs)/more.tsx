@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdminAccountLink } from '@/components/admin/admin-rail';
+
 export default function AdminMoreScreen() {
   const { t } = useTranslation();
 
@@ -15,9 +17,9 @@ export default function AdminMoreScreen() {
         <Link href="/admin/notifications" className="min-h-touch-target-min border-b border-outline-variant py-3 font-semibold text-on-surface">
           {t('admin.tabs.notifications')}
         </Link>
-        <Link href="/admin/profile" className="min-h-touch-target-min border-b border-outline-variant py-3 font-semibold text-on-surface">
-          {t('admin.tabs.profile')}
-        </Link>
+        <View className="rounded-card border border-outline-variant bg-surface-container-lowest p-2">
+          <AdminAccountLink />
+        </View>
       </View>
     </SafeAreaView>
   );

@@ -24,13 +24,15 @@ export const en = {
     allEvents: 'All events',
     moreEvents: 'More events',
     moreFeatured: 'More featured events',
-    clearSearchFilters: 'Clear search and filters',
+    resetDiscovery: 'Clear search, filters and location',
     seeAll: 'See all',
     seeAllThisWeek: 'See all events this week',
     seeAllFreeEvents: 'See all free events',
-    searchPlaceholder: 'Search events',
+    searchPlaceholder: 'Search by event name',
+    titleCriterion: 'Name: {{query}}',
     clearSearch: 'Clear search',
     openFilters: 'Open filters',
+    closeFilters: 'Close filters',
     activeFilterCount: '{{count}} active filter',
     activeFilterCount_other: '{{count}} active filters',
     allCategories: 'All',
@@ -596,6 +598,13 @@ export const en = {
   },
 
   admin: {
+    rail: {
+      platform: 'Platform',
+      finance: 'Finance',
+      activity: 'Activity',
+      payments: 'Payment review',
+      account: 'Admin account: {{name}}',
+    },
     brand: 'eTicket',
     role: 'Administrator',
     tabs: {
@@ -610,6 +619,8 @@ export const en = {
     },
     overview: {
       greeting: 'Hello, {{name}}',
+      actionCenter: 'Action center',
+      pendingPreview: 'Applications to review',
       needsActionTitle: 'Needs attention',
       needsActionDescription:
         'Requests waiting for an administrator decision.',

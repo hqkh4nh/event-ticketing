@@ -47,7 +47,7 @@ export function FeaturedEventHero({
               style={{ width: stubWidth }}
             >
               <View className="min-w-0 gap-3">
-                <Chip tone="primary" label={t(`event.category.${event.category}`)} />
+                <Chip label={t(`event.category.${event.category}`)} />
                 <Text
                   numberOfLines={3}
                   className="font-display text-display-sm text-on-surface"
@@ -71,12 +71,12 @@ export function FeaturedEventHero({
                   </Text>
                 </View>
 
-                <NumericText className="font-semibold text-headline-md text-primary">
+                <NumericText className="font-semibold text-headline-md text-on-surface">
                   {priceLabel}
                 </NumericText>
 
                 <View className="flex-row items-center gap-1">
-                  <Text className="font-semibold text-label-md text-primary">
+                  <Text className="font-semibold text-label-md text-on-surface">
                     {t('home.viewEvent')}
                   </Text>
                   <MaterialIcons

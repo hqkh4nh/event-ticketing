@@ -32,7 +32,7 @@ export function OrganizerStatusSummary({
             icon="check-circle"
             label={t('organizer.dashboard.published')}
             value={counts.PUBLISHED}
-            tone="primary"
+            tone="success"
           />
         </View>
       </View>
@@ -65,10 +65,10 @@ function StatusMetric({
   icon: keyof typeof MaterialIcons.glyphMap;
   label: string;
   value: number;
-  tone?: 'neutral' | 'primary';
+  tone?: 'neutral' | 'success';
 }) {
-  const iconTone = tone === 'primary' ? 'text-primary' : 'text-on-surface-variant';
-  const iconSurface = tone === 'primary' ? 'bg-primary/10' : 'bg-surface-container';
+  const iconTone = tone === 'success' ? 'text-status-success-icon' : 'text-on-surface-variant';
+  const iconSurface = 'bg-surface-container';
 
   return (
     <View className="h-24 flex-row items-center gap-3 px-4">

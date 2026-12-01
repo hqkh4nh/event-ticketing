@@ -4,7 +4,7 @@
 
 :focus-visible {
   /* React Native Web resets outlines in its generated component styles. */
-  outline: 2px solid rgb(var(--color-secondary)) !important;
+  outline: 2px solid rgb(var(--color-control-focus)) !important;
   outline-offset: 2px;
 }
 
@@ -42,6 +42,6 @@ a {
 }
 
 ::selection {
-  background-color: rgb(var(--color-secondary-container));
-  color: rgb(var(--color-on-secondary-container));
+  background-color: rgb(var(--color-control-selected-bg));
+  color: rgb(var(--color-control-selected-fg));
 }

@@ -13,26 +13,51 @@ export type ColorRole =
   | 'on-primary'
   | 'primary-container'
   | 'on-primary-container'
-  | 'secondary'
-  | 'on-secondary'
-  | 'secondary-container'
-  | 'on-secondary-container'
-  | 'tertiary'
-  | 'on-tertiary'
-  | 'tertiary-container'
-  | 'on-tertiary-container'
   | 'error'
   | 'on-error'
-  | 'error-container'
-  | 'on-error-container'
   | 'success'
   | 'on-success'
-  | 'success-container'
-  | 'on-success-container'
   | 'warning'
   | 'on-warning'
-  | 'warning-container'
-  | 'on-warning-container';
+  | 'status-success-fg'
+  | 'status-success-bg'
+  | 'status-success-border'
+  | 'status-success-icon'
+  | 'status-warning-fg'
+  | 'status-warning-bg'
+  | 'status-warning-border'
+  | 'status-warning-icon'
+  | 'status-danger-fg'
+  | 'status-danger-bg'
+  | 'status-danger-border'
+  | 'status-danger-icon'
+  | 'status-info-fg'
+  | 'status-info-bg'
+  | 'status-info-border'
+  | 'status-info-icon'
+  | 'status-neutral-fg'
+  | 'status-neutral-bg'
+  | 'status-neutral-border'
+  | 'status-neutral-icon'
+  | 'icon-default'
+  | 'control-focus'
+  | 'control-hover'
+  | 'control-pressed'
+  | 'control-disabled-bg'
+  | 'control-disabled-fg'
+  | 'control-selected-bg'
+  | 'control-selected-fg'
+  | 'control-primary-hover'
+  | 'control-primary-pressed'
+  | 'notification-bg'
+  | 'notification-fg'
+  | 'chart-revenue'
+  | 'chart-tickets'
+  | 'chart-grid'
+  | 'media-on-overlay'
+  | 'media-overlay'
+  | 'qr-paper'
+  | 'qr-ink';
 
 export type Palette = Record<ColorRole, string>;
 
@@ -52,30 +77,54 @@ const light: Palette = {
   'primary-container': '#f9e9e6',
   'on-primary-container': '#8b2d20',
 
-  secondary: '#444e96',
-  'on-secondary': '#ffffff',
-  'secondary-container': '#e8ebfc',
-  'on-secondary-container': '#394389',
-
-  tertiary: '#704380',
-  'on-tertiary': '#ffffff',
-  'tertiary-container': '#f2e9f7',
-  'on-tertiary-container': '#613671',
-
   error: '#a12f4a',
   'on-error': '#ffffff',
-  'error-container': '#f9e7ed',
-  'on-error-container': '#8d2841',
 
   success: '#176145',
   'on-success': '#ffffff',
-  'success-container': '#e2f3eb',
-  'on-success-container': '#16583f',
 
   warning: '#634d19',
   'on-warning': '#ffffff',
-  'warning-container': '#f7efd8',
-  'on-warning-container': '#634d19',
+
+  'status-success-fg': '#225c46',
+  'status-success-bg': '#e7f2ec',
+  'status-success-border': '#638674',
+  'status-success-icon': '#2a6a52',
+  'status-warning-fg': '#674b18',
+  'status-warning-bg': '#f6efd9',
+  'status-warning-border': '#a07e3d',
+  'status-warning-icon': '#74551d',
+  'status-danger-fg': '#8b3347',
+  'status-danger-bg': '#f8e8ec',
+  'status-danger-border': '#ab6b7f',
+  'status-danger-icon': '#9a3b51',
+  'status-info-fg': '#254c69',
+  'status-info-bg': '#e6eff7',
+  'status-info-border': '#63839e',
+  'status-info-icon': '#315d7d',
+  'status-neutral-fg': '#485160',
+  'status-neutral-bg': '#e9ebf2',
+  'status-neutral-border': '#777f8e',
+  'status-neutral-icon': '#535d6d',
+  'icon-default': '#535a69',
+  'control-focus': '#444e96',
+  'control-hover': '#e9ebf2',
+  'control-pressed': '#dfe2ec',
+  'control-disabled-bg': '#e9ebf2',
+  'control-disabled-fg': '#535a69',
+  'control-selected-bg': '#f9e9e6',
+  'control-selected-fg': '#8b2d20',
+  'control-primary-hover': '#962e20',
+  'control-primary-pressed': '#87291d',
+  'notification-bg': '#e6eff7',
+  'notification-fg': '#254c69',
+  'chart-revenue': '#4d5b9e',
+  'chart-tickets': '#39767a',
+  'chart-grid': '#d6d9e2',
+  'media-on-overlay': '#ffffff',
+  'media-overlay': '#000000',
+  'qr-paper': '#ffffff',
+  'qr-ink': '#000000',
 };
 
 const dark: Palette = {
@@ -94,30 +143,54 @@ const dark: Palette = {
   'primary-container': '#302327',
   'on-primary-container': '#ffafa1',
 
-  secondary: '#a5aff0',
-  'on-secondary': '#1e2545',
-  'secondary-container': '#2a3050',
-  'on-secondary-container': '#c4ccff',
-
-  tertiary: '#e0b9f0',
-  'on-tertiary': '#382440',
-  'tertiary-container': '#35293e',
-  'on-tertiary-container': '#e0b9f0',
-
   error: '#ffabb9',
   'on-error': '#421d2a',
-  'error-container': '#402530',
-  'on-error-container': '#ffabb9',
 
   success: '#a2e3c2',
   'on-success': '#153b2c',
-  'success-container': '#1e382e',
-  'on-success-container': '#a2e3c2',
 
   warning: '#f1d695',
   'on-warning': '#352a13',
-  'warning-container': '#3c3323',
-  'on-warning-container': '#f1d695',
+
+  'status-success-fg': '#b1ddc7',
+  'status-success-bg': '#20362e',
+  'status-success-border': '#639282',
+  'status-success-icon': '#9dd3b6',
+  'status-warning-fg': '#ebd29b',
+  'status-warning-bg': '#392f21',
+  'status-warning-border': '#9a804d',
+  'status-warning-icon': '#e0bd79',
+  'status-danger-fg': '#f0b2bf',
+  'status-danger-bg': '#3b2630',
+  'status-danger-border': '#a96e80',
+  'status-danger-icon': '#eea1b3',
+  'status-info-fg': '#b9d8ef',
+  'status-info-bg': '#213345',
+  'status-info-border': '#698aa7',
+  'status-info-icon': '#a4c9e7',
+  'status-neutral-fg': '#c5c9d4',
+  'status-neutral-bg': '#272a32',
+  'status-neutral-border': '#717787',
+  'status-neutral-icon': '#b0b4c1',
+  'icon-default': '#b0b4c1',
+  'control-focus': '#a5aff0',
+  'control-hover': '#272a32',
+  'control-pressed': '#30333e',
+  'control-disabled-bg': '#272a32',
+  'control-disabled-fg': '#b0b4c1',
+  'control-selected-bg': '#302327',
+  'control-selected-fg': '#ffafa1',
+  'control-primary-hover': '#ff8a75',
+  'control-primary-pressed': '#ffa08d',
+  'notification-bg': '#213345',
+  'notification-fg': '#b9d8ef',
+  'chart-revenue': '#a5aff0',
+  'chart-tickets': '#78bdc1',
+  'chart-grid': '#454955',
+  'media-on-overlay': '#ffffff',
+  'media-overlay': '#000000',
+  'qr-paper': '#ffffff',
+  'qr-ink': '#000000',
 };
 
 export const palette = { light, dark };

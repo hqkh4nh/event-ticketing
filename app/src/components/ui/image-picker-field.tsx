@@ -83,7 +83,7 @@ export function ImagePickerField({
           ) : null}
           <View
             className={[
-              'items-center justify-center bg-black/60',
+              'items-center justify-center bg-media-overlay/60',
               isAvatar
                 ? 'absolute bottom-0 left-0 right-0 h-8'
                 : uri
@@ -92,12 +92,12 @@ export function ImagePickerField({
             ].join(' ')}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator className="text-media-on-overlay" />
             ) : (
               <MaterialIcons
                 name={uri ? 'photo-camera' : 'add-photo-alternate'}
                 size={isAvatar ? 20 : 26}
-                color="#FFFFFF"
+                className="text-media-on-overlay"
               />
             )}
           </View>
@@ -109,9 +109,9 @@ export function ImagePickerField({
             accessibilityLabel={t('media.removeImage')}
             disabled={disabled}
             onPress={onRemove}
-            className="absolute right-2 top-2 h-10 w-10 items-center justify-center rounded-full bg-black/60 active:opacity-70"
+            className="absolute right-2 top-2 h-10 w-10 items-center justify-center rounded-full bg-media-overlay/60 active:opacity-70"
           >
-            <MaterialIcons name="delete-outline" size={21} color="#FFFFFF" />
+            <MaterialIcons name="delete-outline" size={21} className="text-media-on-overlay" />
           </Pressable>
         ) : null}
       </View>

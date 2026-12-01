@@ -37,17 +37,17 @@ export function FeaturedEventCard({
       <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
         <Pressable className={`flex-1 overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest active:bg-surface-container ${split ? 'flex-row' : ''}`}>
           <View
-            className={`overflow-hidden bg-secondary-container ${layout === 'lead-wide' ? 'w-[54%]' : support ? 'w-[34%]' : 'w-full'}`}
+            className={`overflow-hidden bg-surface-container ${layout === 'lead-wide' ? 'w-[54%]' : support ? 'w-[34%]' : 'w-full'}`}
             style={layout === 'lead-wide' ? { minHeight: 340 } : support ? { minHeight: 128 } : { aspectRatio: posterRatio ?? (lead ? 2 : 4 / 3) }}
           >
             {hasPoster ? <Image source={event.coverImageUrl} contentFit="cover" style={{ flex: 1 }} onError={() => setFailedImage(event.coverImageUrl ?? undefined)} /> : (
               <View className="flex-1 items-center justify-center">
-                <MaterialIcons name="event-note" size={support ? 26 : 42} className="text-on-secondary-container" />
+                <MaterialIcons name="event-note" size={support ? 26 : 42} className="text-on-surface-variant" />
               </View>
             )}
           </View>
           <View className={`min-w-0 flex-1 gap-1.5 ${layout === 'lead-wide' ? 'justify-center p-5 xl:p-7' : lead ? 'p-4' : 'p-3'}`}>
-            <Text className="font-medium text-xs text-secondary">
+            <Text className="font-medium text-xs text-on-surface-variant">
               {formatDayMonth(event.startAt, i18n.language)} {' · '} {t(`event.category.${event.category}`)}
             </Text>
             <Text className={`text-on-surface ${layout === 'lead-wide' ? 'font-display text-display-lg web:text-balance xl:text-[46px] xl:leading-[48px]' : lead ? 'font-display text-display-sm' : support ? 'font-semibold text-label-md' : 'font-display text-body-lg'}`}>
@@ -56,7 +56,7 @@ export function FeaturedEventCard({
             <Text className="font-sans text-xs text-on-surface-variant">{event.city}</Text>
             <View className={`flex-row items-center gap-2 self-start ${lead ? 'mt-3 rounded-ctl bg-primary px-3 py-2' : 'mt-auto pt-1'}`}>
               <NumericText className={`shrink font-semibold text-label-sm ${lead ? 'text-on-primary' : 'text-on-surface'}`}>{price}</NumericText>
-              <MaterialIcons name="arrow-forward" size={lead ? 18 : 15} className={lead ? 'text-on-primary' : 'text-primary'} />
+              <MaterialIcons name="arrow-forward" size={lead ? 18 : 15} className={lead ? 'text-on-primary' : 'text-icon-default'} />
             </View>
           </View>
         </Pressable>
@@ -68,7 +68,7 @@ export function FeaturedEventCard({
     <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
       <Pressable className={fullWidth ? 'w-full active:opacity-80' : 'w-[280px] active:opacity-80'}>
         <View
-          className="overflow-hidden rounded-lg bg-secondary-container"
+          className="overflow-hidden rounded-lg bg-surface-container"
           style={{ height: hasPoster ? Math.min(posterHeight ?? 160, 192) : 92 }}
         >
           {hasPoster ? (
@@ -77,10 +77,10 @@ export function FeaturedEventCard({
             />
           ) : (
             <View className="flex-1 flex-row items-end justify-between p-4">
-              <Text className="font-display text-display-sm text-on-secondary-container">
+              <Text className="font-display text-display-sm text-on-surface-variant">
                 {formatDayMonth(event.startAt, i18n.language)}
               </Text>
-              <MaterialIcons name="event-note" size={30} className="text-on-secondary-container" />
+              <MaterialIcons name="event-note" size={30} className="text-on-surface-variant" />
             </View>
           )}
         </View>

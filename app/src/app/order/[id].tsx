@@ -89,7 +89,7 @@ export default function OrderScreen() {
   if (orderQuery.isPending && orderId) {
     return (
       <View className="flex-1 items-center justify-center bg-surface">
-        <ActivityIndicator className="text-primary" />
+        <ActivityIndicator className="text-icon-default" />
       </View>
     );
   }
@@ -160,14 +160,14 @@ export default function OrderScreen() {
         {cancelError ? (
           <View
             accessibilityRole="alert"
-            className="flex-row items-start gap-2 rounded-lg bg-error-container p-3"
+            className="flex-row items-start gap-2 rounded-lg bg-status-danger-bg p-3"
           >
             <MaterialIcons
               name="error-outline"
               size={20}
-              className="text-on-error-container"
+              className="text-status-danger-icon"
             />
-            <Text className="min-w-0 flex-1 font-sans text-label-md text-on-error-container">
+            <Text className="min-w-0 flex-1 font-sans text-label-md text-status-danger-fg">
               {cancelError}
             </Text>
           </View>
@@ -237,12 +237,12 @@ function PendingPayment({
 
   return (
     <View className="gap-4">
-      <View className="flex-row flex-wrap justify-between gap-2 rounded-ctl bg-warning-container px-4 py-3">
+      <View className="flex-row flex-wrap justify-between gap-2 rounded-ctl bg-status-warning-bg px-4 py-3">
         <View className="flex-row items-center gap-2">
-          <ActivityIndicator color={tokens['on-warning-container']} />
-          <Text accessibilityLiveRegion="polite" className="shrink font-medium text-label-md text-on-warning-container">{t('order.waiting')}</Text>
+          <ActivityIndicator color={tokens['status-warning-icon']} />
+          <Text accessibilityLiveRegion="polite" className="shrink font-medium text-label-md text-status-warning-fg">{t('order.waiting')}</Text>
         </View>
-        <NumericText className="font-bold text-label-md text-on-warning-container">
+        <NumericText className="font-bold text-label-md text-status-warning-fg">
           {t('order.timeLeft', { time: formatCountdown(remainingMs) })}
         </NumericText>
       </View>
@@ -264,7 +264,7 @@ function PendingPayment({
             <Text className="font-sans text-label-md text-on-surface-variant">{t('order.transferNoteHint')}</Text>
           </View>
         </View>
-        <View className="self-center rounded-ctl bg-white p-2">
+        <View className="self-center rounded-ctl bg-qr-paper p-2">
           <Image source={payment.qrImageUrl} contentFit="contain" style={{ width: 192, height: 192 }} />
         </View>
       </View>
@@ -347,7 +347,7 @@ function CancelledOrder({ eventId }: { eventId: string }) {
   return (
     <View className="items-center gap-4 pt-6">
       <View className="h-16 w-16 items-center justify-center rounded-full bg-error/10">
-        <MaterialIcons name="cancel" size={40} className="text-error" />
+        <MaterialIcons name="cancel" size={40} className="text-status-neutral-icon" />
       </View>
       <Text className="text-center font-bold text-headline-md text-on-surface">
         {t('order.cancelledTitle')}
@@ -377,8 +377,8 @@ function PaidOrder({ order }: { order: OrderResponse }) {
   return (
     <>
       <View className="items-center gap-3">
-        <View className="h-16 w-16 items-center justify-center rounded-full bg-success-container">
-          <MaterialIcons name="check-circle" size={40} className="text-on-success-container" />
+        <View className="h-16 w-16 items-center justify-center rounded-full bg-status-success-bg">
+          <MaterialIcons name="check-circle" size={40} className="text-status-success-icon" />
         </View>
         <Text className="text-center font-bold text-headline-md text-on-surface">
           {t('order.confirmedTitle')}

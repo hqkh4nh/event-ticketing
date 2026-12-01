@@ -5,7 +5,7 @@ import { Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppTabIcon } from '@/components/navigation/app-tab-bar';
-import { OperationsRail } from '@/components/navigation/web-tab-bars';
+import { AdminRail } from '@/components/admin/admin-rail';
 import { useTokens } from '@/hooks/use-tokens';
 import { adminKeys, listAdminOrganizers } from '@/lib/api/admin';
 import {
@@ -45,7 +45,7 @@ export default function AdminTabsLayout() {
 
   return (
     <Tabs
-      tabBar={Platform.OS === 'web' && isWide ? (props) => <OperationsRail role="ADMIN" {...props} /> : undefined}
+      tabBar={Platform.OS === 'web' && isWide ? (props) => <AdminRail {...props} /> : undefined}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: tokens.surface },
@@ -54,6 +54,7 @@ export default function AdminTabsLayout() {
         tabBarVariant: isWide ? 'material' : 'uikit',
         tabBarActiveTintColor: tokens.primary,
         tabBarInactiveTintColor: tokens['on-surface-variant'],
+        tabBarBadgeStyle: { backgroundColor: tokens['notification-bg'], color: tokens['notification-fg'] },
         tabBarActiveBackgroundColor: isWide ? tokens['primary-container'] : undefined,
         tabBarStyle: isWide
           ? {
@@ -99,6 +100,7 @@ export default function AdminTabsLayout() {
         options={{
           title: t('admin.tabs.accounts'),
           tabBarBadge: pendingCount ? pendingCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: tokens['status-neutral-bg'], color: tokens['status-neutral-fg'] },
           tabBarIcon: (props) => <AppTabIcon name="manage-accounts" {...props} />,
         }}
       />
@@ -115,6 +117,7 @@ export default function AdminTabsLayout() {
           title: t('admin.tabs.withdrawals'),
           tabBarLabel: isWide ? undefined : t('admin.tabs.payouts'),
           tabBarBadge: pendingWithdrawalCount ? pendingWithdrawalCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: tokens['status-neutral-bg'], color: tokens['status-neutral-fg'] },
           tabBarIcon: (props) => (
             <AppTabIcon name="account-balance-wallet" {...props} />
           ),

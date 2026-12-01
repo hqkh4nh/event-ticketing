@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TextField } from '@/components/ui/text-field';
 import { toUserMessage } from '@/lib/api/error-message';
 import {
@@ -123,7 +123,7 @@ export function StaffDevicesSection({
           <Text className="font-semibold text-body-md text-on-surface">
             {t('organizer.staff.codeFor', { label: issued.label })}
           </Text>
-          <View className="rounded-md bg-white p-3">
+          <View className="rounded-md bg-qr-paper p-3">
             <QRCode value={issued.connectCode} size={140} />
           </View>
           <Text
@@ -196,9 +196,10 @@ export function StaffDevicesSection({
                     <Text className="font-semibold text-body-md text-on-surface">
                       {device.label}
                     </Text>
-                    <Chip
+                    <StatusBadge
                       label={t(`organizer.staff.status.${device.status}`)}
-                      tone={device.status === 'ACTIVE' ? 'primary' : 'neutral'}
+                      tone={device.status === 'ACTIVE' ? 'success' : 'danger'}
+                      icon={device.status === 'ACTIVE' ? 'check-circle' : 'block'}
                     />
                   </View>
                   <Text className="font-sans text-label-md text-on-surface-variant">
@@ -229,7 +230,7 @@ export function StaffDevicesSection({
                   onPress={() => reconnect.mutate(device)}
                   className="active:opacity-60"
                 >
-                  <MaterialIcons name="qr-code-2" size={22} className="text-primary" />
+                  <MaterialIcons name="qr-code-2" size={22} className="text-icon-default" />
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -246,7 +247,7 @@ export function StaffDevicesSection({
                     name={device.status === 'BLOCKED' ? 'lock-open' : 'block'}
                     size={22}
                     className={
-                      device.status === 'BLOCKED' ? 'text-primary' : 'text-error'
+                      device.status === 'BLOCKED' ? 'text-icon-default' : 'text-status-danger-icon'
                     }
                   />
                 </Pressable>

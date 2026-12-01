@@ -170,7 +170,7 @@ export function DateTimeField({
           disabled ? 'opacity-50' : 'active:opacity-70',
         ].join(' ')}
       >
-        <MaterialIcons name="calendar-today" size={20} className="text-primary" />
+        <MaterialIcons name="calendar-today" size={20} className="text-icon-default" />
         <View className="min-w-0 flex-1">
           <Text
             numberOfLines={1}
@@ -198,7 +198,7 @@ export function DateTimeField({
             <Animated.View
               pointerEvents="none"
               style={{ opacity: iosAnimation }}
-              className="absolute inset-0 bg-black/40"
+              className="absolute inset-0 bg-media-overlay/40"
             />
             <Animated.View
               style={[

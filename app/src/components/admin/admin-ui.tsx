@@ -1,6 +1,8 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, Text, View, type ViewProps } from 'react-native';
 
+import { eventStatusAppearance, StatusBadge, type StatusAppearance } from '@/components/ui/status-badge';
+
 type IconName = keyof typeof MaterialIcons.glyphMap;
 
 export function AdminScreenHeader({
@@ -35,16 +37,16 @@ const METRIC_TONES = {
     icon: 'text-on-primary-container',
   },
   success: {
-    iconSurface: 'bg-success-container',
-    icon: 'text-on-success-container',
+    iconSurface: 'bg-status-success-bg',
+    icon: 'text-status-success-fg',
   },
   warning: {
-    iconSurface: 'bg-warning-container',
-    icon: 'text-on-warning-container',
+    iconSurface: 'bg-status-warning-bg',
+    icon: 'text-status-warning-fg',
   },
   error: {
-    iconSurface: 'bg-error-container',
-    icon: 'text-on-error-container',
+    iconSurface: 'bg-status-danger-bg',
+    icon: 'text-status-danger-fg',
   },
 } as const;
 
@@ -83,65 +85,14 @@ export function AdminMetricCard({
 }
 
 const STATUS_TONES = {
-  PENDING: {
-    surface: 'bg-warning-container',
-    text: 'text-on-warning-container',
-    icon: 'schedule' as const,
-  },
-  ACTIVE: {
-    surface: 'bg-success-container',
-    text: 'text-on-success-container',
-    icon: 'check-circle' as const,
-  },
-  BLOCKED: {
-    surface: 'bg-error-container',
-    text: 'text-on-error-container',
-    icon: 'block' as const,
-  },
-  PUBLISHED: {
-    surface: 'bg-success-container',
-    text: 'text-on-success-container',
-    icon: 'public' as const,
-  },
-  PENDING_REVIEW: {
-    surface: 'bg-warning-container',
-    text: 'text-on-warning-container',
-    icon: 'pending-actions' as const,
-  },
-  DRAFT: {
-    surface: 'bg-surface-container',
-    text: 'text-on-surface-variant',
-    icon: 'edit-note' as const,
-  },
-  HIDDEN: {
-    surface: 'bg-warning-container',
-    text: 'text-on-warning-container',
-    icon: 'visibility-off' as const,
-  },
-  CANCELLED: {
-    surface: 'bg-error-container',
-    text: 'text-on-error-container',
-    icon: 'event-busy' as const,
-  },
-} as const;
+  PENDING: { tone: 'neutral', icon: 'schedule' },
+  ACTIVE: { tone: 'success', icon: 'check-circle' },
+  BLOCKED: { tone: 'danger', icon: 'block' },
+  ...eventStatusAppearance,
+} satisfies Record<string, StatusAppearance>;
 
-export function AdminStatusBadge({
-  status,
-  label,
-}: {
-  status: keyof typeof STATUS_TONES;
-  label: string;
-}) {
-  const colors = STATUS_TONES[status];
-
-  return (
-    <View
-      className={`flex-row items-center gap-1.5 self-start rounded-full px-2.5 py-1 ${colors.surface}`}
-    >
-      <MaterialIcons name={colors.icon} size={13} className={colors.text} />
-      <Text className={`font-medium text-label-sm ${colors.text}`}>{label}</Text>
-    </View>
-  );
+export function AdminStatusBadge({ status, label }: { status: keyof typeof STATUS_TONES; label: string }) {
+  return <StatusBadge {...STATUS_TONES[status]} label={label} />;
 }
 
 export function AdminSectionHeader({

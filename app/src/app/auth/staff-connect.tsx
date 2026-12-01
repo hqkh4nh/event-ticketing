@@ -91,8 +91,8 @@ export default function StaffConnectScreen() {
         />
 
         {formError ? (
-          <View accessibilityLiveRegion="polite" className="rounded-md bg-error-container px-4 py-3">
-            <Text className="font-sans text-label-md text-on-error-container">
+          <View accessibilityLiveRegion="polite" className="rounded-md bg-status-danger-bg px-4 py-3">
+            <Text className="font-sans text-label-md text-status-danger-fg">
               {formError}
             </Text>
           </View>

@@ -40,13 +40,13 @@ export function TicketImageCard({ ticket }: TicketImageCardProps) {
 
       <View className="gap-2 border-y border-outline-variant py-3">
         <View className="flex-row items-start gap-2">
-          <MaterialIcons name="event" size={19} className="text-primary" />
+          <MaterialIcons name="event" size={19} className="text-icon-default" />
           <Text className="flex-1 font-sans text-label-md text-on-surface-variant">
             {formatDateTime(ticket.eventStartAt, i18n.language)}
           </Text>
         </View>
         <View className="flex-row items-start gap-2">
-          <MaterialIcons name="location-on" size={19} className="text-primary" />
+          <MaterialIcons name="location-on" size={19} className="text-icon-default" />
           <Text className="flex-1 font-sans text-label-md text-on-surface-variant">
             {ticket.eventVenue}
           </Text>
@@ -63,9 +63,9 @@ export function TicketImageCard({ ticket }: TicketImageCardProps) {
         </View>
       </View>
 
-      <View className="flex-row items-start gap-2 rounded-lg bg-warning-container p-3">
-        <MaterialIcons name="shield" size={19} className="text-on-warning-container" />
-        <Text className="flex-1 font-sans text-label-sm text-on-warning-container">
+      <View className="flex-row items-start gap-2 rounded-lg bg-status-warning-bg p-3">
+        <MaterialIcons name="shield" size={19} className="text-status-warning-icon" />
+        <Text className="flex-1 font-sans text-label-sm text-status-warning-fg">
           {t('tickets.securityWarning')}
         </Text>
       </View>

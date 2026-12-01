@@ -110,20 +110,20 @@ export function NotificationCenterScreen() {
         }}
         className={[
           'flex-row gap-3 border-b border-outline-variant px-container-padding py-4',
-          item.read ? 'bg-surface' : 'bg-primary-container/30',
+          item.read ? 'bg-surface' : 'bg-surface-container-low',
           busy ? 'opacity-50' : '',
         ].join(' ')}
       >
         <View
           className={[
             'h-11 w-11 items-center justify-center rounded-full',
-            item.read ? 'bg-surface-container' : 'bg-primary-container',
+            item.read ? 'bg-surface-container' : 'bg-notification-bg',
           ].join(' ')}
         >
           <MaterialIcons
             name={NOTIFICATION_ICON[item.type] ?? 'notifications'}
             size={21}
-            className={item.read ? 'text-on-surface-variant' : 'text-primary'}
+            className={item.read ? 'text-icon-default' : 'text-notification-fg'}
           />
         </View>
         <View className="min-w-0 flex-1 gap-1">
@@ -134,16 +134,15 @@ export function NotificationCenterScreen() {
               {copy.title}
             </Text>
             {!item.read ? (
-              <View
-                accessibilityLabel={t('notifications.unread')}
-                className="mt-1.5 h-2.5 w-2.5 rounded-full bg-error"
-              />
+              <Text className="shrink rounded-ctl bg-notification-bg px-2 py-0.5 font-semibold text-label-sm text-notification-fg">
+                {t('notifications.unread')}
+              </Text>
             ) : null}
           </View>
           <Text className="font-sans text-label-md text-on-surface-variant">
             {copy.body}
           </Text>
-          <Text className="font-sans text-label-sm text-outline">
+          <Text className="font-sans text-label-sm text-on-surface-variant">
             {new Intl.DateTimeFormat(i18n.language, {
               dateStyle: 'medium',
               timeStyle: 'short',
@@ -184,7 +183,7 @@ export function NotificationCenterScreen() {
 
         {notificationsQuery.isPending ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator className="text-primary" />
+            <ActivityIndicator className="text-icon-default" />
           </View>
         ) : notificationsQuery.isError ? (
           <View className="flex-1 justify-center px-container-padding">

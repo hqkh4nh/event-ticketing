@@ -30,7 +30,7 @@ export default function HelpCenterScreen() {
     >
       <View className="flex-row items-center gap-3 rounded-xl bg-primary-container p-4">
         <View className="h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest">
-          <MaterialIcons name="lightbulb-outline" size={23} className="text-primary" />
+          <MaterialIcons name="lightbulb-outline" size={23} className="text-icon-default" />
         </View>
         <View className="min-w-0 flex-1 gap-0.5">
           <Text className="font-semibold text-body-md text-on-primary-container">

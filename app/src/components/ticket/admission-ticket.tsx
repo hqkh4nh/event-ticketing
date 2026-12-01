@@ -14,15 +14,15 @@ export function TicketArtwork({ uri, date, thumbnail = false }: { uri?: string |
   const { i18n } = useTranslation();
   const [failed, setFailed] = useState<string>();
   return (
-    <View className={`items-center justify-center overflow-hidden bg-secondary-container ${thumbnail ? 'h-12 w-12 rounded' : 'h-[168px] lg:h-[216px]'}`}>
+    <View className={`items-center justify-center overflow-hidden bg-surface-container ${thumbnail ? 'h-12 w-12 rounded' : 'h-[168px] lg:h-[216px]'}`}>
       {uri && uri !== failed ? (
         <Image source={uri} contentFit="cover" style={{ width: '100%', height: '100%' }} onError={() => setFailed(uri)} />
       ) : thumbnail ? (
-        <MaterialIcons name="confirmation-number" size={23} className="text-on-secondary-container" />
+        <MaterialIcons name="confirmation-number" size={23} className="text-on-surface-variant" />
       ) : (
         <View className="w-full flex-row items-center justify-between px-6">
-          <Text className="font-display text-display-lg text-on-secondary-container">{formatDayMonth(date, i18n.language)}</Text>
-          <MaterialIcons name="confirmation-number" size={52} className="text-on-secondary-container" />
+          <Text className="font-display text-display-lg text-on-surface-variant">{formatDayMonth(date, i18n.language)}</Text>
+          <MaterialIcons name="confirmation-number" size={52} className="text-on-surface-variant" />
         </View>
       )}
     </View>
@@ -52,7 +52,7 @@ export function AdmissionTicket({ ticket, poster, split = false }: { ticket: MyT
             {fields.map(([label, value], index) => (
               <View key={label} className="w-1/2 gap-1 pb-3 pr-3">
                 <Text className="font-sans text-xs text-on-surface-variant">{label}</Text>
-                <Text selectable={index === 3} className={index === 3 ? 'font-mono text-xs text-secondary' : 'font-semibold text-label-sm text-on-surface'}>{value}</Text>
+                <Text selectable={index === 3} className={index === 3 ? 'font-mono text-xs text-on-surface-variant' : 'font-semibold text-label-sm text-on-surface'}>{value}</Text>
               </View>
             ))}
           </View>

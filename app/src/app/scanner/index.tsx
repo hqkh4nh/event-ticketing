@@ -48,7 +48,7 @@ export default function ScannerHomeScreen() {
         >
           {eventsQuery.isPending ? (
             <View className="items-center py-16">
-              <ActivityIndicator className="text-primary" />
+              <ActivityIndicator className="text-icon-default" />
             </View>
           ) : eventsQuery.isError ? (
             <EmptyState

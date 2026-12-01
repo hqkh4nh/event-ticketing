@@ -92,7 +92,7 @@ export function DateTimeField({
           disabled ? 'opacity-50' : '',
         ].join(' ')}
       >
-        <MaterialIcons name="calendar-today" size={20} className="text-primary" />
+        <MaterialIcons name="calendar-today" size={20} className="text-icon-default" />
         <View className="min-w-0 flex-1">
           <Text
             numberOfLines={1}

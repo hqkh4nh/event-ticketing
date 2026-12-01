@@ -43,8 +43,8 @@ export function AdminAccountCard({
   return (
     <View className="gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
       <View className="flex-row items-start gap-3">
-        <View className="h-12 w-12 items-center justify-center rounded-full bg-primary-container">
-          <Text className="font-semibold text-label-md text-on-primary-container">
+        <View className="h-12 w-12 items-center justify-center rounded-full bg-surface-container">
+          <Text className="font-semibold text-label-md text-icon-default">
             {initialsOf(account.fullName)}
           </Text>
         </View>
@@ -98,19 +98,17 @@ export function AdminAccountCard({
           className={[
             'h-touch-target-min flex-row items-center justify-center gap-2 rounded-full border px-4 active:opacity-80',
             isPending ? '' : 'flex-1',
-            isBlocked ? 'border-success' : 'border-outline',
+            isBlocked ? 'border-outline' : 'border-status-danger-border',
             busy ? 'opacity-40' : '',
           ].join(' ')}
         >
           <MaterialIcons
             name={isBlocked ? 'lock-open' : 'block'}
             size={18}
-            className={isBlocked ? 'text-success' : 'text-on-surface'}
+            className={isBlocked ? 'text-icon-default' : 'text-status-danger-icon'}
           />
           <Text
-            className={`font-semibold text-label-md ${
-              isBlocked ? 'text-success' : 'text-on-surface'
-            }`}
+            className={`font-semibold text-label-md ${isBlocked ? 'text-on-surface' : 'text-status-danger-fg'}`}
           >
             {isBlocked ? restoreLabel : blockLabel}
           </Text>

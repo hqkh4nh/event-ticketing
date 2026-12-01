@@ -184,8 +184,8 @@ export default function AdminEventsScreen() {
               className={[
                 'flex-row items-center gap-2 rounded-lg px-4 py-3',
                 feedback.tone === 'success'
-                  ? 'bg-success-container'
-                  : 'bg-error-container',
+                  ? 'bg-status-success-bg'
+                  : 'bg-status-danger-bg',
               ].join(' ')}
             >
               <MaterialIcons
@@ -193,16 +193,16 @@ export default function AdminEventsScreen() {
                 size={19}
                 className={
                   feedback.tone === 'success'
-                    ? 'text-on-success-container'
-                    : 'text-on-error-container'
+                    ? 'text-status-success-fg'
+                    : 'text-status-danger-fg'
                 }
               />
               <Text
                 className={[
                   'min-w-0 flex-1 font-medium text-label-md',
                   feedback.tone === 'success'
-                    ? 'text-on-success-container'
-                    : 'text-on-error-container',
+                    ? 'text-status-success-fg'
+                    : 'text-status-danger-fg',
                 ].join(' ')}
               >
                 {feedback.message}
@@ -218,8 +218,8 @@ export default function AdminEventsScreen() {
                   size={19}
                   className={
                     feedback.tone === 'success'
-                      ? 'text-on-success-container'
-                      : 'text-on-error-container'
+                      ? 'text-status-success-fg'
+                      : 'text-status-danger-fg'
                   }
                 />
               </Pressable>
@@ -261,11 +261,7 @@ export default function AdminEventsScreen() {
             </View>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-2"
-          >
+          <View className="flex-row flex-wrap gap-2">
             {FILTERS.map((value) => {
               const selected = value === filter;
 
@@ -274,17 +270,18 @@ export default function AdminEventsScreen() {
                   key={value}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
+                    aria-pressed={selected}
                   onPress={() => setFilter(value)}
                   className={[
-                    'h-touch-target-min items-center justify-center rounded-full border px-4',
+                    'min-h-11 items-center justify-center rounded-ctl border px-3 hover:bg-surface-container active:bg-surface-container-high',
                     selected
-                      ? 'border-primary bg-primary'
+                      ? 'border-primary bg-control-selected-bg'
                       : 'border-outline-variant bg-surface-container-lowest',
                   ].join(' ')}
                 >
                   <Text
                     className={`font-semibold text-label-md ${
-                      selected ? 'text-on-primary' : 'text-on-surface'
+                      selected ? 'text-on-primary-container' : 'text-on-surface'
                     }`}
                   >
                     {t(`admin.eventFilters.${value}`)}
@@ -292,7 +289,7 @@ export default function AdminEventsScreen() {
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
 
           <View className="flex-row items-center justify-between gap-3">
             <Text className="font-semibold text-headline-md text-on-surface">
@@ -305,7 +302,7 @@ export default function AdminEventsScreen() {
 
           {eventsQuery.isPending ? (
             <View className="items-center py-16">
-              <ActivityIndicator className="text-primary" />
+              <ActivityIndicator className="text-icon-default" />
             </View>
           ) : eventsQuery.isError ? (
             <EmptyState

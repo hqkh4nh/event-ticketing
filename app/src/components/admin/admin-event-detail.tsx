@@ -118,7 +118,7 @@ export function AdminEventDetail({ id, embedded = false }: { id: string; embedde
     return (
       <DetailScreenShell embedded={embedded} title={t('admin.eventDetail.title')}>
         <View className="items-center py-16">
-          <ActivityIndicator className="text-primary" />
+          <ActivityIndicator className="text-icon-default" />
         </View>
       </DetailScreenShell>
     );
@@ -174,13 +174,13 @@ export function AdminEventDetail({ id, embedded = false }: { id: string; embedde
             label={t(`admin.eventStatus.${event.status}`)}
           />
           {event.featured ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-secondary-container px-2.5 py-1">
+            <View className="flex-row items-center gap-1 rounded-full bg-status-info-bg px-2.5 py-1">
               <MaterialIcons
                 name="star"
                 size={13}
-                className="text-on-secondary-container"
+                className="text-status-info-icon"
               />
-              <Text className="font-medium text-label-sm text-on-secondary-container">
+              <Text className="font-medium text-label-sm text-status-info-fg">
                 {t('admin.events.featured')}
               </Text>
             </View>
@@ -194,31 +194,31 @@ export function AdminEventDetail({ id, embedded = false }: { id: string; embedde
       {error ? (
         <View
           accessibilityLiveRegion="polite"
-          className="flex-row items-center gap-2 rounded-lg bg-error-container px-4 py-3"
+          className="flex-row items-center gap-2 rounded-lg bg-status-danger-bg px-4 py-3"
         >
           <MaterialIcons
             name="error"
             size={19}
-            className="text-on-error-container"
+            className="text-status-danger-icon"
           />
-          <Text className="min-w-0 flex-1 font-medium text-label-md text-on-error-container">
+          <Text className="min-w-0 flex-1 font-medium text-label-md text-status-danger-fg">
             {error}
           </Text>
         </View>
       ) : null}
 
       {event.hiddenReason ? (
-        <View className="flex-row items-start gap-3 rounded-xl bg-warning-container px-4 py-4">
+        <View className="flex-row items-start gap-3 rounded-xl bg-status-neutral-bg px-4 py-4">
           <MaterialIcons
             name="visibility-off"
             size={21}
-            className="text-on-warning-container"
+            className="text-status-neutral-icon"
           />
           <View className="min-w-0 flex-1 gap-1">
-            <Text className="font-semibold text-body-md text-on-warning-container">
+            <Text className="font-semibold text-body-md text-status-neutral-fg">
               {t('admin.eventDetail.hiddenReasonTitle')}
             </Text>
-            <Text className="font-sans text-label-md text-on-warning-container">
+            <Text className="font-sans text-label-md text-status-neutral-fg">
               {event.hiddenReason}
             </Text>
           </View>

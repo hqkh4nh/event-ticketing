@@ -3,11 +3,7 @@ import { Text, View } from 'react-native';
 
 type Props = {
   label: string;
-  /**
-   * `primary` is the coral category chip. `promo` is the only place the
-   * secondary colour is allowed to appear; a second competing accent on
-   * ordinary labels is what made the reference screens read as generic.
-   */
+  /** Category and promotion labels use this component. Lifecycle states use StatusBadge. */
   tone?: 'neutral' | 'primary' | 'promo';
   icon?: keyof typeof MaterialIcons.glyphMap;
 };
@@ -15,13 +11,13 @@ type Props = {
 const SURFACE: Record<NonNullable<Props['tone']>, string> = {
   neutral: 'bg-surface-container',
   primary: 'bg-primary-container',
-  promo: 'bg-secondary-container',
+  promo: 'bg-status-info-bg',
 };
 
 const FOREGROUND: Record<NonNullable<Props['tone']>, string> = {
   neutral: 'text-on-surface-variant',
   primary: 'text-on-primary-container',
-  promo: 'text-on-secondary-container',
+  promo: 'text-status-info-fg',
 };
 
 /** Small category or status label. See DESIGN.md, "Chips". */

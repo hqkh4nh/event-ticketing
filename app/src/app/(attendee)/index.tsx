@@ -98,11 +98,21 @@ export default function HomeScreen() {
       }),
     [category, events, filters, query, selectedCity],
   );
-  const showingResults = isResultMode(query, category, filters);
+  const trimmedQuery = query.trim();
+  const hasSearchCriteria = isResultMode(query, category, filters);
+  const showingResults = selectedCity !== null || hasSearchCriteria;
+  const criteria = [
+    selectedCity,
+    trimmedQuery && t('home.titleCriterion', { query: trimmedQuery.length > 48 ? trimmedQuery.slice(0, 48) + '…' : trimmedQuery }),
+    category !== 'ALL' && t('event.category.' + category),
+    filters.time !== 'ALL' && t('home.filters.time.' + filters.time),
+    filters.price !== 'ALL' && t('home.filters.price.' + filters.price),
+    filters.sort !== 'SOONEST' && t('home.filters.sort.' + filters.sort),
+  ].filter(Boolean).join(' · ');
   const activeFilterCount = countActiveFilters(filters) + Number((compact || desktop) && category !== 'ALL');
-  const showSidebar = desktop && (showingResults || sidebarRequested || selectedCity !== null);
+  const showSidebar = desktop && sidebarRequested;
   const featureEvents = sections.featured.slice(0, 3);
-  const columns = showSidebar ? width >= FOUR_COLUMN_WIDTH ? 4 : 3 : width >= THREE_COLUMN_WIDTH && featureEvents.length ? 3 : columnsFor(width);
+  const columns = showSidebar ? width >= FOUR_COLUMN_WIDTH ? 4 : 3 : width >= THREE_COLUMN_WIDTH && !showingResults && featureEvents.length ? 3 : columnsFor(width);
   const isGrid = columns > 1;
   const gridCellWidth = (Math.min(width, WIDE_WIDTH) - CONTAINER_PADDING * 2 -
     (showSidebar ? FILTER_WIDTH + FILTER_GAP : 0) - (columns - 1) * GRID_COLUMN_STYLE.gap) / columns;
@@ -134,17 +144,22 @@ export default function HomeScreen() {
     [scrollToTop],
   );
 
+  const resetDiscovery = () => {
+    setSelectedCity(null);
+    applyPreset(DEFAULT_DISCOVERY_FILTERS);
+  };
+
   const listHeader = !hasResolvedData ? null : (
     <View className="gap-6">
       {eventsQuery.isError ? (
         <Pressable
           accessibilityLabel={t('home.refreshError')}
           accessibilityRole="button"
-          className="min-h-touch-target-min flex-row items-center gap-2 rounded-ctl bg-error-container px-4 py-2 active:opacity-80"
+          className="min-h-touch-target-min flex-row items-center gap-2 rounded-ctl bg-status-danger-bg px-4 py-2 active:opacity-80"
           onPress={() => void eventsQuery.refetch()}
         >
-          <MaterialIcons name="refresh" size={18} className="text-on-error-container" />
-          <Text className="min-w-0 flex-1 font-sans text-label-md text-on-error-container">
+          <MaterialIcons name="refresh" size={18} className="text-status-danger-icon" />
+          <Text className="min-w-0 flex-1 font-sans text-label-md text-status-danger-fg">
             {t('home.refreshError')}
           </Text>
         </Pressable>
@@ -173,11 +188,18 @@ export default function HomeScreen() {
         </View>
       ) : null}
       {displayedEvents.length || showingResults ? (
-        <View className="flex-row flex-wrap items-baseline justify-between gap-2">
-          <Text accessibilityRole="header" className="font-display text-display-sm text-on-surface">
-            {showingResults ? t('home.results') : featureEvents.length && !showSidebar ? t('home.moreEvents') : t('home.allEvents')}
-          </Text>
-          {showingResults ? <Text className="font-sans text-label-md text-on-surface-variant">{t('home.resultCount', { count: filteredResults.length })}</Text> : null}
+        <View className="gap-1">
+          <View className="flex-row flex-wrap items-baseline justify-between gap-2">
+            <Text accessibilityRole="header" className="font-display text-display-sm text-on-surface">
+              {showingResults ? t('home.results') : featureEvents.length && !showSidebar ? t('home.moreEvents') : t('home.allEvents')}
+            </Text>
+            {showingResults ? (
+              <Text accessibilityLiveRegion="polite" className="font-sans text-label-md text-on-surface-variant">
+                {t('home.resultCount', { count: filteredResults.length })}
+              </Text>
+            ) : null}
+          </View>
+          {criteria ? <Text className="break-words font-sans text-label-md text-on-surface-variant">{criteria}</Text> : null}
         </View>
       ) : null}
     </View>
@@ -199,23 +221,23 @@ export default function HomeScreen() {
       icon="search-off"
       title={t('home.emptyTitle')}
       description={
-        query.trim() && category === 'ALL' && activeFilterCount === 0
-          ? t('home.noResults', { query: query.trim() })
-          : t('home.noFilteredResults')
+        selectedCity && !hasSearchCriteria
+          ? t('home.noEventsInCity', { city: selectedCity })
+          : trimmedQuery && !selectedCity && category === 'ALL' && activeFilterCount === 0
+            ? t('home.noResults', { query: trimmedQuery })
+            : t('home.noFilteredResults')
       }
-      action={<Button variant="outline" label={t('home.clearSearchFilters')} onPress={() => applyPreset(DEFAULT_DISCOVERY_FILTERS)} />}
+      action={
+        <View className="flex-row flex-wrap justify-center gap-2">
+          <Button variant="outline" label={t('home.resetDiscovery')} onPress={resetDiscovery} />
+          {selectedCity && hasSearchCriteria ? (
+            <Button variant="ghost" label={t('home.anyLocation')} onPress={() => setSelectedCity(null)} />
+          ) : null}
+        </View>
+      }
     />
   ) : sections.all.length ? null : (
-    <EmptyState
-      icon="event-busy"
-      title={t('home.emptyTitle')}
-      description={
-        selectedCity
-          ? t('home.noEventsInCity', { city: selectedCity })
-          : t('home.emptyDescription')
-      }
-      action={selectedCity ? <Button variant="outline" label={t('home.anyLocation')} onPress={() => setSelectedCity(null)} /> : undefined}
-    />
+    <EmptyState icon="event-busy" title={t('home.emptyTitle')} description={t('home.emptyDescription')} />
   );
 
   return (
@@ -232,7 +254,7 @@ export default function HomeScreen() {
               </View>
               <View className={desktop ? 'w-[46%] flex-row items-center gap-2' : 'flex-row items-center gap-2'}>
                 <View className="min-w-0 flex-1">
-                  <EventSearchBar activeFilterCount={activeFilterCount} query={query}
+                  <EventSearchBar activeFilterCount={activeFilterCount} query={query} filtersExpanded={desktop ? showSidebar : undefined}
                     onChangeQuery={(nextQuery) => { setQuery(nextQuery); scrollToTop(); }}
                     onOpenFilters={() => {
                       if (desktop) setSidebarRequested((visible) => !visible);
@@ -240,7 +262,7 @@ export default function HomeScreen() {
                     }}
                   />
                 </View>
-                {desktop && !showSidebar ? <DiscoveryHeader condensed selectedCity={selectedCity} onOpenCityPicker={() => setCityPickerVisible(true)} /> : null}
+                {desktop ? <DiscoveryHeader condensed selectedCity={selectedCity} onOpenCityPicker={() => setCityPickerVisible(true)} /> : null}
               </View>
             </View>
             {!desktop && !compact ? <CategorySelector value={category} onChange={(nextCategory) => { setCategory(nextCategory); scrollToTop(); }} /> : null}
@@ -251,10 +273,9 @@ export default function HomeScreen() {
               <ScrollView className="mt-5 grow-0" style={{ width: FILTER_WIDTH }} contentContainerClassName="pb-5" showsVerticalScrollIndicator={false}>
                 <View className="gap-4 rounded-card border border-outline-variant bg-surface-container-lowest p-3.5">
                   <Text accessibilityRole="header" className="font-display text-body-lg text-on-surface">{t('home.filters.title')}</Text>
-                  <DiscoveryHeader selectedCity={selectedCity} onOpenCityPicker={() => setCityPickerVisible(true)} />
-                  <CategorySelector value={category} wrap compact onChange={(nextCategory) => { setCategory(nextCategory); scrollToTop(); }} />
+                  <CategorySelector value={category} compact onChange={(nextCategory) => { setCategory(nextCategory); scrollToTop(); }} />
                   <DiscoveryFilterControls value={filters} compact onChange={(nextFilters) => { setFilters(nextFilters); scrollToTop(); }} />
-                  <Button variant="ghost" label={t('home.filters.reset')} onPress={() => { setSelectedCity(null); setSidebarRequested(false); applyPreset(DEFAULT_DISCOVERY_FILTERS); }} />
+                  <Button variant="ghost" label={t('home.resetDiscovery')} onPress={resetDiscovery} />
                 </View>
               </ScrollView>
             ) : null}
@@ -267,7 +288,7 @@ export default function HomeScreen() {
               numColumns={columns}
               columnWrapperStyle={isGrid ? GRID_COLUMN_STYLE : undefined}
               renderItem={({ item }) => isGrid ? (
-                <View style={{ width: gridCellWidth }}><FeaturedEventCard event={item} layout="poster" posterRatio={desktop && !showSidebar ? 1.65 : undefined} /></View>
+                <View style={{ width: gridCellWidth }}><FeaturedEventCard event={item} layout="poster" posterRatio={desktop && !showSidebar && !showingResults ? 1.65 : undefined} /></View>
               ) : <EventResultCard event={item} />}
               ItemSeparatorComponent={isGrid ? undefined : ItemSeparator}
               ListHeaderComponent={listHeader}

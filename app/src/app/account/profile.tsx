@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { DetailScreenShell } from '@/components/ui/detail-screen-shell';
 import { ImagePickerField } from '@/components/ui/image-picker-field';
 import { TextField } from '@/components/ui/text-field';
@@ -159,7 +160,7 @@ export default function AccountProfileScreen() {
       title={t('accountProfile.title')}
       description={t('accountProfile.description')}
     >
-      <View className="items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
+      <View className="flex-row items-center gap-4 border-b border-outline-variant pb-5">
         <ImagePickerField
           variant="avatar"
           uri={avatarPreview}
@@ -173,7 +174,7 @@ export default function AccountProfileScreen() {
             avatarPreview ? () => void handleRemoveAvatar() : undefined
           }
         />
-        <Text className="text-center font-medium text-label-md text-on-surface-variant">
+        <Text className="min-w-0 flex-1 font-sans text-label-md text-on-surface-variant">
           {t('accountProfile.avatarDescription')}
         </Text>
       </View>
@@ -184,23 +185,23 @@ export default function AccountProfileScreen() {
           className={[
             'flex-row items-start gap-3 rounded-xl border p-4',
             feedback.tone === 'success'
-              ? 'border-primary bg-primary-container'
-              : 'border-error bg-error-container',
+              ? 'border-success bg-status-success-bg'
+              : 'border-error bg-status-danger-bg',
           ].join(' ')}
         >
           <MaterialIcons
             name={feedback.tone === 'success' ? 'check-circle' : 'error-outline'}
             size={21}
             className={
-              feedback.tone === 'success' ? 'text-on-primary-container' : 'text-on-error-container'
+              feedback.tone === 'success' ? 'text-status-success-fg' : 'text-status-danger-fg'
             }
           />
           <Text
             className={[
               'min-w-0 flex-1 font-sans text-body-md',
               feedback.tone === 'success'
-                ? 'text-on-primary-container'
-                : 'text-on-error-container',
+                ? 'text-status-success-fg'
+                : 'text-status-danger-fg',
             ].join(' ')}
           >
             {feedback.message}
@@ -208,7 +209,7 @@ export default function AccountProfileScreen() {
         </View>
       ) : null}
 
-      <View className="gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+      <View className="gap-5">
         <TextField
           label={t('accountProfile.fullName')}
           placeholder={t('accountProfile.fullNamePlaceholder')}
@@ -247,8 +248,8 @@ export default function AccountProfileScreen() {
         />
       </View>
 
-      <View className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
-        <View className="flex-row items-center justify-between gap-4 border-b border-outline-variant px-4 py-3">
+      <View className="border-y border-outline-variant">
+        <View className="flex-row items-center justify-between gap-4 border-b border-outline-variant py-3">
           <Text className="font-sans text-body-md text-on-surface-variant">
             {t('accountProfile.role')}
           </Text>
@@ -256,19 +257,20 @@ export default function AccountProfileScreen() {
             {t(`accountProfile.roles.${user.role}`)}
           </Text>
         </View>
-        <View className="flex-row items-center justify-between gap-4 px-4 py-3">
+        <View className="flex-row items-center justify-between gap-4 py-3">
           <Text className="font-sans text-body-md text-on-surface-variant">
             {t('accountProfile.status')}
           </Text>
-          <View className="rounded-full bg-primary-container px-3 py-1">
-            <Text className="font-medium text-label-sm text-on-primary-container">
-              {t(`accountProfile.statuses.${user.status}`)}
-            </Text>
-          </View>
+          <StatusBadge
+            tone={user.status === 'ACTIVE' ? 'success' : user.status === 'BLOCKED' ? 'danger' : 'neutral'}
+            icon={user.status === 'ACTIVE' ? 'check-circle' : user.status === 'BLOCKED' ? 'block' : 'schedule'}
+            label={t('accountProfile.statuses.' + user.status)}
+          />
         </View>
       </View>
 
       <Button
+        className="self-start"
         icon="save"
         label={t('accountProfile.save')}
         loading={mutation.isPending}

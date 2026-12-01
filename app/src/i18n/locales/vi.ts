@@ -23,13 +23,15 @@ export const vi = {
     allEvents: 'Tất cả sự kiện',
     moreEvents: 'Sự kiện khác',
     moreFeatured: 'Sự kiện nổi bật khác',
-    clearSearchFilters: 'Xóa tìm kiếm và bộ lọc',
+    resetDiscovery: 'Xóa tìm kiếm, bộ lọc và địa điểm',
     seeAll: 'Xem tất cả',
     seeAllThisWeek: 'Xem tất cả sự kiện tuần này',
     seeAllFreeEvents: 'Xem tất cả sự kiện miễn phí',
-    searchPlaceholder: 'Tìm sự kiện',
+    searchPlaceholder: 'Tìm theo tên sự kiện',
+    titleCriterion: 'Tên: {{query}}',
     clearSearch: 'Xóa nội dung tìm kiếm',
     openFilters: 'Mở bộ lọc',
+    closeFilters: 'Đóng bộ lọc',
     activeFilterCount: '{{count}} bộ lọc đang áp dụng',
     allCategories: 'Tất cả',
     anyLocation: 'Mọi địa điểm',
@@ -592,6 +594,13 @@ export const vi = {
   },
 
   admin: {
+    rail: {
+      platform: 'Nền tảng',
+      finance: 'Tài chính',
+      activity: 'Hoạt động',
+      payments: 'Đối soát thanh toán',
+      account: 'Tài khoản Admin: {{name}}',
+    },
     brand: 'eTicket',
     role: 'Quản trị viên',
     tabs: {
@@ -606,6 +615,8 @@ export const vi = {
     },
     overview: {
       greeting: 'Xin chào, {{name}}',
+      actionCenter: 'Việc cần xử lý',
+      pendingPreview: 'Hồ sơ chờ duyệt',
       needsActionTitle: 'Cần xử lý',
       needsActionDescription:
         'Các yêu cầu đang chờ quyết định của quản trị viên.',

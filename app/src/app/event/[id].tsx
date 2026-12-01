@@ -121,7 +121,7 @@ export default function EventDetailScreen() {
   if (eventQuery.isPending && eventId) {
     return (
       <View className="flex-1 items-center justify-center bg-surface">
-        <ActivityIndicator className="text-primary" />
+        <ActivityIndicator className="text-icon-default" />
       </View>
     );
   }
@@ -182,8 +182,8 @@ export default function EventDetailScreen() {
   );
 
   const orderErrorNotice = orderError ? (
-    <View className="gap-2 rounded-md bg-error-container p-3">
-      <Text className="font-sans text-label-md text-on-error-container">
+    <View className="gap-2 rounded-md bg-status-danger-bg p-3">
+      <Text className="font-sans text-label-md text-status-danger-fg">
         {orderError}
       </Text>
       {orderErrorCode === 'PENDING_ORDER_LIMIT_REACHED' ? (
@@ -192,7 +192,7 @@ export default function EventDetailScreen() {
           className="min-h-touch-target-min flex-row items-center justify-center gap-2 self-start rounded-full border border-primary px-4 active:bg-primary/10"
           onPress={() => router.replace('/tickets')}
         >
-          <MaterialIcons name="schedule" size={20} className="text-primary" />
+          <MaterialIcons name="schedule" size={20} className="text-icon-default" />
           <Text className="font-semibold text-label-md text-primary">
             {t('order.viewPendingOrders')}
           </Text>
@@ -370,8 +370,8 @@ export default function EventDetailScreen() {
 function EventPoster({ event }: { event: EventDetail }) {
   if (!event.coverImageUrl) {
     return (
-      <View className="h-full items-center justify-center bg-secondary-container">
-        <MaterialIcons name="event-note" size={36} className="text-on-secondary-container" />
+      <View className="h-full items-center justify-center bg-surface-container">
+        <MaterialIcons name="event-note" size={36} className="text-on-surface-variant" />
       </View>
     );
   }
@@ -433,8 +433,8 @@ function InfoRow({
 }) {
   return (
     <View className="flex-row items-center gap-3">
-      <View className="h-10 w-10 items-center justify-center rounded-ctl bg-secondary-container">
-        <MaterialIcons name={icon} size={20} className="text-on-secondary-container" />
+      <View className="h-10 w-10 items-center justify-center rounded-ctl bg-surface-container">
+        <MaterialIcons name={icon} size={20} className="text-on-surface-variant" />
       </View>
       <View className="flex-1">{children}</View>
     </View>

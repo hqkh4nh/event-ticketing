@@ -96,9 +96,9 @@ export default function OrganizerEventsScreen() {
   const listHeader = (
     <View className="gap-5 pb-5 pt-5">
       {eventsQuery.isRefetchError ? (
-        <View className="min-h-touch-target-min flex-row items-center gap-3 rounded border border-error/30 bg-error-container px-3">
-          <MaterialIcons name="cloud-off" size={20} className="text-on-error-container" />
-          <Text className="flex-1 font-sans text-label-md text-on-error-container">
+        <View className="min-h-touch-target-min flex-row items-center gap-3 rounded border border-error/30 bg-status-danger-bg px-3">
+          <MaterialIcons name="cloud-off" size={20} className="text-status-danger-icon" />
+          <Text className="flex-1 font-sans text-label-md text-status-danger-fg">
             {toUserMessage(eventsQuery.error, t)}
           </Text>
           <Pressable
@@ -107,7 +107,7 @@ export default function OrganizerEventsScreen() {
             onPress={() => void eventsQuery.refetch()}
             className="h-touch-target-min w-touch-target-min items-center justify-center active:opacity-60"
           >
-            <MaterialIcons name="refresh" size={22} className="text-on-error-container" />
+            <MaterialIcons name="refresh" size={22} className="text-status-danger-icon" />
           </Pressable>
         </View>
       ) : null}
@@ -134,7 +134,7 @@ export default function OrganizerEventsScreen() {
               <Pressable
                 accessibilityLabel={t('organizer.dashboard.clearSearch')}
                 accessibilityRole="button"
-                className="h-9 w-9 items-center justify-center rounded-full active:bg-surface-container-high"
+                className="h-9 w-9 items-center justify-center rounded-full hover:bg-control-hover active:bg-control-pressed-high"
                 onPress={() => setQuery('')}
               >
                 <MaterialIcons
@@ -163,7 +163,7 @@ export default function OrganizerEventsScreen() {
 
   const listEmpty = eventsQuery.isPending ? (
     <View className="items-center py-16">
-      <ActivityIndicator className="text-primary" />
+      <ActivityIndicator className="text-icon-default" />
     </View>
   ) : eventsQuery.isError ? (
     <EmptyState
@@ -252,7 +252,7 @@ export default function OrganizerEventsScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: item.id === selected?.id }}
                     onPress={() => setSelectedId(item.id)}
-                    className={`min-h-touch-target-min gap-1 border-b border-outline-variant px-3 py-3 ${item.id === selected?.id ? 'bg-secondary-container' : 'active:bg-surface-container'}`}
+                    className={`min-h-touch-target-min gap-1 border-b border-outline-variant px-3 py-3 ${item.id === selected?.id ? 'bg-control-selected-bg' : 'hover:bg-control-hover active:bg-control-pressed'}`}
                   >
                     <Text className="font-semibold text-label-md text-on-surface">{item.title}</Text>
                     <Text className="font-sans text-label-md text-on-surface-variant">

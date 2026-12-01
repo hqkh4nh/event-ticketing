@@ -39,7 +39,7 @@ function BalanceRow({
       <Text
         className={
           emphasis
-            ? 'font-bold text-numeric-lg text-primary'
+            ? 'font-bold text-numeric-lg text-on-surface'
             : 'font-medium text-body-md text-on-surface'
         }
       >
@@ -117,14 +117,14 @@ export default function OrganizerWithdrawalsScreen() {
           {error ? (
             <View
               accessibilityLiveRegion="polite"
-              className="flex-row items-center gap-2 rounded-lg bg-error-container px-4 py-3"
+              className="flex-row items-center gap-2 rounded-lg bg-status-danger-bg px-4 py-3"
             >
               <MaterialIcons
                 name="error"
                 size={19}
-                className="text-on-error-container"
+                className="text-status-danger-icon"
               />
-              <Text className="min-w-0 flex-1 font-medium text-label-md text-on-error-container">
+              <Text className="min-w-0 flex-1 font-medium text-label-md text-status-danger-fg">
                 {error}
               </Text>
               <Pressable
@@ -136,7 +136,7 @@ export default function OrganizerWithdrawalsScreen() {
                 <MaterialIcons
                   name="close"
                   size={19}
-                  className="text-on-error-container"
+                  className="text-status-danger-icon"
                 />
               </Pressable>
             </View>
@@ -144,7 +144,7 @@ export default function OrganizerWithdrawalsScreen() {
 
           {balanceQuery.isPending ? (
             <View className="items-center py-10">
-              <ActivityIndicator className="text-primary" />
+              <ActivityIndicator className="text-icon-default" />
             </View>
           ) : balanceQuery.isError ? (
             <EmptyState
@@ -204,7 +204,7 @@ export default function OrganizerWithdrawalsScreen() {
 
           {listQuery.isPending ? (
             <View className="items-center py-10">
-              <ActivityIndicator className="text-primary" />
+              <ActivityIndicator className="text-icon-default" />
             </View>
           ) : listQuery.isError ? (
             <EmptyState

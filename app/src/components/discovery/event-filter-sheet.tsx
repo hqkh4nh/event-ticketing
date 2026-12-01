@@ -71,7 +71,7 @@ export function EventFilterSheet({
           aria-hidden
           accessible={false}
           tabIndex={-1}
-          className="absolute inset-0 bg-black/50"
+          className="absolute inset-0 bg-media-overlay/50"
           onPress={onClose}
         />
 
@@ -96,7 +96,7 @@ export function EventFilterSheet({
           </View>
 
           <ScrollView className="shrink" contentContainerClassName="gap-6 px-container-padding py-5">
-            {category !== undefined ? <CategorySelector value={draftCategory} onChange={setDraftCategory} wrap /> : null}
+            {category !== undefined ? <CategorySelector value={draftCategory} onChange={setDraftCategory} /> : null}
             <DiscoveryFilterControls value={draft} onChange={setDraft} />
           </ScrollView>
 
@@ -205,7 +205,7 @@ function FilterSection<TValue extends FilterValue>({
               className={[
                 `flex-row items-center rounded-ctl border active:bg-surface-container ${compact ? 'min-h-9 px-2 py-1' : 'min-h-touch-target-min gap-3 px-4 py-2'}`,
                 isSelected
-                  ? 'border-primary bg-primary-container'
+                  ? 'border-primary bg-control-selected-bg'
                   : 'border-outline-variant bg-surface-container-lowest',
               ].join(' ')}
               onPress={() => onSelect(option)}

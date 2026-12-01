@@ -79,7 +79,7 @@ export function CityPickerSheet({
         <Pressable
           accessibilityLabel={t('common.cancel')}
           accessibilityRole="button"
-          className="absolute inset-0 bg-black/50"
+          className="absolute inset-0 bg-media-overlay/50"
           onPress={onClose}
         />
 

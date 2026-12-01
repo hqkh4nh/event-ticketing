@@ -100,7 +100,7 @@ export default function NewWithdrawalScreen() {
           <Text className="font-sans text-label-md text-on-surface-variant">
             {t('organizer.withdrawals.available')}
           </Text>
-          <Text className="font-bold text-numeric-lg text-primary">
+          <Text className="font-bold text-numeric-lg text-on-surface">
             {currency(balance.availableVnd)}
           </Text>
           <Text className="font-sans text-label-sm text-on-surface-variant">

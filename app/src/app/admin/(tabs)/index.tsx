@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
@@ -15,16 +14,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   AdminScreenHeader,
-  AdminSectionHeader,
   AdminStatusBadge,
 } from '@/components/admin/admin-ui';
 import {
   AdminActionQueues,
-  AdminPlatformOverview,
+  AdminKpiStrip,
 } from '@/components/admin/admin-operations-dashboard';
+import { AdminSalesPanel } from '@/components/admin/admin-sales-panel';
+import { TopEventsSection } from '@/components/statistics/sales-statistics-dashboard';
+import { formatVndAmount } from '@/lib/format';
 import { RevenueReportDialog } from '@/components/statistics/revenue-report-dialog';
-import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
+import { DESKTOP_BREAKPOINT } from '@/constants/breakpoints';
 import {
   adminKeys,
   listAdminEvents,
@@ -59,7 +60,7 @@ export default function AdminOverviewScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const split = width >= 1200;
+  const split = width >= DESKTOP_BREAKPOINT;
   const [reportOpen, setReportOpen] = useState(false);
 
   const pendingQuery = useQuery({
@@ -93,23 +94,20 @@ export default function AdminOverviewScreen() {
           description={new Intl.DateTimeFormat(i18n.language, {
             dateStyle: 'full',
           }).format(new Date())}
-          action={
-            <View className="h-12 w-12 items-center justify-center rounded-ctl border border-outline-variant bg-surface-container-lowest">
-              <MaterialIcons
-                name="admin-panel-settings"
-                size={25}
-                className="text-secondary"
-              />
-            </View>
-          }
         />
 
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerClassName="gap-7 px-container-padding py-6"
+          contentContainerClassName="gap-6 px-container-padding py-5 lg:gap-7"
         >
-          <View className={split ? 'flex-row items-start gap-6' : 'gap-6'}>
-            <View className={split ? 'min-w-0 flex-[1.2]' : ''}>
+          <AdminKpiStrip
+            statistics={statisticsQuery.data}
+            isPending={statisticsQuery.isPending}
+            errorMessage={statisticsQuery.isError ? toUserMessage(statisticsQuery.error, t) : undefined}
+            onRetry={() => void statisticsQuery.refetch()}
+          />
+          <View className={split ? 'flex-row items-start gap-5' : 'gap-6'}>
+            <View className={split ? 'min-w-0 flex-[0.8]' : ''}>
               <AdminActionQueues
                 withdrawalQueue={
                   withdrawalQuery.isPending
@@ -158,50 +156,26 @@ export default function AdminOverviewScreen() {
                 onOpenOrganizers={() => router.push('/admin/accounts')}
                 onOpenEvents={() => router.push('/admin/events')}
                 onOpenPayments={() => router.push('/admin/payments/review')}
-              />
-            </View>
-            <View className={split ? 'min-w-0 flex-1' : ''}>
-              <View className="gap-3">
-                <AdminSectionHeader
-                  title={t('admin.overview.pendingTitle')}
-                  description={t('admin.overview.pendingDescription')}
-                  actionLabel={t('admin.actions.viewAll')}
-                  onAction={() => router.push('/admin/accounts')}
-                />
-
-                {pendingQuery.isPending ? (
-                  <View className="min-h-48 items-center justify-center">
-                    <ActivityIndicator className="text-primary" />
-                  </View>
-                ) : pendingQuery.isError ? (
-                  <EmptyState
-                    icon="cloud-off"
-                    title={t('admin.accounts.loadErrorTitle')}
-                    description={toUserMessage(pendingQuery.error, t)}
-                    action={
-                      <Button
-                        label={t('common.retry')}
-                        onPress={() => void pendingQuery.refetch()}
-                      />
-                    }
-                  />
-                ) : pendingAccounts.length ? (
-                  <View className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+                organizerPreview={pendingAccounts.length ? (
+                  <View className="border-t border-outline-variant">
+                    <Text accessibilityRole="header" className="px-4 pt-3 font-semibold text-label-md text-on-surface-variant">
+                      {t('admin.overview.pendingPreview')}
+                    </Text>
                     {pendingAccounts.map((account, index) => (
                       <Pressable
                         key={account.id}
                         accessibilityRole="button"
                         onPress={() => router.push('/admin/accounts')}
                         className={[
-                          'min-h-touch-target-min flex-row items-center gap-3 p-4 active:bg-surface-container-low',
+                          'min-h-touch-target-min flex-row items-center gap-3 p-4 hover:bg-surface-container-low active:bg-surface-container',
                           index === 0 ? '' : 'border-t border-outline-variant',
                         ].join(' ')}
                       >
-                        <View className="h-10 w-10 items-center justify-center rounded-full bg-warning-container">
+                        <View className="h-10 w-10 items-center justify-center rounded-ctl bg-surface-container">
                           <MaterialIcons
                             name="person"
                             size={20}
-                            className="text-on-warning-container"
+                            className="text-on-surface-variant"
                           />
                         </View>
                         <View className="min-w-0 flex-1 gap-0.5">
@@ -225,23 +199,27 @@ export default function AdminOverviewScreen() {
                       </Pressable>
                     ))}
                   </View>
+                ) : null}
+              />
+            </View>
+            {statisticsQuery.data ? (
+              <View className={split ? 'min-w-0 flex-[1.2]' : ''}>
+                {statisticsQuery.data.summary.paidOrders > 0 ? (
+                  <AdminSalesPanel daily={statisticsQuery.data.daily} onExport={() => setReportOpen(true)} />
                 ) : (
-                  <EmptyState
-                    icon="task-alt"
-                    title={t('admin.overview.noPendingTitle')}
-                    description={t('admin.overview.noPendingDescription')}
-                  />
+                  <View className="rounded-card border border-outline-variant bg-surface-container-lowest">
+                    <EmptyState icon="query-stats" title={t('statistics.noSalesTitle')} description={t('statistics.noSalesDescription')} />
+                  </View>
                 )}
               </View>
-            </View>
+            ) : null}
           </View>
-          <AdminPlatformOverview
-            statistics={statisticsQuery.data}
-            isPending={statisticsQuery.isPending}
-            errorMessage={statisticsQuery.isError ? toUserMessage(statisticsQuery.error, t) : undefined}
-            onRetry={() => void statisticsQuery.refetch()}
-            onExportReport={() => setReportOpen(true)}
-          />
+          {statisticsQuery.data && statisticsQuery.data.summary.paidOrders > 0 ? (
+            <TopEventsSection
+              events={statisticsQuery.data.topEvents}
+              currency={(value) => t('event.price', { price: formatVndAmount(value, i18n.language) })}
+            />
+          ) : null}
         </ScrollView>
       </View>
       <RevenueReportDialog

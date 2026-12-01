@@ -41,7 +41,7 @@ export function ReviewWorkspace<T extends { id: string }>({
               accessibilityRole="button"
               {...selectionState}
               onPress={() => setSelection({ scope, id })}
-              className={`min-h-touch-target-min flex-row items-center gap-2 border-b border-outline-variant px-3 py-3 ${active ? 'bg-secondary-container' : 'active:bg-surface-container'}`}
+              className={`min-h-touch-target-min flex-row items-center gap-2 border-b border-outline-variant px-3 py-3 ${active ? 'bg-control-selected-bg' : 'hover:bg-control-hover active:bg-control-pressed'}`}
             >
               <View className="min-w-0 flex-1 gap-1">
                 <Text className="font-semibold text-label-md text-on-surface">{title}</Text>

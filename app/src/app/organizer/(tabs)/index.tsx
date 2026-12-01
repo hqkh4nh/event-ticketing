@@ -55,7 +55,7 @@ export default function OrganizerOverviewScreen() {
               </Text>
               {eventsQuery.isPending ? (
                 <View className="items-center py-12">
-                  <ActivityIndicator className="text-primary" />
+                  <ActivityIndicator className="text-icon-default" />
                 </View>
               ) : eventsQuery.isError ? (
                 <EmptyState
@@ -78,7 +78,7 @@ export default function OrganizerOverviewScreen() {
             <View className={split ? 'min-w-0 flex-1' : ''}>
               {statisticsQuery.isPending ? (
                 <View className="items-center py-16">
-                  <ActivityIndicator className="text-primary" />
+                  <ActivityIndicator className="text-icon-default" />
                 </View>
               ) : statisticsQuery.isError ? (
                 <EmptyState

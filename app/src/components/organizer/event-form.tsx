@@ -180,7 +180,7 @@ export function EventForm({
                     className={[
                       'min-h-touch-target-min justify-center rounded-ctl border px-4 py-2',
                       selected
-                        ? 'border-primary bg-primary-container'
+                        ? 'border-primary bg-control-selected-bg'
                         : 'border-outline',
                     ].join(' ')}
                   >
@@ -284,8 +284,8 @@ export function EventForm({
         </View>
 
         {serverError ? (
-          <View className="rounded-md bg-error-container px-4 py-3">
-            <Text className="font-sans text-label-md text-on-error-container">
+          <View className="rounded-md bg-status-danger-bg px-4 py-3">
+            <Text className="font-sans text-label-md text-status-danger-fg">
               {serverError}
             </Text>
           </View>

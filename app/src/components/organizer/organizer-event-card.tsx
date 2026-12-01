@@ -6,18 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { Chip } from '@/components/ui/chip';
+import { eventStatusAppearance, StatusBadge } from '@/components/ui/status-badge';
 import type { OrganizerEventSummary } from '@/lib/api/events-organizer';
 import { formatDayMonth } from '@/lib/format';
 
 type Props = {
   event: OrganizerEventSummary;
 };
-
-function statusTone(
-  status: OrganizerEventSummary['status'],
-): 'neutral' | 'primary' {
-  return status === 'PUBLISHED' ? 'primary' : 'neutral';
-}
 
 function OrganizerEventCardComponent({ event }: Props) {
   const { t, i18n } = useTranslation();
@@ -49,9 +44,9 @@ function OrganizerEventCardComponent({ event }: Props) {
         <View className="min-w-0 flex-1 justify-between gap-3 p-4">
           <View className="gap-2">
             <View className="flex-row flex-wrap gap-2">
-              <Chip
+              <StatusBadge
                 label={t(`organizer.status.${event.status}`)}
-                tone={statusTone(event.status)}
+                {...eventStatusAppearance[event.status]}
               />
               <Chip label={t(`event.category.${event.category}`)} />
             </View>

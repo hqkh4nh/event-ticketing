@@ -27,8 +27,8 @@ export function Button({
 }: Props) {
   const isDisabled = disabled === true || loading;
   const unavailable = isDisabled && !loading;
-  const textTone = unavailable ? 'text-on-surface-variant'
-    : variant === 'primary' ? 'text-on-primary' : variant === 'outline' ? 'text-on-surface' : 'text-primary';
+  const textTone = unavailable ? 'text-control-disabled-fg'
+    : variant === 'primary' ? 'text-on-primary' : variant === 'outline' ? 'text-on-surface' : 'text-on-surface-variant';
 
   return (
     <Pressable
@@ -39,10 +39,10 @@ export function Button({
       disabled={isDisabled}
       className={[
         'min-h-cta-height flex-row items-center justify-center gap-2 rounded-ctl px-4 py-2',
-        unavailable ? 'bg-surface-container' : CONTAINER[variant],
+        unavailable ? 'bg-control-disabled-bg' : CONTAINER[variant],
         isDisabled ? '' : variant === 'primary'
-          ? 'hover:opacity-90 active:opacity-80'
-          : 'hover:bg-surface-container active:bg-surface-container-high',
+          ? 'hover:bg-control-primary-hover active:bg-control-primary-pressed'
+          : 'hover:bg-control-hover active:bg-control-pressed',
         className,
       ]
         .filter(Boolean)

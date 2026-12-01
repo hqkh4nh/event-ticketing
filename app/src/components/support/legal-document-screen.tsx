@@ -29,15 +29,15 @@ export function LegalDocumentScreen({
   return (
     <DetailScreenShell title={title}>
       <View className="gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-        <View className="h-11 w-11 items-center justify-center rounded-full bg-primary-container">
-          <MaterialIcons name={icon} size={22} className="text-on-primary-container" />
+        <View className="h-11 w-11 items-center justify-center rounded-full bg-surface-container">
+          <MaterialIcons name={icon} size={22} className="text-icon-default" />
         </View>
         <Text className="font-sans text-body-md leading-6 text-on-surface">{description}</Text>
-        <Text className="font-medium text-label-sm text-primary">{updatedAt}</Text>
+        <Text className="font-medium text-label-sm text-on-surface-variant">{updatedAt}</Text>
       </View>
 
       <View className="flex-row gap-3 rounded-xl bg-surface-container p-4">
-        <MaterialIcons name="info-outline" size={21} className="mt-0.5 text-primary" />
+        <MaterialIcons name="info-outline" size={21} className="mt-0.5 text-icon-default" />
         <Text className="min-w-0 flex-1 font-sans text-label-md leading-5 text-on-surface-variant">
           {notice}
         </Text>
@@ -50,8 +50,8 @@ export function LegalDocumentScreen({
             className="gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-4"
           >
             <View className="flex-row items-start gap-3">
-              <View className="h-7 w-7 items-center justify-center rounded-full bg-primary-container">
-                <Text className="font-semibold text-label-sm text-on-primary-container">
+              <View className="h-7 w-7 items-center justify-center rounded-full bg-surface-container">
+                <Text className="font-semibold text-label-sm text-icon-default">
                   {index + 1}
                 </Text>
               </View>
