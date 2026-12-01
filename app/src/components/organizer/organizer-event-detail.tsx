@@ -183,17 +183,17 @@ export function OrganizerEventDetail({ id, onClose }: { id: string; onClose?: ()
             ) : null}
 
             {event.status === 'HIDDEN' ? (
-              <View className="flex-row items-start gap-3 rounded-md bg-status-warning-bg px-4 py-4">
+              <View className="flex-row items-start gap-3 rounded-md bg-status-neutral-bg px-4 py-4">
                 <MaterialIcons
                   name="visibility-off"
                   size={22}
-                  className="text-status-warning-icon"
+                  className="text-status-neutral-icon"
                 />
                 <View className="min-w-0 flex-1 gap-1">
-                  <Text className="font-semibold text-body-md text-status-warning-fg">
+                  <Text className="font-semibold text-body-md text-status-neutral-fg">
                     {t('organizer.hidden.title')}
                   </Text>
-                  <Text className="font-sans text-label-md text-status-warning-fg">
+                  <Text className="font-sans text-label-md text-status-neutral-fg">
                     {event.hiddenReason ?? t('organizer.hidden.noReason')}
                   </Text>
                 </View>

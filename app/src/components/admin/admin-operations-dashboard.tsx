@@ -69,7 +69,7 @@ function QueueRow({ icon, title, description, state, onOpen }: Queue) {
   const status = state.status === 'pending' ? t('admin.overview.queueLoading') :
     state.status === 'error' ? t('admin.overview.queueLoadError') :
       active ? description : t('admin.overview.queueClear');
-  const tone = state.status === 'error' ? 'text-error' : active ? 'text-status-warning-icon' : 'text-on-surface-variant';
+  const tone = state.status === 'error' ? 'text-status-danger-icon' : 'text-icon-default';
 
   return (
     <Pressable
@@ -79,7 +79,7 @@ function QueueRow({ icon, title, description, state, onOpen }: Queue) {
       onPress={state.status === 'error' ? state.onRetry : onOpen}
       className="min-h-14 flex-row items-center gap-3 border-t border-outline-variant px-4 py-2.5 hover:bg-surface-container active:bg-surface-container-high"
     >
-      <View className={'h-9 w-9 items-center justify-center rounded-ctl ' + (active ? 'bg-status-warning-bg' : 'bg-surface-container')}>
+      <View className={'h-9 w-9 items-center justify-center rounded-ctl ' + (state.status === 'error' ? 'bg-status-danger-bg' : 'bg-surface-container')}>
         <MaterialIcons name={state.status === 'error' ? 'cloud-off' : icon} size={19} className={tone} />
       </View>
       <View className="min-w-0 flex-1 gap-0.5">
@@ -116,8 +116,8 @@ export function AdminKpiStrip({ statistics, isPending, errorMessage, onRetry }: 
     <View className="gap-2">
       <Text accessibilityRole="header" className="font-semibold text-label-md text-on-surface-variant">{t('admin.overview.platformPulseDescription')}</Text>
       <View accessibilityState={{ busy: isPending }} className="flex-row flex-wrap gap-2.5">
-        {metrics.map(({ icon, label, value }, index) => (
-          <View key={icon} className={'min-h-24 min-w-[45%] flex-1 justify-between gap-2 rounded-card border border-outline-variant px-3 py-3 md:min-w-0 lg:px-4 ' + (index === 0 ? 'bg-surface-container' : 'bg-surface-container-lowest')}>
+        {metrics.map(({ icon, label, value }) => (
+          <View key={icon} className="min-h-24 min-w-[45%] flex-1 justify-between gap-2 rounded-card border border-outline-variant bg-surface-container-lowest px-3 py-3 md:min-w-0 lg:px-4">
             <View className="flex-row items-center gap-2">
               <MaterialIcons name={icon} size={17} className="text-icon-default" />
               <Text className="min-w-0 flex-1 font-sans text-label-sm text-on-surface-variant">{label}</Text>

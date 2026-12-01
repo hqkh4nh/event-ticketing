@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { type ChangeEvent, type CSSProperties, useState } from 'react';
+import { type ChangeEvent, type CSSProperties, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -53,6 +53,7 @@ export function DateTimeField({
 }: DateTimeFieldProps) {
   const { i18n } = useTranslation();
   const tokens = useTokens();
+  const frameId = useId();
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [focused, setFocused] = useState(false);
   const hasError = Boolean(error);
@@ -80,11 +81,12 @@ export function DateTimeField({
       </Text>
 
       <View
+        nativeID={`input-frame-${frameId}`}
         style={{
           borderColor: hasError
             ? tokens.error
             : focused
-              ? tokens.primary
+              ? tokens['control-focus']
               : tokens.outline,
         }}
         className={[
@@ -107,6 +109,7 @@ export function DateTimeField({
 
         <input
           aria-label={label}
+          aria-invalid={hasError || undefined}
           type="datetime-local"
           step={60}
           value={toLocalDateTimeInput(value)}

@@ -71,7 +71,7 @@ export function AdminSalesPanel({ daily, onExport }: {
               {values.map((value, index) => (
                 <View
                   key={daily[index].date}
-                  className={'max-w-9 flex-1 rounded-t-sm ' + (isRevenue ? 'bg-chart-revenue' : 'bg-chart-tickets')}
+                  className="max-w-9 flex-1 rounded-t-sm bg-chart-series"
                   style={{ height: `${(value / ceiling) * 100}%` }}
                 />
               ))}

@@ -206,7 +206,7 @@ export function SalesTrendChart({
                     value === 0 ? 0 : `${Math.max(4, (value / max) * 100)}%`,
                 }}
               >
-                <View className={`h-full ${metric === 'revenue' ? 'bg-chart-revenue' : 'bg-chart-tickets'}`} />
+                <View className="h-full bg-chart-series" />
               </View>
             ))}
           </View>

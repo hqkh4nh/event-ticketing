@@ -114,7 +114,7 @@ export default function OrganizerEventsScreen() {
 
       {events.length > 0 ? (
         <>
-          <View className="h-touch-target-min flex-row items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4">
+          <View nativeID="input-frame-organizer-events" className="h-touch-target-min flex-row items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4">
             <MaterialIcons
               name="search"
               size={20}

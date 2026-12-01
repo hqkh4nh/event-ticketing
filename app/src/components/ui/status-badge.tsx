@@ -6,7 +6,7 @@ export const statusStyles = {
   warning: { background: 'bg-status-warning-bg', border: 'border-status-warning-border', text: 'text-status-warning-fg', icon: 'text-status-warning-icon' },
   danger: { background: 'bg-status-danger-bg', border: 'border-status-danger-border', text: 'text-status-danger-fg', icon: 'text-status-danger-icon' },
   info: { background: 'bg-status-info-bg', border: 'border-status-info-border', text: 'text-status-info-fg', icon: 'text-status-info-icon' },
-  neutral: { background: 'bg-status-neutral-bg', border: 'border-status-neutral-border', text: 'text-status-neutral-fg', icon: 'text-status-neutral-icon' },
+  neutral: { background: 'bg-status-neutral-bg', border: 'border-transparent', text: 'text-status-neutral-fg', icon: 'text-status-neutral-icon' },
 } as const;
 
 export type StatusTone = keyof typeof statusStyles;

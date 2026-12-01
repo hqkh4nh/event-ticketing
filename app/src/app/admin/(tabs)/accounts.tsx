@@ -170,7 +170,7 @@ export default function AdminAccountsScreen() {
             <Text className="font-medium text-label-md text-on-surface-variant">
               {t('admin.accounts.searchLabel')}
             </Text>
-            <View className="h-touch-target-min flex-row items-center gap-2 rounded-md border border-outline bg-surface-container-lowest px-4">
+            <View nativeID="input-frame-accounts" className="h-touch-target-min flex-row items-center gap-2 rounded-md border border-outline bg-surface-container-lowest px-4">
               <MaterialIcons name="search" size={21} className="text-on-surface-variant" />
               <TextInput
                 accessibilityLabel={t('admin.accounts.searchLabel')}

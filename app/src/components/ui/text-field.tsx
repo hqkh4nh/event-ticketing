@@ -33,7 +33,8 @@ export const TextField = forwardRef<TextInput, Props>(function TextField(
           props.multiline ? 'min-h-28' : '',
           'font-sans text-body-md',
           'bg-surface-container-lowest text-on-surface',
-          hasError ? 'border-error' : 'border-outline focus:border-primary',
+          hasError ? 'border-error' : 'border-outline',
+          !hasError && Platform.OS !== 'web' ? 'focus:border-control-focus' : '',
           props.editable === false ? 'bg-surface-container-low text-on-surface-variant' : '',
           className,
         ].join(' ')}

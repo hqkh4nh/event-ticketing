@@ -26,7 +26,7 @@ export function EventSearchBar({
 
   return (
     <View className="flex-row items-center gap-2">
-      <View className="h-touch-target-min min-w-0 flex-1 flex-row items-center gap-2 rounded-ctl border border-outline bg-surface-container-lowest px-4">
+      <View nativeID="input-frame-explore" className="h-touch-target-min min-w-0 flex-1 flex-row items-center gap-2 rounded-ctl border border-outline bg-surface-container-lowest px-4">
         <MaterialIcons name="search" size={20} className="text-on-surface-variant" />
         <TextInput
           accessibilityLabel={t('home.searchPlaceholder')}

@@ -72,7 +72,7 @@ export function AdminEventCard({
             {event.organizerName}
           </Text>
         </View>
-        <MaterialIcons name="chevron-right" size={22} className="self-center text-outline" />
+        <MaterialIcons name="chevron-right" size={22} className="self-center text-icon-default" />
       </Pressable>
 
       <View className="gap-2 border-t border-outline-variant px-4 py-3">

@@ -51,8 +51,7 @@ export type ColorRole =
   | 'control-primary-pressed'
   | 'notification-bg'
   | 'notification-fg'
-  | 'chart-revenue'
-  | 'chart-tickets'
+  | 'chart-series'
   | 'chart-grid'
   | 'media-on-overlay'
   | 'media-overlay'
@@ -118,8 +117,7 @@ const light: Palette = {
   'control-primary-pressed': '#87291d',
   'notification-bg': '#e6eff7',
   'notification-fg': '#254c69',
-  'chart-revenue': '#4d5b9e',
-  'chart-tickets': '#39767a',
+  'chart-series': '#ad625b',
   'chart-grid': '#d6d9e2',
   'media-on-overlay': '#ffffff',
   'media-overlay': '#000000',
@@ -184,8 +182,7 @@ const dark: Palette = {
   'control-primary-pressed': '#ffa08d',
   'notification-bg': '#213345',
   'notification-fg': '#b9d8ef',
-  'chart-revenue': '#a5aff0',
-  'chart-tickets': '#78bdc1',
+  'chart-series': '#cf8a7d',
   'chart-grid': '#454955',
   'media-on-overlay': '#ffffff',
   'media-overlay': '#000000',

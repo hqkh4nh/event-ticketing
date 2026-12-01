@@ -271,7 +271,7 @@ export default function TicketsScreen() {
         )}
         <View className={split ? 'flex-row items-start gap-7' : 'gap-4'}>
           <View className={mobileDetail ? 'hidden' : split ? 'min-w-0 flex-[0.88] gap-4' : 'gap-4'}>
-            <View className="h-touch-target-min flex-row items-center gap-2 rounded-ctl border border-outline bg-surface-container-lowest px-4">
+            <View nativeID="input-frame-wallet" className="h-touch-target-min flex-row items-center gap-2 rounded-ctl border border-outline bg-surface-container-lowest px-4">
               <MaterialIcons name="search" size={20} className="text-on-surface-variant" />
               <TextInput
                 value={query}

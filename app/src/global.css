@@ -19,6 +19,29 @@ textarea {
   caret-color: rgb(var(--color-primary));
 }
 
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='reset'], [type='file'], [type='image'], [type='color']), textarea):focus {
+  outline: 2px solid rgb(var(--color-control-focus)) !important;
+  outline-offset: -2px;
+}
+
+:is(input, textarea)[aria-invalid='true']:focus {
+  outline-color: rgb(var(--color-error)) !important;
+}
+
+/* Composite fields draw the indicator around the entire control. */
+[id^='input-frame-']:has(> input:focus) {
+  outline: 2px solid rgb(var(--color-control-focus)) !important;
+  outline-offset: -2px;
+}
+
+[id^='input-frame-']:has(> input[aria-invalid='true']:focus) {
+  outline-color: rgb(var(--color-error)) !important;
+}
+
+[id^='input-frame-']:has(> input:focus) > input:focus {
+  outline: none !important;
+}
+
 a {
   text-underline-offset: 0.18em;
 }

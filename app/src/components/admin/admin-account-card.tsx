@@ -64,7 +64,7 @@ export function AdminAccountCard({
             <AdminStatusBadge status={account.status} label={statusLabel} />
           </View>
         </View>
-        <MaterialIcons name="chevron-right" size={22} className="text-outline" />
+        <MaterialIcons name="chevron-right" size={22} className="text-icon-default" />
       </View>
 
       <View className="flex-row items-center gap-2 border-t border-outline-variant pt-3">
