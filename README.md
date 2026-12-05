@@ -268,9 +268,16 @@ App:
 
 Attendees can open the assistant from Explore, an event page, or the Help
 Center on Expo web, Android and iOS. It cites FAQ, terms, privacy and published
-event descriptions. The chat model can call four read-only NestJS functions to look up
+event descriptions. The chat model calls read-only NestJS functions to look up
 support content, find events, read live ticket availability and check the
-signed-in attendee's orders. Checkout links open the existing purchase flow.
+signed-in attendee's orders. Starting chat from an event or order makes that
+screen's context visible in the conversation. The attendee can clear that
+context or start a new conversation.
+
+For new purchases, the assistant prepares a ticket selection inline. After
+the attendee reviews the quantity and total and taps the confirmation button,
+the app creates the order through the normal order API and opens the existing
+checkout. Checkout validates price and availability again against the database.
 
 ### Enable and index
 

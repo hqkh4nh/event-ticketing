@@ -81,6 +81,27 @@ export const declarations = [
       },
     },
   },
+  {
+    name: 'prepare_checkout',
+    description:
+      'Prepare an inline ticket selection for the user to review. Use for buy, reserve, book or go-to-checkout requests for new tickets. Read-only. The user must press the checkout button to create an order.',
+    parameters: {
+      ...fields,
+      properties: {
+        eventId: string(
+          'Known public event UUID. Omit if exactly one event is in context.',
+        ),
+        ticketTypeName: string(
+          'Ticket tier explicitly named by the user. Omit when unspecified.',
+        ),
+        quantity: {
+          type: 'integer',
+          minimum: 1,
+          description: 'Quantity explicitly requested by the user.',
+        },
+      },
+    },
+  },
 ];
 
 export type ToolResult = {
@@ -146,7 +167,11 @@ export class AssistantToolsService {
           ? this.eventDetails(eventId)
           : { data: { status: 'EVENT_REQUIRED' } };
       case 'get_my_orders':
-        return this.myOrders(userId, args.orderId);
+        return this.myOrders(userId, args.orderId ?? request.orderId);
+      case 'prepare_checkout':
+        return eventId
+          ? this.prepareCheckout(eventId, args.ticketTypeName, args.quantity)
+          : { data: { status: 'EVENT_REQUIRED' } };
     }
   }
 
@@ -231,7 +256,8 @@ export class AssistantToolsService {
         minPriceVnd,
         ...(!summary && {
           ticketTypes: ticketTypes.map(
-            ({ name, priceVnd, quantityRemaining }) => ({
+            ({ id: ticketId, name, priceVnd, quantityRemaining }) => ({
+              id: ticketId,
               name,
               priceVnd,
               quantityRemaining,
@@ -249,6 +275,63 @@ export class AssistantToolsService {
         return { data: { status: 'EVENT_NOT_AVAILABLE' } };
       throw error;
     }
+  }
+
+  private async prepareCheckout(
+    eventId: string,
+    ticketTypeName: unknown,
+    requestedQuantity: unknown,
+  ): Promise<ToolResult> {
+    if (
+      (ticketTypeName !== undefined &&
+        (!shortText(ticketTypeName) || !normalized(ticketTypeName))) ||
+      (requestedQuantity !== undefined &&
+        (typeof requestedQuantity !== 'number' ||
+          !Number.isSafeInteger(requestedQuantity) ||
+          requestedQuantity < 1))
+    ) {
+      return { data: { status: 'INVALID_ARGUMENT' } };
+    }
+
+    const details = await this.eventDetails(eventId);
+    const event = details.actions?.[0];
+    if (!event) return details;
+    const tickets = event.ticketTypes ?? [];
+    if (!tickets.some((ticket) => ticket.quantityRemaining > 0)) {
+      return { ...details, data: { status: 'SOLD_OUT', ...event } };
+    }
+
+    const label =
+      typeof ticketTypeName === 'string' ? normalized(ticketTypeName) : '';
+    const exact = label
+      ? tickets.find((ticket) => normalized(ticket.name) === label)
+      : undefined;
+    const possible = label
+      ? tickets.filter((ticket) =>
+          normalized(ticket.name).startsWith(label + ' '),
+        )
+      : tickets;
+    const selected = exact ?? (possible.length === 1 ? possible[0] : undefined);
+    const quantity =
+      typeof requestedQuantity === 'number' ? requestedQuantity : 1;
+    const selection =
+      selected && selected.quantityRemaining >= quantity
+        ? { ticketTypeId: selected.id, quantity }
+        : undefined;
+    const action: AssistantActionDto = {
+      ...event,
+      kind: 'checkout',
+      selection,
+    };
+    return {
+      ...details,
+      actions: [action],
+      data: {
+        status: 'REVIEW_REQUIRED',
+        ...action,
+        ...(requestedQuantity !== undefined && { requestedQuantity }),
+      },
+    };
   }
 
   private async myOrders(

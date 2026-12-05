@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { type AuthUser, logout } from '@/lib/api/auth';
 import { tokenStorage } from '@/lib/auth/token-storage';
 import { queryClient } from '@/lib/query/query-client';
+import { useAssistantSession } from '@/stores/assistant-session';
 import { userStorage } from '@/stores/user-storage';
 
 export type AuthState = {
@@ -33,6 +34,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   async signIn(token, user) {
+    useAssistantSession.getState().reset(user.id);
     queryClient.clear();
     await Promise.all([tokenStorage.set(token), userStorage.set(user)]);
     set({ token, user });
@@ -44,6 +46,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   async signOut() {
+    useAssistantSession.getState().reset(null);
     try {
       await logout();
     } catch {

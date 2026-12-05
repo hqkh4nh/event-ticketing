@@ -1223,6 +1223,8 @@ export interface components {
             items: components["schemas"]["CreateOrderItemDto"][];
             /** @description Idempotency key so a retried submission does not order twice. */
             clientRequestId?: string;
+            /** @description Total shown to the buyer before confirming checkout. */
+            expectedTotalVnd?: number;
         };
         OrderEventDto: {
             /** Format: uuid */
@@ -1650,6 +1652,8 @@ export interface components {
             locale: "vi" | "en";
             /** Format: uuid */
             eventId?: string;
+            /** Format: uuid */
+            orderId?: string;
             history?: components["schemas"]["ChatTurnDto"][];
         };
         AssistantSourceDto: {
@@ -1659,13 +1663,20 @@ export interface components {
             title: string;
         };
         AssistantTicketDto: {
+            /** Format: uuid */
+            id: string;
             name: string;
             priceVnd: number;
             quantityRemaining: number;
         };
+        AssistantSelectionDto: {
+            /** Format: uuid */
+            ticketTypeId: string;
+            quantity: number;
+        };
         AssistantActionDto: {
             /** @enum {string} */
-            kind: "event" | "payment" | "tickets";
+            kind: "event" | "payment" | "tickets" | "checkout";
             id?: string;
             title: string;
             city?: string;
@@ -1673,6 +1684,7 @@ export interface components {
             startAt?: string;
             minPriceVnd?: number;
             ticketTypes?: components["schemas"]["AssistantTicketDto"][];
+            selection?: components["schemas"]["AssistantSelectionDto"];
             /** Format: date-time */
             expiresAt?: string;
         };
@@ -1682,7 +1694,7 @@ export interface components {
             answer: string;
             sources: components["schemas"]["AssistantSourceDto"][];
             actions: components["schemas"]["AssistantActionDto"][];
-            tools?: ("search_knowledge" | "search_events" | "get_event_details" | "get_my_orders")[];
+            tools?: ("search_knowledge" | "search_events" | "get_event_details" | "get_my_orders" | "prepare_checkout")[];
         };
     };
     responses: never;
@@ -2369,7 +2381,7 @@ export interface operations {
                     "application/json": components["schemas"]["OrderResponseDto"];
                 };
             };
-            /** @description EVENT_NOT_PURCHASABLE | PENDING_ORDER_LIMIT_REACHED | SOLD_OUT */
+            /** @description EVENT_NOT_PURCHASABLE | PENDING_ORDER_LIMIT_REACHED | SOLD_OUT | ORDER_PRICE_CHANGED */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -254,6 +254,83 @@ describe('assistant tools and retrieval', () => {
     ).toEqual({ data: { status: 'ORDER_NOT_FOUND' } });
   });
 
+  it('prepares only an available, unambiguous checkout selection', async () => {
+    findOne.mockResolvedValue({
+      title: 'Concert',
+      description: '',
+      startAt: new Date(Date.now() + 60_000).toISOString(),
+      ticketTypes: [
+        {
+          id: '019b0002-0000-7000-8000-000000000001',
+          name: 'VIP Front Row',
+          priceVnd: 400_000,
+          quantityRemaining: 3,
+        },
+        {
+          id: '019b0002-0000-7000-8000-000000000002',
+          name: 'Standard',
+          priceVnd: 200_000,
+          quantityRemaining: 10,
+        },
+      ],
+    });
+    const approved = await tools.run(
+      'prepare_checkout',
+      { ticketTypeName: 'VIP', quantity: 2 },
+      request,
+      'attendee',
+      [eventId],
+      signal,
+    );
+    expect(approved).toMatchObject({
+      data: { status: 'REVIEW_REQUIRED' },
+      actions: [
+        {
+          kind: 'checkout',
+          id: eventId,
+          selection: {
+            ticketTypeId: '019b0002-0000-7000-8000-000000000001',
+            quantity: 2,
+          },
+        },
+      ],
+    });
+    const tooMany = await tools.run(
+      'prepare_checkout',
+      { ticketTypeName: 'VIP', quantity: 4 },
+      request,
+      'attendee',
+      [eventId],
+      signal,
+    );
+    expect(tooMany.actions?.[0].selection).toBeUndefined();
+    expect(
+      await tools.run(
+        'prepare_checkout',
+        {},
+        request,
+        'attendee',
+        [eventId, orderId],
+        signal,
+      ),
+    ).toEqual({ data: { status: 'EVENT_REQUIRED' } });
+    expect(getById).not.toHaveBeenCalled();
+  });
+
+  it('uses the order on screen while preserving the authenticated buyer check', async () => {
+    getById.mockRejectedValue(new NotFoundException());
+    await tools.run(
+      'get_my_orders',
+      {},
+      { ...request, orderId },
+      'attendee',
+      [],
+      signal,
+    );
+    expect(getById).toHaveBeenCalledWith('attendee', orderId);
+    expect(listPending).not.toHaveBeenCalled();
+  });
+
   it('withholds the payment action from an expired order', async () => {
     getById.mockResolvedValue({
       id: orderId,

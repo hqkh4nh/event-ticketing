@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AssistantEntry } from '@/components/assistant/assistant-entry';
 import { TicketQr } from '@/components/ticket/ticket-qr';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -157,6 +158,7 @@ export default function OrderScreen() {
           </Pressable>
         ) : null}
         <EventSummary order={order} />
+        <AssistantEntry eventId={order.event.id} orderId={order.id} contextTitle={order.event.title} />
         {cancelError ? (
           <View
             accessibilityRole="alert"

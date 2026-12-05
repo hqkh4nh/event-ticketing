@@ -6,8 +6,10 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -42,4 +44,14 @@ export class CreateOrderDto {
   @IsString()
   @MaxLength(100)
   clientRequestId?: string;
+
+  @ApiPropertyOptional({
+    minimum: 0,
+    description: 'Total shown to the buyer before confirming checkout.',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
+  expectedTotalVnd?: number;
 }

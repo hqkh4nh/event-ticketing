@@ -19,6 +19,11 @@ export const ticketsKeys = {
   mine: () => [...ticketsKeys.all, 'mine'] as const,
 };
 
+/** Provides an idempotency key for one confirmed ticket selection. */
+export function newOrderRequestId(): string {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function createOrder(body: CreateOrderBody): Promise<OrderResponse> {
   return apiFetch<OrderResponse>('/orders', {
     method: 'POST',

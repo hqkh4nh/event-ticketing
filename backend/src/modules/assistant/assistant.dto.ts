@@ -18,6 +18,7 @@ export const tools = [
   'search_events',
   'get_event_details',
   'get_my_orders',
+  'prepare_checkout',
 ] as const;
 export type AssistantLocale = (typeof locales)[number];
 export type AssistantTool = (typeof tools)[number];
@@ -58,6 +59,11 @@ export class AssistantChatDto {
   @IsUUID()
   eventId?: string;
 
+  @ApiPropertyOptional({ format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  orderId?: string;
+
   @ApiPropertyOptional({ type: [ChatTurnDto], maxItems: 3 })
   @ValidateIf((_, value) => value !== undefined)
   @IsArray()
@@ -79,6 +85,9 @@ export class AssistantSourceDto {
 }
 
 export class AssistantTicketDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
   @ApiProperty()
   name!: string;
 
@@ -89,9 +98,17 @@ export class AssistantTicketDto {
   quantityRemaining!: number;
 }
 
+export class AssistantSelectionDto {
+  @ApiProperty({ format: 'uuid' })
+  ticketTypeId!: string;
+
+  @ApiProperty({ minimum: 1 })
+  quantity!: number;
+}
+
 export class AssistantActionDto {
-  @ApiProperty({ enum: ['event', 'payment', 'tickets'] })
-  kind!: 'event' | 'payment' | 'tickets';
+  @ApiProperty({ enum: ['event', 'payment', 'tickets', 'checkout'] })
+  kind!: 'event' | 'payment' | 'tickets' | 'checkout';
 
   @ApiPropertyOptional()
   id?: string;
@@ -110,6 +127,9 @@ export class AssistantActionDto {
 
   @ApiPropertyOptional({ type: [AssistantTicketDto] })
   ticketTypes?: AssistantTicketDto[];
+
+  @ApiPropertyOptional({ type: AssistantSelectionDto })
+  selection?: AssistantSelectionDto;
 
   @ApiPropertyOptional({ format: 'date-time' })
   expiresAt?: string;

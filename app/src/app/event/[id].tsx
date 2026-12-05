@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AssistantEntry } from '@/components/assistant/assistant-entry';
+import { TicketTypeRow } from '@/components/event/ticket-type-row';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -28,9 +29,8 @@ import {
   eventsKeys,
   getEvent,
   type EventDetail,
-  type TicketTypeSummary,
 } from '@/lib/api/events';
-import { createOrder, ordersKeys, ticketsKeys } from '@/lib/api/orders';
+import { createOrder, newOrderRequestId, ordersKeys, ticketsKeys } from '@/lib/api/orders';
 import { formatDateTime, formatVndAmount } from '@/lib/format';
 
 const PHONE_POSTER_HEIGHT = 208;
@@ -43,11 +43,6 @@ const PANEL_WIDTH = 380;
  * carry, hence the cast, and it is only ever applied on web.
  */
 const STICKY_PANEL = { position: 'sticky', top: 24 } as unknown as ViewStyle;
-
-/** A per-purchase idempotency key so a retried Buy never orders twice. */
-function newRequestId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
 
 export default function EventDetailScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
@@ -80,7 +75,7 @@ export default function EventDetailScreen() {
 
   const orderMutation = useMutation({
     mutationFn: () => {
-      requestId.current ??= newRequestId();
+      requestId.current ??= newOrderRequestId();
       const items = Object.entries(quantities)
         .filter(([, quantity]) => quantity > 0)
         .map(([ticketTypeId, quantity]) => ({ ticketTypeId, quantity }));
@@ -269,7 +264,7 @@ export default function EventDetailScreen() {
               </View>
 
               <EventFacts event={event} />
-              <AssistantEntry eventId={event.id} />
+              <AssistantEntry eventId={event.id} contextTitle={event.title} />
 
               <View className="gap-3">
                 <Text className="font-semibold text-headline-md text-on-surface">
@@ -328,7 +323,7 @@ export default function EventDetailScreen() {
             </View>
 
             <EventFacts event={event} />
-            <AssistantEntry eventId={event.id} />
+            <AssistantEntry eventId={event.id} contextTitle={event.title} />
           </View>
           <View className="px-container-padding pb-6" onLayout={(e) => {
             ticketOffset.current = e.nativeEvent.layout.y;
@@ -441,108 +436,5 @@ function InfoRow({
       </View>
       <View className="flex-1">{children}</View>
     </View>
-  );
-}
-
-function TicketTypeRow({
-  ticketType,
-  quantity,
-  onChange,
-}: {
-  ticketType: TicketTypeSummary;
-  quantity: number;
-  onChange: (next: number) => void;
-}) {
-  const { t, i18n } = useTranslation();
-
-  const soldOut = ticketType.quantityRemaining === 0;
-  const isSelected = quantity > 0;
-
-  return (
-    <View
-      className={[
-        'flex-row items-center justify-between gap-4 rounded-lg border p-4',
-        // Selection is a primary action, so it wears the primary colour. This
-        // row used to turn crimson when picked, which set the secondary colour
-        // up as a rival accent on the one screen that sells the ticket.
-        isSelected
-          ? 'border-primary bg-primary/5'
-          : 'border-outline-variant bg-surface-container-lowest',
-        soldOut ? 'opacity-50' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <View className="min-w-0 flex-1 gap-1">
-        <Text className="font-semibold text-body-lg text-on-surface">{ticketType.name}</Text>
-
-        <NumericText className="font-semibold text-body-md text-on-surface">
-          {ticketType.priceVnd === 0
-            ? t('event.free')
-            : t('event.price', { price: formatVndAmount(ticketType.priceVnd, i18n.language) })}
-        </NumericText>
-
-        <Text className="font-sans text-label-sm text-on-surface-variant">
-          {soldOut
-            ? t('event.soldOut')
-            : t('event.remaining', { remaining: ticketType.quantityRemaining })}
-        </Text>
-      </View>
-
-      {soldOut ? null : (
-        <View className="flex-row items-center gap-3">
-          <StepperButton
-            icon="remove"
-            label={t('event.decrease', { name: ticketType.name })}
-            disabled={quantity === 0}
-            onPress={() => onChange(quantity - 1)}
-          />
-
-          <NumericText className="min-w-6 text-center font-semibold text-body-md text-on-surface">
-            {quantity}
-          </NumericText>
-
-          <StepperButton
-            icon="add"
-            label={t('event.increase', { name: ticketType.name })}
-            disabled={quantity >= ticketType.quantityRemaining}
-            onPress={() => onChange(quantity + 1)}
-          />
-        </View>
-      )}
-    </View>
-  );
-}
-
-function StepperButton({
-  icon,
-  label,
-  disabled,
-  onPress,
-}: {
-  icon: 'add' | 'remove';
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      // Drawn at 36px so the two steppers and the count still fit beside the
-      // ticket name, but padded out to the 48px target DESIGN.md requires.
-      hitSlop={6}
-      className={[
-        'h-9 w-9 items-center justify-center rounded-full border border-outline active:scale-95',
-        disabled ? 'opacity-30' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <MaterialIcons name={icon} size={18} className="text-on-surface" />
-    </Pressable>
   );
 }

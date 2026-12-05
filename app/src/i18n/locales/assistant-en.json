@@ -29,12 +29,27 @@
     "payment": "What if I paid but my order is still pending?",
     "orders": "Do I have any orders I can still pay for?",
     "event": "What tickets are still available for this event?",
-    "policy": "Is there a refund policy for this event?"
+    "policy": "Is there a refund policy for this event?",
+    "buy": "I want tickets for this event",
+    "orderStatus": "Has this order been paid?",
+    "orderPayment": "Can I still pay for this order?"
   },
   "status": {
     "answered": "",
     "needs_context": "I couldn’t find a matching source. Can you share the event name or clarify what you need help with?",
     "unavailable": "The assistant is temporarily unavailable. Try again or open the Help Center.",
     "rate_limited": "You’ve sent several questions in a row. Please wait a minute and try again."
-  }
+  },
+  "askOrder": "Ask about this order",
+  "newThread": "New conversation",
+  "eventContext": "Current event",
+  "orderContext": "Current order",
+  "clearContext": "Remove context",
+  "orderDescription": "Ask about the order status, payment deadline, or reopening VietQR.",
+  "checkout": "Reserve tickets and pay",
+  "claimTickets": "Claim free tickets",
+  "viewOrder": "Open order",
+  "checkoutLoading": "Refreshing ticket types and prices…",
+  "selectionUnavailable": "The selected quantity is no longer available. Adjust your selection to continue.",
+  "clearSelection": "Clear ticket selection"
 }

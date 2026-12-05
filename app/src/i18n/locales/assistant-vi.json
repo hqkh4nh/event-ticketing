@@ -28,12 +28,27 @@
     "payment": "Đã chuyển khoản mà đơn vẫn đang chờ thì sao?",
     "orders": "Mình có đơn nào còn hạn thanh toán không?",
     "event": "Sự kiện này còn hạng vé nào?",
-    "policy": "Sự kiện này có chính sách hoàn tiền không?"
+    "policy": "Sự kiện này có chính sách hoàn tiền không?",
+    "buy": "Mình muốn mua vé sự kiện này",
+    "orderStatus": "Đơn này đã thanh toán chưa?",
+    "orderPayment": "Mình có thể tiếp tục thanh toán đơn này không?"
   },
   "status": {
     "answered": "",
     "needs_context": "Mình chưa tìm được thông tin phù hợp. Bạn có thể nói rõ tên sự kiện hoặc câu hỏi cần hỗ trợ không?",
     "unavailable": "Trợ lý đang tạm thời gián đoạn. Bạn có thể thử lại hoặc xem hướng dẫn trong Trung tâm hỗ trợ.",
     "rate_limited": "Bạn đã gửi nhiều câu hỏi liên tiếp. Vui lòng chờ một phút rồi thử lại."
-  }
+  },
+  "askOrder": "Hỏi về đơn này",
+  "newThread": "Cuộc trò chuyện mới",
+  "eventContext": "Sự kiện đang xem",
+  "orderContext": "Đơn đang xem",
+  "clearContext": "Bỏ ngữ cảnh",
+  "orderDescription": "Hỏi về trạng thái đơn, hạn thanh toán hoặc cách mở lại VietQR.",
+  "checkout": "Giữ vé và thanh toán",
+  "claimTickets": "Nhận vé miễn phí",
+  "viewOrder": "Mở đơn",
+  "checkoutLoading": "Đang cập nhật hạng vé và giá…",
+  "selectionUnavailable": "Số vé đã chọn hiện không còn đủ. Vui lòng điều chỉnh lại.",
+  "clearSelection": "Bỏ lựa chọn vé"
 }

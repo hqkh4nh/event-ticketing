@@ -1114,6 +1114,7 @@ export const en = {
       PENDING_ORDER_LIMIT_REACHED:
         'You already have 3 pending orders. Complete one or wait for it to expire before booking more.',
       SOLD_OUT: 'Not enough tickets remaining. Please try a smaller quantity.',
+      ORDER_PRICE_CHANGED: "Ticket prices have changed. Review the updated total before continuing.",
       WITHDRAWAL_AMOUNT_TOO_SMALL:
         'The amount is below the smallest withdrawal allowed.',
       WITHDRAWAL_AMOUNT_EXCEEDS_BALANCE:

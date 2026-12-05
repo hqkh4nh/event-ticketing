@@ -1073,6 +1073,7 @@ export const vi = {
 
   api: {
     error: {
+      ORDER_PRICE_CHANGED: "Giá vé đã thay đổi. Hãy kiểm tra lại tổng tiền trước khi tiếp tục.",
       UNKNOWN: 'Đã có lỗi xảy ra. Vui lòng thử lại.',
       NETWORK: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
       VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.',

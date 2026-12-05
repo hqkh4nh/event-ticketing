@@ -39,7 +39,7 @@ export class OrdersController {
   @ApiCreatedResponse({ type: OrderResponseDto })
   @ApiConflictResponse({
     description:
-      'EVENT_NOT_PURCHASABLE | PENDING_ORDER_LIMIT_REACHED | SOLD_OUT',
+      'EVENT_NOT_PURCHASABLE | PENDING_ORDER_LIMIT_REACHED | SOLD_OUT | ORDER_PRICE_CHANGED',
   })
   create(
     @CurrentUser() user: CurrentUserData,
