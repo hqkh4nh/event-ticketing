@@ -15,12 +15,20 @@ type CheckoutState = {
   requestIds: Record<string, string>;
   pending: boolean;
   orderId?: string;
+  quantities?: Record<string, number>;
 };
 
 type AssistantSession = {
   userId: string | null;
   turns: AssistantTurn[];
+  draft: string;
+  setDraft: (draft: string) => void;
   checkouts: Record<string, CheckoutState>;
+  setCheckoutQuantities: (
+    userId: string,
+    key: string,
+    quantities: Record<string, number>,
+  ) => void;
   beginCheckout: (
     userId: string,
     key: string,
@@ -43,8 +51,16 @@ export const useAssistantSession = create<AssistantSession>((set, get) => {
   return {
     userId: null,
     turns: [],
+    draft: '',
+    setDraft: (draft) => set({ draft }),
     checkouts: {},
-    reset: (userId) => set({ userId, turns: [], checkouts: {} }),
+    reset: (userId) => set({ userId, turns: [], draft: '', checkouts: {} }),
+    setCheckoutQuantities: (userId, key, quantities) => {
+      const current = get();
+      if (current.userId !== userId) return;
+      const previous = current.checkouts[key] ?? { requestIds: {}, pending: false };
+      set({ checkouts: { ...current.checkouts, [key]: { ...previous, quantities } } });
+    },
     beginCheckout: (userId, key, cart) => {
       const current = get();
       if (current.userId !== userId) return;
@@ -52,6 +68,7 @@ export const useAssistantSession = create<AssistantSession>((set, get) => {
       if (previous?.pending || previous?.orderId) return;
       const requestId = previous?.requestIds[cart] ?? newOrderRequestId();
       const checkout = {
+        ...previous,
         requestIds: { ...previous?.requestIds, [cart]: requestId },
         pending: true,
       };

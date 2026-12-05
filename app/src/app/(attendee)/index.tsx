@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AssistantEntry } from '@/components/assistant/assistant-entry';
 import { CategorySelector } from '@/components/discovery/category-selector';
 import { CityPickerSheet } from '@/components/discovery/city-picker-sheet';
 import { DiscoveryHeader } from '@/components/discovery/discovery-header';
@@ -266,7 +265,6 @@ export default function HomeScreen() {
                 {desktop ? <DiscoveryHeader condensed selectedCity={selectedCity} onOpenCityPicker={() => setCityPickerVisible(true)} /> : null}
               </View>
             </View>
-            <AssistantEntry />
             {!desktop && !compact ? <CategorySelector value={category} onChange={(nextCategory) => { setCategory(nextCategory); scrollToTop(); }} /> : null}
           </View>
 

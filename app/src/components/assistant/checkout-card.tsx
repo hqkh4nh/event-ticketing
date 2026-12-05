@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -26,6 +26,7 @@ export function CheckoutCard({
   title,
   selection,
   onClose,
+  onNavigate,
   turnId,
 }: {
   turnId: number;
@@ -33,9 +34,9 @@ export function CheckoutCard({
   title: string;
   selection?: AssistantAction['selection'];
   onClose?: () => void;
+  onNavigate: (href: Href) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   const checkoutKey = `${turnId}:${eventId}`;
@@ -44,9 +45,11 @@ export function CheckoutCard({
   );
   const openedOrderId = booking?.orderId;
   const pending = !!booking?.pending;
-  const [quantities, setQuantities] = useState<Record<string, number>>(() =>
-    selection ? { [selection.ticketTypeId]: selection.quantity } : {},
-  );
+  const quantities = booking?.quantities ??
+    (selection ? { [selection.ticketTypeId]: selection.quantity } : {});
+  const setQuantities = (next: Record<string, number>) => {
+    if (userId) useAssistantSession.getState().setCheckoutQuantities(userId, checkoutKey, next);
+  };
   const [error, setError] = useState<unknown>();
   const query = useQuery({
     queryKey: eventsKeys.detail(eventId),
@@ -88,7 +91,7 @@ export function CheckoutCard({
       void queryClient.invalidateQueries({
         queryKey: eventsKeys.detail(eventId),
       });
-      router.push({ pathname: '/order/[id]', params: { id: order.id } });
+      onNavigate({ pathname: '/order/[id]', params: { id: order.id } });
     },
     onError: (failure) => {
       if (userId)
@@ -135,7 +138,7 @@ export function CheckoutCard({
         variant="outline"
         label={t('assistant.viewOrder')}
         onPress={() =>
-          router.push({
+          onNavigate({
             pathname: '/order/[id]',
             params: { id: openedOrderId },
           })
@@ -213,10 +216,10 @@ export function CheckoutCard({
                 disabled={pending}
                 onChange={(quantity) => {
                   setError(undefined);
-                  setQuantities((current) => ({
-                    ...current,
+                  setQuantities({
+                    ...quantities,
                     [ticket.id]: quantity,
-                  }));
+                  });
                 }}
               />
             ))}
@@ -267,7 +270,7 @@ export function CheckoutCard({
                 <Button
                   variant="outline"
                   label={t('order.viewPendingOrders')}
-                  onPress={() => router.push('/tickets')}
+                  onPress={() => onNavigate('/tickets')}
                 />
               ) : null}
             </View>

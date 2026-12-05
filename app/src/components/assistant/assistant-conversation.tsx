@@ -1,19 +1,17 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import type { Href } from 'expo-router';
+import { useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   FlatList,
   Keyboard,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CheckoutCard } from '@/components/assistant/checkout-card';
 import { Button } from '@/components/ui/button';
@@ -30,7 +28,6 @@ import {
   type AssistantContext,
   type AssistantTurn,
 } from '@/stores/assistant-session';
-import { useAuthStore } from '@/stores/auth-store';
 
 const emptyTurns: AssistantTurn[] = [];
 const emptyReply: AssistantResponse = {
@@ -40,28 +37,29 @@ const emptyReply: AssistantResponse = {
   actions: [],
 };
 
-function SourceLink({ source }: { source: AssistantSource }) {
-  const router = useRouter();
+type Navigate = (href: Href) => void;
+
+function SourceLink({ source, onNavigate }: { source: AssistantSource; onNavigate: Navigate }) {
   const { t } = useTranslation();
   const open = () => {
     switch (source.kind) {
       case 'event':
-        return router.push({
+        return onNavigate({
           pathname: '/event/[id]',
           params: { id: source.id },
         });
       case 'help':
-        return router.push({
+        return onNavigate({
           pathname: '/support/help',
           params: { section: source.id },
         });
       case 'terms':
-        return router.push({
+        return onNavigate({
           pathname: '/support/terms',
           params: { section: source.id },
         });
       case 'privacy':
-        return router.push({
+        return onNavigate({
           pathname: '/support/privacy',
           params: { section: source.id },
         });
@@ -84,11 +82,12 @@ function SourceLink({ source }: { source: AssistantSource }) {
 function ActionCard({
   action,
   turnId,
+  onNavigate,
 }: {
   action: AssistantAction;
   turnId: number;
+  onNavigate: Navigate;
 }) {
-  const router = useRouter();
   const { t, i18n } = useTranslation();
   const [choosingTickets, setChoosingTickets] = useState(false);
   if (action.kind === 'tickets') {
@@ -96,7 +95,7 @@ function ActionCard({
       <Button
         variant="outline"
         label={t('tabs.tickets')}
-        onPress={() => router.push('/tickets')}
+        onPress={() => onNavigate('/tickets')}
       />
     );
   }
@@ -119,7 +118,7 @@ function ActionCard({
         <Button
           label={t('assistant.continuePayment')}
           onPress={() =>
-            router.push({ pathname: '/order/[id]', params: { id } })
+            onNavigate({ pathname: '/order/[id]', params: { id } })
           }
         />
       </View>
@@ -133,6 +132,7 @@ function ActionCard({
         eventId={id}
         title={action.title}
         selection={action.selection}
+        onNavigate={onNavigate}
         onClose={choosingTickets ? () => setChoosingTickets(false) : undefined}
       />
     );
@@ -189,7 +189,7 @@ function ActionCard({
           variant="ghost"
           label={t('assistant.viewEvent')}
           onPress={() =>
-            router.push({ pathname: '/event/[id]', params: { id } })
+            onNavigate({ pathname: '/event/[id]', params: { id } })
           }
         />
       </View>
@@ -200,12 +200,13 @@ function ActionCard({
 function ChatTurn({
   turn,
   retry,
+  onNavigate,
 }: {
   turn: AssistantTurn;
+  onNavigate: Navigate;
   retry?: () => void;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const response = turn.response;
   const failed =
     response?.status === 'unavailable' || response?.status === 'rate_limited';
@@ -255,6 +256,7 @@ function ChatTurn({
                 key={`${action.kind}:${action.id ?? ''}`}
                 action={action}
                 turnId={turn.id}
+                onNavigate={onNavigate}
               />
             ))}
             {response.sources.length ? (
@@ -266,6 +268,7 @@ function ChatTurn({
                   <SourceLink
                     key={`${source.kind}:${source.id}`}
                     source={source}
+                    onNavigate={onNavigate}
                   />
                 ))}
               </View>
@@ -290,7 +293,7 @@ function ChatTurn({
                 <Button
                   variant="outline"
                   label={t('support.help.title')}
-                  onPress={() => router.push('/support/help')}
+                  onPress={() => onNavigate('/support/help')}
                 />
               </View>
             ) : null}
@@ -301,18 +304,30 @@ function ChatTurn({
   );
 }
 
-function Conversation({
+export function AssistantConversation({
   userId,
   eventId,
   orderId,
   contextTitle,
-}: AssistantContext & { userId: string; contextTitle?: string }) {
-  const router = useRouter();
+  onClose,
+  onNavigate,
+  closeButtonRef,
+}: AssistantContext & {
+  userId: string;
+  contextTitle?: string;
+  onClose: () => void;
+  onNavigate: Navigate;
+  closeButtonRef: Ref<View>;
+}) {
   const { t, i18n } = useTranslation();
   const turns = useAssistantSession((state) =>
     state.userId === userId ? state.turns : emptyTurns,
   );
-  const [draft, setDraft] = useState('');
+  const draft = useAssistantSession((state) => state.draft);
+  const setDraft = useAssistantSession((state) => state.setDraft);
+  const checkoutPending = useAssistantSession((state) =>
+    Object.values(state.checkouts).some((checkout) => checkout.pending),
+  );
   const [hasContext, setHasContext] = useState(!!(eventId || orderId));
   const list = useRef<FlatList<AssistantTurn>>(null);
   const busy = turns.length > 0 && !turns.at(-1)?.response;
@@ -363,203 +378,173 @@ function Conversation({
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface">
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="w-full max-w-content flex-1 self-center"
-      >
-        <View className="min-h-16 flex-row items-center gap-3 border-b border-outline-variant px-container-padding py-2">
+    <View className="min-h-0 flex-1">
+      <View className="min-h-16 flex-row items-center gap-2 border-b border-outline-variant bg-surface-container-lowest px-4 py-2">
+        <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-container">
+          <MaterialIcons name="chat-bubble-outline" size={19} className="text-on-primary-container" />
+        </View>
+        <Text
+          accessibilityRole="header"
+          className="min-w-0 flex-1 font-display text-headline-md text-on-surface"
+        >
+          {t('assistant.title')}
+        </Text>
+        {turns.length ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            onPress={() =>
-              router.canGoBack() ? router.back() : router.replace('/')
-            }
-            className="h-11 w-11 items-center justify-center rounded-ctl border border-outline-variant active:bg-surface-container"
+            accessibilityLabel={t('assistant.newThread')}
+            disabled={busy || checkoutPending}
+            onPress={() => useAssistantSession.getState().reset(userId)}
+            className="h-11 w-11 items-center justify-center rounded-full hover:bg-surface-container active:bg-surface-container disabled:opacity-50"
+          >
+            <MaterialIcons name="edit-note" size={23} className="text-on-surface" />
+          </Pressable>
+        ) : null}
+        <Pressable
+          ref={closeButtonRef}
+          accessibilityRole="button"
+          accessibilityLabel={t('assistant.minimize')}
+          onPress={onClose}
+          className="h-11 w-11 items-center justify-center rounded-full hover:bg-surface-container active:bg-surface-container"
+        >
+          <MaterialIcons name="remove" size={23} className="text-on-surface" />
+        </Pressable>
+      </View>
+      {hasContext ? (
+        <View className="min-h-14 flex-row items-center gap-3 border-b border-outline-variant bg-surface-container-lowest px-4">
+          <MaterialIcons
+            name={orderId ? 'receipt-long' : 'event'}
+            size={21}
+            className="text-primary"
+          />
+          <View className="min-w-0 flex-1 py-2">
+            <Text className="font-sans text-label-sm text-on-surface-variant">
+              {t(
+                orderId ? 'assistant.orderContext' : 'assistant.eventContext',
+              )}
+            </Text>
+            {contextTitle ? (
+              <Text
+                numberOfLines={2}
+                className="font-semibold text-body-md text-on-surface"
+              >
+                {contextTitle}
+              </Text>
+            ) : null}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('assistant.clearContext')}
+            onPress={() => setHasContext(false)}
+            className="h-11 w-11 items-center justify-center rounded-ctl active:bg-surface-container"
           >
             <MaterialIcons
-              name="arrow-back"
-              size={22}
+              name="close"
+              size={20}
               className="text-on-surface"
             />
           </Pressable>
-          <Text
-            accessibilityRole="header"
-            className="min-w-0 flex-1 font-display text-display-sm text-on-surface"
-          >
-            {t('assistant.title')}
-          </Text>
-          {turns.length ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('assistant.newThread')}
-              disabled={busy}
-              accessibilityState={{ disabled: busy }}
-              onPress={() => {
-                useAssistantSession.getState().reset(userId);
-                setDraft('');
-              }}
-              className="h-11 w-11 items-center justify-center rounded-ctl border border-outline-variant active:bg-surface-container disabled:opacity-50"
-            >
-              <MaterialIcons
-                name="edit-note"
-                size={23}
-                className="text-on-surface"
-              />
-            </Pressable>
-          ) : null}
         </View>
-        {hasContext ? (
-          <View className="min-h-14 flex-row items-center gap-3 border-b border-outline-variant bg-surface-container-lowest px-container-padding">
-            <MaterialIcons
-              name={orderId ? 'receipt-long' : 'event'}
-              size={21}
-              className="text-primary"
-            />
-            <View className="min-w-0 flex-1 py-2">
-              <Text className="font-sans text-label-sm text-on-surface-variant">
+      ) : null}
+      <FlatList
+        ref={list}
+        className="min-h-0 flex-1"
+        contentContainerClassName="px-4 py-5"
+        data={turns}
+        keyExtractor={({ id }) => String(id)}
+        renderItem={({ item, index }) => (
+          <ChatTurn
+            turn={item}
+            onNavigate={onNavigate}
+            retry={
+              index === turns.length - 1
+                ? () => void submit(item.message, item)
+                : undefined
+            }
+          />
+        )}
+        onContentSizeChange={() =>
+          list.current?.scrollToEnd({ animated: false })
+        }
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          <View className="gap-5">
+            <View className="gap-2">
+              <Text
+                accessibilityRole="header"
+                className="font-display text-display-sm text-on-surface"
+              >
+                {t('assistant.welcome')}
+              </Text>
+              <Text className="font-sans text-body-md leading-6 text-on-surface-variant">
                 {t(
-                  orderId ? 'assistant.orderContext' : 'assistant.eventContext',
+                  hasContext
+                    ? orderId
+                      ? 'assistant.orderDescription'
+                      : 'assistant.eventDescription'
+                    : 'assistant.description',
                 )}
               </Text>
-              {contextTitle ? (
-                <Text
-                  numberOfLines={1}
-                  className="font-semibold text-body-md text-on-surface"
-                >
-                  {contextTitle}
-                </Text>
-              ) : null}
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('assistant.clearContext')}
-              onPress={() => setHasContext(false)}
-              className="h-11 w-11 items-center justify-center rounded-ctl active:bg-surface-container"
-            >
-              <MaterialIcons
-                name="close"
-                size={20}
-                className="text-on-surface"
-              />
-            </Pressable>
-          </View>
-        ) : null}
-        <FlatList
-          ref={list}
-          className="flex-1"
-          contentContainerClassName="px-container-padding py-6"
-          data={turns}
-          keyExtractor={({ id }) => String(id)}
-          renderItem={({ item, index }) => (
-            <ChatTurn
-              turn={item}
-              retry={
-                index === turns.length - 1
-                  ? () => void submit(item.message, item)
-                  : undefined
-              }
-            />
-          )}
-          onContentSizeChange={() =>
-            list.current?.scrollToEnd({ animated: false })
-          }
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={
-            <View className="gap-5">
-              <View className="gap-2">
-                <Text
-                  accessibilityRole="header"
-                  className="font-display text-display-md text-on-surface"
+            <View className="border-t border-outline-variant">
+              {suggestions.map((key) => (
+                <Pressable
+                  key={key}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    void submit(t(`assistant.suggestions.${key}`))
+                  }
+                  className="min-h-touch-target-min flex-row items-center gap-3 border-b border-outline-variant py-3 active:opacity-75"
                 >
-                  {t('assistant.welcome')}
-                </Text>
-                <Text className="font-sans text-body-md leading-6 text-on-surface-variant">
-                  {t(
-                    hasContext
-                      ? orderId
-                        ? 'assistant.orderDescription'
-                        : 'assistant.eventDescription'
-                      : 'assistant.description',
-                  )}
-                </Text>
-              </View>
-              <View className="border-t border-outline-variant">
-                {suggestions.map((key) => (
-                  <Pressable
-                    key={key}
-                    accessibilityRole="button"
-                    onPress={() =>
-                      void submit(t(`assistant.suggestions.${key}`))
-                    }
-                    className="min-h-touch-target-min flex-row items-center gap-3 border-b border-outline-variant py-3 active:opacity-75"
-                  >
-                    <Text className="min-w-0 flex-1 font-semibold text-body-md text-on-surface">
-                      {t(`assistant.suggestions.${key}`)}
-                    </Text>
-                    <MaterialIcons
-                      name="arrow-forward"
-                      size={18}
-                      className="text-primary"
-                    />
-                  </Pressable>
-                ))}
-              </View>
+                  <Text className="min-w-0 flex-1 font-semibold text-body-md text-on-surface">
+                    {t(`assistant.suggestions.${key}`)}
+                  </Text>
+                  <MaterialIcons
+                    name="arrow-forward"
+                    size={18}
+                    className="text-primary"
+                  />
+                </Pressable>
+              ))}
             </View>
-          }
-        />
-        <View className="gap-2 border-t border-outline-variant bg-surface-container-lowest px-container-padding py-3">
-          <View className="flex-row items-end gap-2">
-            <TextInput
-              accessibilityLabel={t('assistant.input')}
-              placeholder={t('assistant.input')}
-              className="min-h-12 max-h-28 flex-1 rounded-ctl border border-outline-variant bg-surface px-3 py-3 font-sans text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary"
-              value={draft}
-              onChangeText={setDraft}
-              maxLength={800}
-              multiline
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('assistant.send')}
-              accessibilityState={{ disabled: busy || !draft.trim() }}
-              disabled={busy || !draft.trim()}
-              onPress={() => void submit(draft)}
-              className="h-12 w-12 items-center justify-center rounded-ctl bg-primary active:opacity-80 disabled:opacity-50"
-            >
-              <MaterialIcons
-                name="send"
-                size={20}
-                className="text-on-primary"
-              />
-            </Pressable>
           </View>
-          <Text className="font-sans text-label-md text-on-surface-variant">
-            {t('assistant.notice')}
-          </Text>
+        }
+      />
+      <View className="gap-2 border-t border-outline-variant bg-surface-container-lowest px-4 py-3">
+        <View className="flex-row items-end gap-2">
+          <TextInput
+            accessibilityLabel={t('assistant.input')}
+            placeholder={t('assistant.input')}
+            className="min-h-12 max-h-28 flex-1 rounded-ctl border border-outline-variant bg-surface px-3 py-3 font-sans text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary"
+            value={draft}
+            onChangeText={setDraft}
+            maxLength={800}
+              onSubmitEditing={() => void submit(draft)}
+              blurOnSubmit={Platform.OS === 'web' ? true : undefined}
+              submitBehavior="submit"
+              returnKeyType="send"
+              numberOfLines={1}
+            multiline
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('assistant.send')}
+            accessibilityState={{ disabled: busy || !draft.trim() }}
+            disabled={busy || !draft.trim()}
+            onPress={() => void submit(draft)}
+            className="h-12 w-12 items-center justify-center rounded-ctl bg-primary active:opacity-80 disabled:opacity-50"
+          >
+            <MaterialIcons
+              name="send"
+              size={20}
+              className="text-on-primary"
+            />
+          </Pressable>
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
-}
-
-export default function AssistantScreen() {
-  const { eventId, orderId, contextTitle } = useLocalSearchParams<
-    AssistantContext & { contextTitle?: string }
-  >();
-  const token = useAuthStore((state) => state.token);
-  const user = useAuthStore((state) => state.user);
-  const loading = useAuthStore((state) => state.isLoading);
-  if (loading) return null;
-  if (!token || !user) return <Redirect href="/auth/login" />;
-  if (user.role !== 'ATTENDEE') return <Redirect href="/" />;
-  return (
-    <Conversation
-      key={`${user.id}:${eventId ?? ''}:${orderId ?? ''}`}
-      userId={user.id}
-      eventId={eventId}
-      orderId={orderId}
-      contextTitle={contextTitle}
-    />
+        <Text className="font-sans text-label-md text-on-surface-variant">
+          {t('assistant.notice')}
+        </Text>
+      </View>
+    </View>
   );
 }

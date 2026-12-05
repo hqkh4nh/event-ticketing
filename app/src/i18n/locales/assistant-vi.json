@@ -50,5 +50,6 @@
   "viewOrder": "Mở đơn",
   "checkoutLoading": "Đang cập nhật hạng vé và giá…",
   "selectionUnavailable": "Số vé đã chọn hiện không còn đủ. Vui lòng điều chỉnh lại.",
-  "clearSelection": "Bỏ lựa chọn vé"
+  "clearSelection": "Bỏ lựa chọn vé",
+  "minimize": "Thu gọn trợ lý"
 }

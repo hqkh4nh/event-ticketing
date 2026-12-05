@@ -1,8 +1,8 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text } from 'react-native';
 
+import { useOpenAssistant } from '@/components/assistant/assistant-widget';
 import { useAuthStore } from '@/stores/auth-store';
 
 export function AssistantEntry({
@@ -14,7 +14,7 @@ export function AssistantEntry({
   orderId?: string;
   contextTitle?: string;
 }) {
-  const router = useRouter();
+  const openAssistant = useOpenAssistant();
   const { t } = useTranslation();
   const isAttendee = useAuthStore(
     (state) => Boolean(state.token) && state.user?.role === 'ATTENDEE',
@@ -32,16 +32,7 @@ export function AssistantEntry({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() =>
-        router.push({
-          pathname: '/assistant',
-          params: {
-            ...(eventId && { eventId }),
-            ...(orderId && { orderId }),
-            ...(contextTitle && { contextTitle }),
-          },
-        })
-      }
+      onPress={() => openAssistant({ eventId, orderId, contextTitle })}
       className="min-h-touch-target-min flex-row items-center justify-center gap-2 self-start rounded-ctl bg-primary-container px-4 active:opacity-80"
     >
       <MaterialIcons

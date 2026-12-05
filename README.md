@@ -266,10 +266,12 @@ App:
 
 ## AI assistant
 
-Attendees can open the assistant from Explore, an event page, or the Help
-Center on Expo web, Android and iOS. It cites FAQ, terms, privacy and published
-event descriptions. The chat model calls read-only NestJS functions to look up
-support content, find events, read live ticket availability and check the
+Attendees can open the assistant from the floating button on their main tabs or
+from a contextual button on an event, order, or Help Center screen. It opens in a
+corner panel on desktop web and a bottom sheet on phones. Minimizing it keeps the
+draft, conversation and ticket quantities for the current sign-in. It cites FAQ,
+terms, privacy and published event descriptions. The chat model calls read-only
+NestJS functions to look up support content, find events, read live ticket availability and check the
 signed-in attendee's orders. Starting chat from an event or order makes that
 screen's context visible in the conversation. The attendee can clear that
 context or start a new conversation.

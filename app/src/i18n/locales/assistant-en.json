@@ -51,5 +51,6 @@
   "viewOrder": "Open order",
   "checkoutLoading": "Refreshing ticket types and prices…",
   "selectionUnavailable": "The selected quantity is no longer available. Adjust your selection to continue.",
-  "clearSelection": "Clear ticket selection"
+  "clearSelection": "Clear ticket selection",
+  "minimize": "Minimize assistant"
 }
