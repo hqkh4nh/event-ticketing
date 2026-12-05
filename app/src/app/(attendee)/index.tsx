@@ -263,10 +263,10 @@ export default function HomeScreen() {
                     }}
                   />
                 </View>
-                <AssistantEntry compact />
                 {desktop ? <DiscoveryHeader condensed selectedCity={selectedCity} onOpenCityPicker={() => setCityPickerVisible(true)} /> : null}
               </View>
             </View>
+            <AssistantEntry />
             {!desktop && !compact ? <CategorySelector value={category} onChange={(nextCategory) => { setCategory(nextCategory); scrollToTop(); }} /> : null}
           </View>
 
