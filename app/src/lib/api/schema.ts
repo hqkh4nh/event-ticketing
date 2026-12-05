@@ -945,6 +945,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assistant/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the eTicket attendee assistant */
+        post: operations["AssistantController_chat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1206,6 +1223,8 @@ export interface components {
             items: components["schemas"]["CreateOrderItemDto"][];
             /** @description Idempotency key so a retried submission does not order twice. */
             clientRequestId?: string;
+            /** @description Total shown to the buyer before confirming checkout. */
+            expectedTotalVnd?: number;
         };
         OrderEventDto: {
             /** Format: uuid */
@@ -1621,6 +1640,61 @@ export interface components {
             /** @description Bank reference of the manual transfer, for reconciliation. */
             transferReference?: string;
             adminNote?: string;
+        };
+        ChatTurnDto: {
+            message: string;
+            answer: string;
+            eventIds?: string[];
+        };
+        AssistantChatDto: {
+            message: string;
+            /** @enum {string} */
+            locale: "vi" | "en";
+            /** Format: uuid */
+            eventId?: string;
+            /** Format: uuid */
+            orderId?: string;
+            history?: components["schemas"]["ChatTurnDto"][];
+        };
+        AssistantSourceDto: {
+            /** @enum {string} */
+            kind: "help" | "terms" | "privacy" | "event";
+            id: string;
+            title: string;
+        };
+        AssistantTicketDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            priceVnd: number;
+            quantityRemaining: number;
+        };
+        AssistantSelectionDto: {
+            /** Format: uuid */
+            ticketTypeId: string;
+            quantity: number;
+        };
+        AssistantActionDto: {
+            /** @enum {string} */
+            kind: "event" | "payment" | "tickets" | "checkout";
+            id?: string;
+            title: string;
+            city?: string;
+            /** Format: date-time */
+            startAt?: string;
+            minPriceVnd?: number;
+            ticketTypes?: components["schemas"]["AssistantTicketDto"][];
+            selection?: components["schemas"]["AssistantSelectionDto"];
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        AssistantResponseDto: {
+            /** @enum {string} */
+            status: "answered" | "needs_context" | "unavailable" | "rate_limited";
+            answer: string;
+            sources: components["schemas"]["AssistantSourceDto"][];
+            actions: components["schemas"]["AssistantActionDto"][];
+            tools?: ("search_knowledge" | "search_events" | "get_event_details" | "get_my_orders" | "prepare_checkout")[];
         };
     };
     responses: never;
@@ -2307,7 +2381,7 @@ export interface operations {
                     "application/json": components["schemas"]["OrderResponseDto"];
                 };
             };
-            /** @description EVENT_NOT_PURCHASABLE | PENDING_ORDER_LIMIT_REACHED | SOLD_OUT */
+            /** @description EVENT_NOT_PURCHASABLE | PENDING_ORDER_LIMIT_REACHED | SOLD_OUT | ORDER_PRICE_CHANGED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3649,6 +3723,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AssistantController_chat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantChatDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantResponseDto"];
+                };
             };
         };
     };

@@ -42,6 +42,7 @@ The repo holds two deployable pieces:
 - [Environment variables](#environment-variables)
 - [Demo data](#demo-data)
 - [Scripts](#scripts)
+- [AI assistant](#ai-assistant)
 - [Testing](#testing)
 - [Project structure](#project-structure)
 
@@ -262,6 +263,80 @@ App:
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | `expo lint` |
 | `npm run gen:api` | Regenerate API types from the running backend |
+
+## AI assistant
+
+Attendees can open the assistant from the floating button on their main tabs or
+from a contextual button on an event, order, or Help Center screen. It opens in a
+corner panel on desktop web and a bottom sheet on phones. Minimizing it keeps the
+draft, conversation and ticket quantities for the current sign-in. It cites FAQ,
+terms, privacy and published event descriptions. The chat model calls read-only
+NestJS functions to look up support content, find events, read live ticket availability and check the
+signed-in attendee's orders. Starting chat from an event or order makes that
+screen's context visible in the conversation. The attendee can clear that
+context or start a new conversation.
+
+For new purchases, the assistant prepares a ticket selection inline. After
+the attendee reviews the quantity and total and taps the confirmation button,
+the app creates the order through the normal order API and opens the existing
+checkout. Checkout validates price and availability again against the database.
+
+### Enable and index
+
+1. Set `OPENAI_API_KEY` in `backend/.env`. For an OpenAI-compatible
+   marketplace, set `OPENAI_BASE_URL` to its API root and use its exact model
+   IDs in `OPENAI_CHAT_MODEL` and `OPENAI_EMBEDDING_MODEL`. With the official
+   endpoint the defaults are `gpt-4.1-mini` and `text-embedding-3-small`.
+   The chat model must support tools on `/chat/completions`. The embedding
+   endpoint must support `/embeddings`.
+2. From `backend/`, run `npm run prisma:generate`, `npm run prisma:push` and
+   `npm run build`. Run `npm run assistant:index` once. The backend refreshes
+   changed documents every five minutes after startup.
+3. Start the server and Expo app normally. A phone needs the reachable LAN API
+   URL. If the AI service is unavailable, the chat screen links to the Help
+   Center.
+
+The chat and embedding providers can be configured independently. Point
+`OPENAI_EMBEDDING_BASE_URL` and `OPENAI_EMBEDDING_API_KEY` at a second provider
+when your chat marketplace only serves chat. Leave the embedding URL and key
+empty to reuse the chat provider. Set `OPENAI_EMBEDDING_DIMENSIONS` only if the
+model supports specifying dimensions. The default uses the model's native
+dimensions. To see tool names in the demo, set `ASSISTANT_DEMO_TRACE=true`.
+
+After switching from Gemini or changing the embedding endpoint, model ID, or
+dimensions, run `npm run assistant:index` again. The retriever uses vectors
+from the active embedding configuration and falls back to keyword search
+while the new index is populated.
+
+### Update the knowledge base
+
+Edit the matching Vietnamese and English items in
+`app/src/i18n/locales/support-vi.json` and `support-en.json`. Use a stable item
+ID in both files and put policy text under the appropriate terms or privacy
+section. Run the following commands from the repository root, commit both
+generated snapshots with the source edits, and rebuild and reindex the backend.
+
+```
+node scripts/sync-assistant-content.mjs
+node scripts/sync-assistant-content.mjs --check
+```
+
+Event-specific policies come from the organizer's published event description.
+Price, remaining tickets and payment deadlines come from the current database.
+
+### Demo and evaluation
+
+Use a disposable database with the existing demo seed. Ask about a payment
+that still shows as pending, then open its FAQ citation. Compare the refund
+policy for **Đêm nhạc Sài Gòn: Chạm 2026** with **Vietnam Future Tech Summit
+2026**, which has no refund policy in its event description. Ask what tickets
+remain for the concert, then open an active pending order through the chat.
+Create a fresh pending order just before the demo if the seeded one has expired.
+
+Run `npm run assistant:benchmark` from `backend/` after building and seeding.
+It runs 30 Vietnamese and English cases and reports keyword and semantic
+top-three matches, expected citations, and p50/p95 times. Review the printed
+answers against their cited text before reporting grounded-answer accuracy.
 
 ## Testing
 

@@ -1,0 +1,550 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import type { Href } from 'expo-router';
+import { useRef, useState, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  ActivityIndicator,
+  FlatList,
+  Keyboard,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+
+import { CheckoutCard } from '@/components/assistant/checkout-card';
+import { Button } from '@/components/ui/button';
+import {
+  askAssistant,
+  type AssistantAction,
+  type AssistantChat,
+  type AssistantResponse,
+  type AssistantSource,
+} from '@/lib/api/assistant';
+import { formatDateTime, formatVndAmount } from '@/lib/format';
+import {
+  useAssistantSession,
+  type AssistantContext,
+  type AssistantTurn,
+} from '@/stores/assistant-session';
+
+const emptyTurns: AssistantTurn[] = [];
+const emptyReply: AssistantResponse = {
+  status: 'unavailable',
+  answer: '',
+  sources: [],
+  actions: [],
+};
+
+type Navigate = (href: Href) => void;
+
+function SourceLink({ source, onNavigate }: { source: AssistantSource; onNavigate: Navigate }) {
+  const { t } = useTranslation();
+  const open = () => {
+    switch (source.kind) {
+      case 'event':
+        return onNavigate({
+          pathname: '/event/[id]',
+          params: { id: source.id },
+        });
+      case 'help':
+        return onNavigate({
+          pathname: '/support/help',
+          params: { section: source.id },
+        });
+      case 'terms':
+        return onNavigate({
+          pathname: '/support/terms',
+          params: { section: source.id },
+        });
+      case 'privacy':
+        return onNavigate({
+          pathname: '/support/privacy',
+          params: { section: source.id },
+        });
+    }
+  };
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={open}
+      className="min-h-11 flex-row items-center gap-2"
+    >
+      <MaterialIcons name="description" size={16} className="text-primary" />
+      <Text className="min-w-0 shrink font-semibold text-label-md text-primary underline">
+        {t(`assistant.source.${source.kind}`)} · {source.title}
+      </Text>
+    </Pressable>
+  );
+}
+
+function ActionCard({
+  action,
+  turnId,
+  onNavigate,
+}: {
+  action: AssistantAction;
+  turnId: number;
+  onNavigate: Navigate;
+}) {
+  const { t, i18n } = useTranslation();
+  const [choosingTickets, setChoosingTickets] = useState(false);
+  if (action.kind === 'tickets') {
+    return (
+      <Button
+        variant="outline"
+        label={t('tabs.tickets')}
+        onPress={() => onNavigate('/tickets')}
+      />
+    );
+  }
+  const id = action.id;
+  if (!id) return null;
+
+  if (action.kind === 'payment') {
+    return (
+      <View className="gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <Text className="font-semibold text-body-md text-on-surface">
+          {action.title}
+        </Text>
+        {action.expiresAt ? (
+          <Text className="font-sans text-label-md text-on-surface-variant">
+            {t('assistant.expires', {
+              date: formatDateTime(action.expiresAt, i18n.language),
+            })}
+          </Text>
+        ) : null}
+        <Button
+          label={t('assistant.continuePayment')}
+          onPress={() =>
+            onNavigate({ pathname: '/order/[id]', params: { id } })
+          }
+        />
+      </View>
+    );
+  }
+
+  if (action.kind === 'checkout' || choosingTickets) {
+    return (
+      <CheckoutCard
+        turnId={turnId}
+        eventId={id}
+        title={action.title}
+        selection={action.selection}
+        onNavigate={onNavigate}
+        onClose={choosingTickets ? () => setChoosingTickets(false) : undefined}
+      />
+    );
+  }
+
+  const money = (value: number) =>
+    value === 0
+      ? t('event.free')
+      : t('event.price', { price: formatVndAmount(value, i18n.language) });
+  const canChoose =
+    !action.ticketTypes?.length ||
+    action.ticketTypes.some(({ quantityRemaining }) => quantityRemaining > 0);
+
+  return (
+    <View className="gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+      <View className="gap-1">
+        <Text className="font-semibold text-body-lg text-on-surface">
+          {action.title}
+        </Text>
+        {action.startAt ? (
+          <Text className="font-sans text-label-md text-on-surface-variant">
+            {[action.city, formatDateTime(action.startAt, i18n.language)]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+        ) : null}
+      </View>
+      {action.ticketTypes?.length ? (
+        <View className="gap-2">
+          {action.ticketTypes.map((ticket) => (
+            <Text
+              key={ticket.id}
+              className="font-sans text-label-md text-on-surface-variant"
+            >
+              {ticket.name} · {money(ticket.priceVnd)} ·{' '}
+              {t('assistant.remaining', { count: ticket.quantityRemaining })}
+            </Text>
+          ))}
+        </View>
+      ) : action.minPriceVnd !== undefined ? (
+        <Text className="font-semibold text-label-md text-on-surface">
+          {t('assistant.fromPrice', { price: money(action.minPriceVnd) })}
+        </Text>
+      ) : null}
+      <View className="flex-row flex-wrap items-center gap-2">
+        {canChoose ? (
+          <Button
+            variant="outline"
+            label={t('event.chooseTickets')}
+            onPress={() => setChoosingTickets(true)}
+          />
+        ) : null}
+        <Button
+          variant="ghost"
+          label={t('assistant.viewEvent')}
+          onPress={() =>
+            onNavigate({ pathname: '/event/[id]', params: { id } })
+          }
+        />
+      </View>
+    </View>
+  );
+}
+
+function ChatTurn({
+  turn,
+  retry,
+  onNavigate,
+}: {
+  turn: AssistantTurn;
+  onNavigate: Navigate;
+  retry?: () => void;
+}) {
+  const { t } = useTranslation();
+  const response = turn.response;
+  const failed =
+    response?.status === 'unavailable' || response?.status === 'rate_limited';
+
+  return (
+    <View className="mb-7 gap-4">
+      <View className="max-w-[88%] self-end rounded-2xl rounded-br-sm bg-primary-container px-4 py-3">
+        <Text
+          selectable
+          className="font-sans text-body-md text-on-primary-container"
+        >
+          {turn.message}
+        </Text>
+      </View>
+      <View className="w-full max-w-[600px] gap-3 self-start">
+        <View className="flex-row items-center gap-2">
+          <MaterialIcons
+            name="chat-bubble-outline"
+            size={18}
+            className="text-primary"
+          />
+          <Text className="font-semibold text-label-md text-on-surface">
+            {t('assistant.title')}
+          </Text>
+        </View>
+        {!response ? (
+          <View
+            className="flex-row items-center gap-3"
+            accessibilityLiveRegion="polite"
+          >
+            <ActivityIndicator />
+            <Text className="font-sans text-body-md text-on-surface-variant">
+              {t('assistant.loading')}
+            </Text>
+          </View>
+        ) : (
+          <>
+            <Text
+              selectable
+              accessibilityLiveRegion="polite"
+              className="font-sans text-body-md leading-6 text-on-surface"
+            >
+              {response.answer || t(`assistant.status.${response.status}`)}
+            </Text>
+            {response.actions.map((action) => (
+              <ActionCard
+                key={`${action.kind}:${action.id ?? ''}`}
+                action={action}
+                turnId={turn.id}
+                onNavigate={onNavigate}
+              />
+            ))}
+            {response.sources.length ? (
+              <View className="border-t border-outline-variant pt-2">
+                <Text className="font-semibold text-label-md text-on-surface">
+                  {t('assistant.sources')}
+                </Text>
+                {response.sources.map((source) => (
+                  <SourceLink
+                    key={`${source.kind}:${source.id}`}
+                    source={source}
+                    onNavigate={onNavigate}
+                  />
+                ))}
+              </View>
+            ) : null}
+            {response.tools?.length ? (
+              <Text
+                selectable
+                className="font-sans text-label-md text-on-surface-variant"
+              >
+                {t('assistant.tools', { names: response.tools.join(', ') })}
+              </Text>
+            ) : null}
+            {failed ? (
+              <View className="flex-row flex-wrap gap-2">
+                {retry ? (
+                  <Button
+                    variant="outline"
+                    label={t('common.retry')}
+                    onPress={retry}
+                  />
+                ) : null}
+                <Button
+                  variant="outline"
+                  label={t('support.help.title')}
+                  onPress={() => onNavigate('/support/help')}
+                />
+              </View>
+            ) : null}
+          </>
+        )}
+      </View>
+    </View>
+  );
+}
+
+export function AssistantConversation({
+  userId,
+  eventId,
+  orderId,
+  contextTitle,
+  onClose,
+  onNavigate,
+  closeButtonRef,
+}: AssistantContext & {
+  userId: string;
+  contextTitle?: string;
+  onClose: () => void;
+  onNavigate: Navigate;
+  closeButtonRef: Ref<View>;
+}) {
+  const { t, i18n } = useTranslation();
+  const turns = useAssistantSession((state) =>
+    state.userId === userId ? state.turns : emptyTurns,
+  );
+  const draft = useAssistantSession((state) => state.draft);
+  const setDraft = useAssistantSession((state) => state.setDraft);
+  const checkoutPending = useAssistantSession((state) =>
+    Object.values(state.checkouts).some((checkout) => checkout.pending),
+  );
+  const [hasContext, setHasContext] = useState(!!(eventId || orderId));
+  const list = useRef<FlatList<AssistantTurn>>(null);
+  const busy = turns.length > 0 && !turns.at(-1)?.response;
+  const suggestions = hasContext
+    ? orderId
+      ? ['orderStatus', 'orderPayment']
+      : ['event', 'buy', 'policy']
+    : ['discovery', 'payment', 'orders'];
+
+  const submit = async (input: string, retry?: AssistantTurn) => {
+    const message = input.trim();
+    if (!message) return;
+    const context = retry?.context ?? (hasContext ? { eventId, orderId } : {});
+    const session = useAssistantSession.getState();
+    const pending = session.begin(userId, message, context, retry?.id);
+    if (!pending) return;
+    Keyboard.dismiss();
+    if (!retry) setDraft('');
+
+    const history = pending.previous
+      .flatMap(({ message: text, response }) =>
+        response?.answer
+          ? [
+              {
+                message: text,
+                answer: response.answer,
+                eventIds: response.actions
+                  .flatMap(({ kind, id }) =>
+                    (kind === 'event' || kind === 'checkout') && id ? [id] : [],
+                  )
+                  .slice(0, 3),
+              },
+            ]
+          : [],
+      )
+      .slice(-3) satisfies NonNullable<AssistantChat['history']>;
+    try {
+      const response = await askAssistant({
+        message,
+        ...context,
+        locale: i18n.language.startsWith('vi') ? 'vi' : 'en',
+        history,
+      });
+      session.settle(userId, pending.turn.id, response);
+    } catch {
+      session.settle(userId, pending.turn.id, emptyReply);
+    }
+  };
+
+  return (
+    <View className="min-h-0 flex-1">
+      <View className="min-h-16 flex-row items-center gap-2 border-b border-outline-variant bg-surface-container-lowest px-4 py-2">
+        <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-container">
+          <MaterialIcons name="chat-bubble-outline" size={19} className="text-on-primary-container" />
+        </View>
+        <Text
+          accessibilityRole="header"
+          className="min-w-0 flex-1 font-display text-headline-md text-on-surface"
+        >
+          {t('assistant.title')}
+        </Text>
+        {turns.length ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('assistant.newThread')}
+            disabled={busy || checkoutPending}
+            onPress={() => useAssistantSession.getState().reset(userId)}
+            className="h-11 w-11 items-center justify-center rounded-full hover:bg-surface-container active:bg-surface-container disabled:opacity-50"
+          >
+            <MaterialIcons name="edit-note" size={23} className="text-on-surface" />
+          </Pressable>
+        ) : null}
+        <Pressable
+          ref={closeButtonRef}
+          accessibilityRole="button"
+          accessibilityLabel={t('assistant.minimize')}
+          onPress={onClose}
+          className="h-11 w-11 items-center justify-center rounded-full hover:bg-surface-container active:bg-surface-container"
+        >
+          <MaterialIcons name="remove" size={23} className="text-on-surface" />
+        </Pressable>
+      </View>
+      {hasContext ? (
+        <View className="min-h-14 flex-row items-center gap-3 border-b border-outline-variant bg-surface-container-lowest px-4">
+          <MaterialIcons
+            name={orderId ? 'receipt-long' : 'event'}
+            size={21}
+            className="text-primary"
+          />
+          <View className="min-w-0 flex-1 py-2">
+            <Text className="font-sans text-label-sm text-on-surface-variant">
+              {t(
+                orderId ? 'assistant.orderContext' : 'assistant.eventContext',
+              )}
+            </Text>
+            {contextTitle ? (
+              <Text
+                numberOfLines={2}
+                className="font-semibold text-body-md text-on-surface"
+              >
+                {contextTitle}
+              </Text>
+            ) : null}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('assistant.clearContext')}
+            onPress={() => setHasContext(false)}
+            className="h-11 w-11 items-center justify-center rounded-ctl active:bg-surface-container"
+          >
+            <MaterialIcons
+              name="close"
+              size={20}
+              className="text-on-surface"
+            />
+          </Pressable>
+        </View>
+      ) : null}
+      <FlatList
+        ref={list}
+        className="min-h-0 flex-1"
+        contentContainerClassName="px-4 py-5"
+        data={turns}
+        keyExtractor={({ id }) => String(id)}
+        renderItem={({ item, index }) => (
+          <ChatTurn
+            turn={item}
+            onNavigate={onNavigate}
+            retry={
+              index === turns.length - 1
+                ? () => void submit(item.message, item)
+                : undefined
+            }
+          />
+        )}
+        onContentSizeChange={() =>
+          list.current?.scrollToEnd({ animated: false })
+        }
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={
+          <View className="gap-5">
+            <View className="gap-2">
+              <Text
+                accessibilityRole="header"
+                className="font-display text-display-sm text-on-surface"
+              >
+                {t('assistant.welcome')}
+              </Text>
+              <Text className="font-sans text-body-md leading-6 text-on-surface-variant">
+                {t(
+                  hasContext
+                    ? orderId
+                      ? 'assistant.orderDescription'
+                      : 'assistant.eventDescription'
+                    : 'assistant.description',
+                )}
+              </Text>
+            </View>
+            <View className="border-t border-outline-variant">
+              {suggestions.map((key) => (
+                <Pressable
+                  key={key}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    void submit(t(`assistant.suggestions.${key}`))
+                  }
+                  className="min-h-touch-target-min flex-row items-center gap-3 border-b border-outline-variant py-3 active:opacity-75"
+                >
+                  <Text className="min-w-0 flex-1 font-semibold text-body-md text-on-surface">
+                    {t(`assistant.suggestions.${key}`)}
+                  </Text>
+                  <MaterialIcons
+                    name="arrow-forward"
+                    size={18}
+                    className="text-primary"
+                  />
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        }
+      />
+      <View className="gap-2 border-t border-outline-variant bg-surface-container-lowest px-4 py-3">
+        <View className="flex-row items-end gap-2">
+          <TextInput
+            accessibilityLabel={t('assistant.input')}
+            placeholder={t('assistant.input')}
+            className="min-h-12 max-h-28 flex-1 rounded-ctl border border-outline-variant bg-surface px-3 py-3 font-sans text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary"
+            value={draft}
+            onChangeText={setDraft}
+            maxLength={800}
+              onSubmitEditing={() => void submit(draft)}
+              blurOnSubmit={Platform.OS === 'web' ? true : undefined}
+              submitBehavior="submit"
+              returnKeyType="send"
+              numberOfLines={1}
+            multiline
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('assistant.send')}
+            accessibilityState={{ disabled: busy || !draft.trim() }}
+            disabled={busy || !draft.trim()}
+            onPress={() => void submit(draft)}
+            className="h-12 w-12 items-center justify-center rounded-ctl bg-primary active:opacity-80 disabled:opacity-50"
+          >
+            <MaterialIcons
+              name="send"
+              size={20}
+              className="text-on-primary"
+            />
+          </Pressable>
+        </View>
+        <Text className="font-sans text-label-md text-on-surface-variant">
+          {t('assistant.notice')}
+        </Text>
+      </View>
+    </View>
+  );
+}

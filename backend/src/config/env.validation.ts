@@ -37,6 +37,24 @@ export const envValidationSchema = Joi.object({
   CLOUDINARY_API_SECRET: Joi.string().allow('').default(''),
   CLOUDINARY_UPLOAD_PRESET: Joi.string().allow('').default(''),
 
+  OPENAI_API_KEY: Joi.string().trim().allow('').default(''),
+  OPENAI_BASE_URL: Joi.string()
+    .trim()
+    .uri({ scheme: ['https', 'http'] })
+    .allow('')
+    .default(''),
+  OPENAI_CHAT_MODEL: Joi.string().trim().default('gpt-4.1-mini'),
+  OPENAI_CHAT_MAX_TOKENS: Joi.number().integer().min(1).default(1200),
+  OPENAI_EMBEDDING_API_KEY: Joi.string().trim().allow('').default(''),
+  OPENAI_EMBEDDING_BASE_URL: Joi.string()
+    .trim()
+    .uri({ scheme: ['https', 'http'] })
+    .allow('')
+    .default(''),
+  OPENAI_EMBEDDING_MODEL: Joi.string().trim().default('text-embedding-3-small'),
+  OPENAI_EMBEDDING_DIMENSIONS: Joi.number().integer().min(1).empty(''),
+  ASSISTANT_DEMO_TRACE: Joi.boolean().default(false),
+
   SMTP_HOST: Joi.string().allow('').default(''),
   SMTP_PORT: Joi.number().default(587),
   SMTP_SECURE: Joi.boolean().default(true),

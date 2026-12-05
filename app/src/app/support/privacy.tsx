@@ -1,24 +1,20 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import {
   LegalDocumentScreen,
   type LegalSection,
 } from '@/components/support/legal-document-screen';
+import support from '@/i18n/locales/support-en.json';
 
-const SECTION_IDS = [
-  'collection',
-  'purpose',
-  'payment',
-  'sharing',
-  'retention',
-  'security',
-  'rights',
-  'changes',
-] as const;
+const sectionIds = Object.keys(support.privacy.sections);
 
 export default function PrivacyScreen() {
   const { t } = useTranslation();
-  const sections: LegalSection[] = SECTION_IDS.map((id) => ({
+  const router = useRouter();
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  const focused = typeof section === 'string' && sectionIds.includes(section) ? section : undefined;
+  const sections: LegalSection[] = (focused ? [focused] : sectionIds).map((id) => ({
     id,
     title: t(`support.privacy.sections.${id}.title`),
     body: t(`support.privacy.sections.${id}.body`),
@@ -32,6 +28,7 @@ export default function PrivacyScreen() {
       updatedAt={t('support.common.updatedAt')}
       notice={t('support.privacy.notice')}
       sections={sections}
+      onViewAll={focused ? () => router.setParams({ section: '' }) : undefined}
     />
   );
 }

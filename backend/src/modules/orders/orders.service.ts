@@ -87,9 +87,9 @@ export class OrdersService {
 
       const event = await tx.event.findUnique({
         where: { id: dto.eventId },
-        select: { status: true, title: true },
+        select: { status: true, title: true, startAt: true },
       });
-      if (!event || event.status !== 'PUBLISHED') {
+      if (!event || event.status !== 'PUBLISHED' || (dto.expectedTotalVnd !== undefined && event.startAt <= new Date())) {
         throw new ConflictException({
           code: ErrorCode.EVENT_NOT_PURCHASABLE,
           message: 'Event is not on sale.',
@@ -139,6 +139,12 @@ export class OrdersService {
       let totalVnd = 0n;
       for (const [ticketTypeId, quantity] of wanted) {
         totalVnd += (priceByType.get(ticketTypeId) ?? 0n) * BigInt(quantity);
+      }
+      if (dto.expectedTotalVnd !== undefined && totalVnd !== BigInt(dto.expectedTotalVnd)) {
+        throw new ConflictException({
+          code: ErrorCode.ORDER_PRICE_CHANGED,
+          message: 'Ticket prices have changed. Review the updated total before continuing.',
+        });
       }
       const isPaid = totalVnd > 0n;
 

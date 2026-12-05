@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AssistantWidget } from '@/components/assistant/assistant-widget';
 import { LaunchSplash } from '@/components/brand/launch-splash';
 import { themes } from '@/design/themes';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -167,7 +168,9 @@ export default function RootLayout() {
           <View style={themes[colorScheme]} className="flex-1 bg-surface">
             {launchState !== 'pending' ? (
               <View className={launchState === 'show' ? 'hidden' : 'flex-1'}>
-                <Stack screenOptions={{ headerShown: false }} />
+                <AssistantWidget>
+                  <Stack screenOptions={{ headerShown: false }} />
+                </AssistantWidget>
               </View>
             ) : null}
             {launchState === 'show' ? (

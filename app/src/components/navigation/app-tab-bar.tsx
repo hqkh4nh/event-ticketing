@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DESKTOP_BREAKPOINT, WIDE_BREAKPOINT, WIDE_WIDTH } from '@/constants/breakpoints';
 import { useTokens } from '@/hooks/use-tokens';
 
+export const ATTENDEE_TAB_BAR_HEIGHT = 72;
+
 type IconName = keyof typeof MaterialIcons.glyphMap;
 
 export function AppTabIcon({
@@ -59,7 +61,7 @@ export function useAppTabScreenOptions(operations = false) {
             alignSelf: 'center' as const,
           }
         : {
-            height: 72 + insets.bottom,
+            height: ATTENDEE_TAB_BAR_HEIGHT + insets.bottom,
             paddingTop: 4,
             paddingBottom: insets.bottom,
           }),
