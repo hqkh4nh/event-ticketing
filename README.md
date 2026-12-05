@@ -268,22 +268,36 @@ App:
 
 Attendees can open the assistant from Explore, an event page, or the Help
 Center on Expo web, Android and iOS. It cites FAQ, terms, privacy and published
-event descriptions. Gemini can call four read-only NestJS functions to look up
+event descriptions. The chat model can call four read-only NestJS functions to look up
 support content, find events, read live ticket availability and check the
 signed-in attendee's orders. Checkout links open the existing purchase flow.
 
 ### Enable and index
 
-1. Set `GEMINI_API_KEY` in `backend/.env`. The default chat model is
-   `gemini-3.5-flash-lite` and the embedding model is `gemini-embedding-2`.
-   Set `ASSISTANT_DEMO_TRACE=true` on the demo backend to show which functions
-   handled a reply.
+1. Set `OPENAI_API_KEY` in `backend/.env`. For an OpenAI-compatible
+   marketplace, set `OPENAI_BASE_URL` to its API root and use its exact model
+   IDs in `OPENAI_CHAT_MODEL` and `OPENAI_EMBEDDING_MODEL`. With the official
+   endpoint the defaults are `gpt-4.1-mini` and `text-embedding-3-small`.
+   The chat model must support tools on `/chat/completions`. The embedding
+   endpoint must support `/embeddings`.
 2. From `backend/`, run `npm run prisma:generate`, `npm run prisma:push` and
    `npm run build`. Run `npm run assistant:index` once. The backend refreshes
    changed documents every five minutes after startup.
 3. Start the server and Expo app normally. A phone needs the reachable LAN API
    URL. If the AI service is unavailable, the chat screen links to the Help
    Center.
+
+The chat and embedding providers can be configured independently. Point
+`OPENAI_EMBEDDING_BASE_URL` and `OPENAI_EMBEDDING_API_KEY` at a second provider
+when your chat marketplace only serves chat. Leave the embedding URL and key
+empty to reuse the chat provider. Set `OPENAI_EMBEDDING_DIMENSIONS` only if the
+model supports specifying dimensions. The default uses the model's native
+dimensions. To see tool names in the demo, set `ASSISTANT_DEMO_TRACE=true`.
+
+After switching from Gemini or changing the embedding endpoint, model ID, or
+dimensions, run `npm run assistant:index` again. The retriever uses vectors
+from the active embedding configuration and falls back to keyword search
+while the new index is populated.
 
 ### Update the knowledge base
 

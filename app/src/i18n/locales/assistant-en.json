@@ -7,7 +7,7 @@
   "eventDescription": "Ask about ticket options, the venue, or this event’s published policies.",
   "input": "Enter a question",
   "send": "Send question",
-  "notice": "Gemini processes your questions. Please avoid entering QR codes, passwords, or bank details.",
+  "notice": "Your questions are sent to the AI provider. Please avoid entering QR codes, passwords, or bank details.",
   "loading": "Looking up information…",
   "sources": "Sources",
   "tools": "Functions called: {{names}}",

@@ -6,7 +6,7 @@ import { OrdersModule } from '../orders/orders.module';
 import { AssistantController } from './assistant.controller';
 import { AssistantService } from './assistant.service';
 import { AssistantToolsService } from './assistant-tools.service';
-import { GeminiClient } from './gemini.client';
+import { OpenAiClient } from './openai.client';
 import { KnowledgeService } from './knowledge.service';
 
 @Module({
@@ -15,7 +15,7 @@ import { KnowledgeService } from './knowledge.service';
   providers: [
     AssistantService,
     AssistantToolsService,
-    GeminiClient,
+    OpenAiClient,
     KnowledgeService,
   ],
 })

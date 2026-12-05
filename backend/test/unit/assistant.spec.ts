@@ -13,11 +13,9 @@ import {
   supportEntries,
 } from '../../src/modules/assistant/content/knowledge-content';
 import {
-  GeminiClient,
-  GeminiError,
-  embeddingModel,
-  type GeminiContent,
-} from '../../src/modules/assistant/gemini.client';
+  AssistantProviderError,
+  OpenAiClient,
+} from '../../src/modules/assistant/openai.client';
 import { KnowledgeService } from '../../src/modules/assistant/knowledge.service';
 import type { EventsService } from '../../src/modules/events/events.service';
 import type { OrdersService } from '../../src/modules/orders/orders.service';
@@ -26,12 +24,13 @@ const eventId = '019b0001-0000-7000-8000-000000000001';
 const orderId = '019b0003-0000-7000-8000-000000000001';
 const request = { message: 'Can I get a refund?', locale: 'en' } as const;
 const signal = new AbortController().signal;
+const embeddingProfile = 'test:embedding-profile';
 
 describe('attendee assistant', () => {
   const generate = jest.fn();
   const run = jest.fn();
   const service = new AssistantService(
-    { enabled: true, generate } as unknown as GeminiClient,
+    { chatEnabled: true, generate } as unknown as OpenAiClient,
     { run } as unknown as AssistantToolsService,
     new ConfigService({ ASSISTANT_DEMO_TRACE: true }),
   );
@@ -59,29 +58,27 @@ describe('attendee assistant', () => {
 
   it('relays a real tool response and returns citations from retrieved data only', async () => {
     const modelCall = {
-      role: 'model',
-      parts: [
+      role: 'assistant',
+      content: null,
+      reasoning_content: 'reasoning',
+      tool_calls: [
         {
-          functionCall: {
+          type: 'function',
+          id: 'call-1',
+          function: {
             name: 'search_knowledge',
-            id: 'call-1',
-            args: { query: 'refunds' },
+            arguments: '{"query":"refunds"}',
           },
-          thoughtSignature: 'signature',
         },
       ],
-    } satisfies GeminiContent;
+    };
     generate.mockResolvedValueOnce(modelCall).mockResolvedValueOnce({
-      role: 'model',
-      parts: [
-        {
-          text: JSON.stringify({
-            answer: 'Refunds depend on the published event policy.',
-            sources: ['terms:cancellation', 'terms:made-up'],
-            needsContext: false,
-          }),
-        },
-      ],
+      role: 'assistant',
+      content: JSON.stringify({
+        answer: 'Refunds depend on the published event policy.',
+        sources: ['terms:cancellation', 'terms:made-up'],
+        needsContext: false,
+      }),
     });
     run.mockResolvedValue({
       data: { documents: ['Refunds depend on the published event policy.'] },
@@ -103,28 +100,19 @@ describe('attendee assistant', () => {
       [],
       expect.any(AbortSignal),
     );
-    expect(generate.mock.calls[1][0].contents.slice(1)).toEqual([
-      modelCall,
-      {
-        role: 'user',
-        parts: [
-          {
-            functionResponse: {
-              id: 'call-1',
-              name: 'search_knowledge',
-              response: expect.objectContaining({
-                sources: [
-                  {
-                    ref: 'terms:cancellation',
-                    title: 'Cancellation and refunds',
-                  },
-                ],
-              }),
-            },
-          },
-        ],
-      },
-    ]);
+    expect(generate.mock.calls[0][0].tools[0]).toMatchObject({
+      type: 'function',
+      function: { name: 'search_knowledge', parameters: { type: 'object' } },
+    });
+    const [assistantMessage, toolMessage] =
+      generate.mock.calls[1][0].messages.slice(2);
+    expect(assistantMessage).toEqual(modelCall);
+    expect(toolMessage).toMatchObject({ role: 'tool', tool_call_id: 'call-1' });
+    expect(JSON.parse(toolMessage.content)).toMatchObject({
+      sources: [
+        { ref: 'terms:cancellation', title: 'Cancellation and refunds' },
+      ],
+    });
     expect(response).toMatchObject({
       status: 'answered',
       tools: ['search_knowledge'],
@@ -133,26 +121,55 @@ describe('attendee assistant', () => {
     expect(response.sources).toHaveLength(1);
   });
 
+  it('returns an invalid argument tool result without executing malformed JSON', async () => {
+    generate
+      .mockResolvedValueOnce({
+        role: 'assistant',
+        content: null,
+        tool_calls: [
+          {
+            type: 'function',
+            id: 'bad-arguments',
+            function: { name: 'get_my_orders', arguments: 'undefined' },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        role: 'assistant',
+        content: '{"answer":"Which order?","needsContext":true}',
+      });
+    await service.chat(request, 'invalid-arguments');
+    expect(run).not.toHaveBeenCalled();
+    expect(generate.mock.calls[1][0].messages.at(-1)).toEqual({
+      role: 'tool',
+      tool_call_id: 'bad-arguments',
+      content: '{"status":"INVALID_ARGUMENT"}',
+    });
+  });
+
   it('bounds tool calls and rate limits by account', async () => {
-    const parts = Array.from({ length: 6 }, (_, index) => ({
-      functionCall: {
-        id: String(index),
-        name: 'search_knowledge',
-        args: { query: 'refunds' },
-      },
+    const toolCalls = Array.from({ length: 6 }, (_, index) => ({
+      type: 'function',
+      id: String(index),
+      function: { name: 'search_knowledge', arguments: '{"query":"refunds"}' },
     }));
-    generate.mockResolvedValueOnce({ role: 'model', parts });
     generate.mockResolvedValueOnce({
-      role: 'model',
-      parts: [{ text: '{"answer":"Which event?","needsContext":true}' }],
+      role: 'assistant',
+      content: null,
+      tool_calls: toolCalls,
+    });
+    generate.mockResolvedValueOnce({
+      role: 'assistant',
+      content: '{"answer":"Which event?","needsContext":true}',
     });
     run.mockResolvedValue({ data: {} });
     expect(await service.chat(request, 'bounded')).toMatchObject({
       status: 'needs_context',
     });
     expect(run).toHaveBeenCalledTimes(4);
+    expect(generate.mock.calls[1][0].tool_choice).toBe('none');
 
-    generate.mockRejectedValue(new GeminiError('GEMINI_HTTP_429'));
+    generate.mockRejectedValue(new AssistantProviderError('AI_HTTP_429'));
     for (let index = 0; index < 8; index++) {
       expect(await service.chat(request, 'limited')).toMatchObject({
         status: 'unavailable',
@@ -179,7 +196,11 @@ describe('assistant tools and retrieval', () => {
       assistantEmbedding: { findMany },
       event: { findMany: publicEvents },
     } as unknown as PrismaService,
-    { embed } as unknown as GeminiClient,
+    {
+      embed,
+      embeddingEnabled: true,
+      embeddingProfile,
+    } as unknown as OpenAiClient,
   );
   const tools = new AssistantToolsService(
     knowledge,
@@ -334,26 +355,26 @@ describe('assistant tools and retrieval', () => {
         key: entry.key,
         vector: [1, 0],
         contentHash: contentHash(embeddingText(entry)),
-        model: embeddingModel,
+        model: embeddingProfile,
       },
     ]);
     embed.mockResolvedValue([1, 0]);
-    expect(
-      (
-        await knowledge.rank([entry], 'resume remittance', 'question answering')
-      )[0]?.id,
-    ).toBe('pendingPayment');
+    expect((await knowledge.rank([entry], 'resume remittance'))[0]?.id).toBe(
+      'pendingPayment',
+    );
+    expect(findMany).toHaveBeenCalledWith({
+      where: { key: { in: [entry.key] }, model: embeddingProfile },
+    });
+    expect(embed).toHaveBeenCalledWith('resume remittance', undefined);
     findMany.mockResolvedValue([
       {
         key: entry.key,
         vector: [1, 0],
         contentHash: 'stale',
-        model: embeddingModel,
+        model: embeddingProfile,
       },
     ]);
-    expect(
-      await knowledge.rank([entry], 'resume remittance', 'question answering'),
-    ).toEqual([]);
+    expect(await knowledge.rank([entry], 'resume remittance')).toEqual([]);
   });
 
   it('includes only a currently published event for event-specific policy questions', async () => {

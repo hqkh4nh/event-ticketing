@@ -7,7 +7,7 @@
   "eventDescription": "Hỏi về hạng vé, địa điểm hoặc chính sách đã công bố của sự kiện này.",
   "input": "Nhập câu hỏi",
   "send": "Gửi câu hỏi",
-  "notice": "Câu hỏi được xử lý qua Gemini. Vui lòng tránh nhập mã QR, mật khẩu hoặc thông tin ngân hàng.",
+  "notice": "Câu hỏi được gửi tới nhà cung cấp AI. Vui lòng tránh nhập mã QR, mật khẩu hoặc thông tin ngân hàng.",
   "loading": "Đang tìm thông tin…",
   "sources": "Nguồn",
   "tools": "Hàm đã gọi: {{names}}",

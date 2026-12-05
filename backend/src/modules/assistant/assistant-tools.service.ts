@@ -18,8 +18,8 @@ const uuid = (value: unknown): value is string =>
   typeof value === 'string' && isUUID(value);
 const shortText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length <= 800;
-const fields = { type: 'OBJECT' };
-const string = (description: string) => ({ type: 'STRING', description });
+const fields = { type: 'object' };
+const string = (description: string) => ({ type: 'string', description });
 
 export const declarations = [
   {
@@ -44,11 +44,11 @@ export const declarations = [
       properties: {
         query: string('Semantic cues or event title, without hard filters'),
         city: string('Explicit city'),
-        category: { type: 'STRING', enum: Object.values(EventCategory) },
+        category: { type: 'string', enum: Object.values(EventCategory) },
         from: string('Inclusive local calendar date YYYY-MM-DD in Vietnam'),
         through: string('Inclusive local calendar date YYYY-MM-DD in Vietnam'),
         maxPriceVnd: {
-          type: 'INTEGER',
+          type: 'integer',
           description: 'Maximum ticket price in VND',
         },
       },
@@ -196,7 +196,6 @@ export class AssistantToolsService {
           ...eventContent(event),
         })),
       query,
-      'search result',
       signal,
     );
 

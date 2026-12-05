@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
 
 import {
   AssistantChatDto,
@@ -12,12 +13,7 @@ import {
   declarations,
   type ToolResult,
 } from './assistant-tools.service';
-import {
-  GeminiClient,
-  GeminiError,
-  type GeminiContent,
-  type GeminiPart,
-} from './gemini.client';
+import { AssistantProviderError, OpenAiClient } from './openai.client';
 
 const instructions = [
   'You are the eTicket attendee assistant. Use the requested language.',
@@ -36,12 +32,8 @@ const empty = (
   status: AssistantResponseDto['status'],
 ): AssistantResponseDto => ({ status, answer: '', sources: [], actions: [] });
 
-function answerFrom(content: GeminiContent) {
-  const text = content.parts
-    .filter((part) => !part.thought)
-    .map(({ text }) => text ?? '')
-    .join('')
-    .trim();
+function answerFrom(content: string | null) {
+  const text = content?.trim() ?? '';
   try {
     const value = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, '')) as {
       answer?: unknown;
@@ -64,6 +56,17 @@ function answerFrom(content: GeminiContent) {
   }
 }
 
+function toolArguments(input: string): Record<string, unknown> | undefined {
+  try {
+    const value: unknown = JSON.parse(input);
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return value as Record<string, unknown>;
+    }
+  } catch {
+    return undefined;
+  }
+}
+
 @Injectable()
 export class AssistantService {
   private readonly logger = new Logger(AssistantService.name);
@@ -73,7 +76,7 @@ export class AssistantService {
   >();
 
   constructor(
-    private readonly gemini: GeminiClient,
+    private readonly provider: OpenAiClient,
     private readonly functions: AssistantToolsService,
     private readonly config: ConfigService,
   ) {}
@@ -82,7 +85,7 @@ export class AssistantService {
     request: AssistantChatDto,
     userId: string,
   ): Promise<AssistantResponseDto> {
-    if (!this.gemini.enabled) return empty('unavailable');
+    if (!this.provider.chatEnabled) return empty('unavailable');
     if (!this.allow(userId)) return empty('rate_limited');
 
     const startedAt = Date.now();
@@ -93,7 +96,7 @@ export class AssistantService {
       result = await this.run(request, userId, called);
     } catch (error) {
       errorCode =
-        error instanceof GeminiError
+        error instanceof AssistantProviderError
           ? error.code
           : 'ASSISTANT_EXECUTION_FAILED';
     }
@@ -120,47 +123,40 @@ export class AssistantService {
       request.history?.findLast(({ eventIds }) => eventIds?.length)?.eventIds ??
       [];
     let knownEventIds = request.eventId ? [request.eventId] : priorEventIds;
-    const contents: GeminiContent[] = [
+    const messages: ChatCompletionMessageParam[] = [
+      { role: 'system', content: instructions },
       {
         role: 'user',
-        parts: [
-          {
-            text: JSON.stringify({
-              message: request.message.trim(),
-              language: request.locale,
-              localDate: new Intl.DateTimeFormat('en-CA', {
-                timeZone: 'Asia/Ho_Chi_Minh',
-              }).format(new Date()),
-              screenEventId: request.eventId,
-              previousTurns: request.history ?? [],
-            }),
-          },
-        ],
+        content: JSON.stringify({
+          message: request.message.trim(),
+          language: request.locale,
+          localDate: new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+          }).format(new Date()),
+          screenEventId: request.eventId,
+          previousTurns: request.history ?? [],
+        }),
       },
     ];
     const results: ToolResult[] = [];
 
     for (let round = 0; round < 5; round++) {
-      const content = await this.gemini.generate(
+      const message = await this.provider.generate(
         {
-          contents,
-          systemInstruction: { parts: [{ text: instructions }] },
-          tools: [{ functionDeclarations: declarations }],
-          toolConfig: {
-            functionCallingConfig: {
-              mode: called.length < 4 ? 'AUTO' : 'NONE',
-            },
-          },
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
+          messages,
+          tools: declarations.map((declaration) => ({
+            type: 'function',
+            function: declaration,
+          })),
+          tool_choice: called.length < 4 ? 'auto' : 'none',
         },
         deadline,
       );
-      const calls = content.parts.flatMap(({ functionCall }) =>
-        functionCall ? [functionCall] : [],
-      );
+      const calls = message.tool_calls ?? [];
       if (!calls.length) {
-        const parsed = answerFrom(content);
-        if (!parsed) throw new GeminiError('INVALID_ASSISTANT_RESPONSE');
+        const parsed = answerFrom(message.content);
+        if (!parsed)
+          throw new AssistantProviderError('INVALID_ASSISTANT_RESPONSE');
         if (!called.length)
           return parsed.needsContext
             ? { ...empty('needs_context'), answer: parsed.answer }
@@ -199,23 +195,34 @@ export class AssistantService {
         };
       }
 
-      // Pass the complete original model parts back to Gemini, including thought signatures.
-      contents.push(content);
-      const parts: GeminiPart[] = [];
+      // Some compatible reasoning models require reasoning content on tool-call turns.
+      const assistantMessage = {
+        role: 'assistant' as const,
+        content: message.content,
+        tool_calls: calls,
+        ...('reasoning_content' in message && {
+          reasoning_content: message.reasoning_content,
+        }),
+      };
+      messages.push(assistantMessage);
       for (const call of calls) {
-        const name = tools.find((allowed) => allowed === call.name);
+        const fn = call.type === 'function' ? call.function : undefined;
+        const name = tools.find((allowed) => allowed === fn?.name);
+        const args = fn ? toolArguments(fn.arguments) : undefined;
         let response: object = { status: 'FUNCTION_NOT_AVAILABLE' };
         if (name && called.length < 4) {
           deadline.throwIfAborted();
           called.push(name);
-          const outcome = await this.functions.run(
-            name,
-            call.args ?? {},
-            request,
-            userId,
-            knownEventIds,
-            deadline,
-          );
+          const outcome: ToolResult = args
+            ? await this.functions.run(
+                name,
+                args,
+                request,
+                userId,
+                knownEventIds,
+                deadline,
+              )
+            : { data: { status: 'INVALID_ARGUMENT' } };
           results.push(outcome);
           response = {
             ...outcome.data,
@@ -230,13 +237,14 @@ export class AssistantService {
             );
           }
         }
-        parts.push({
-          functionResponse: { id: call.id, name: call.name, response },
+        messages.push({
+          role: 'tool',
+          tool_call_id: call.id,
+          content: JSON.stringify(response),
         });
       }
-      contents.push({ role: 'user', parts });
     }
-    throw new GeminiError('FUNCTION_CALL_LIMIT');
+    throw new AssistantProviderError('FUNCTION_CALL_LIMIT');
   }
 
   private allow(userId: string): boolean {

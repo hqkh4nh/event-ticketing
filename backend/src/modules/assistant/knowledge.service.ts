@@ -11,7 +11,7 @@ import {
   supportEntries,
   type KnowledgeEntry,
 } from './content/knowledge-content';
-import { embeddingModel, GeminiClient } from './gemini.client';
+import { OpenAiClient } from './openai.client';
 import { cosine, keywordScore } from './retrieval';
 
 const publicEventSelect = {
@@ -31,12 +31,12 @@ export class KnowledgeService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly gemini: GeminiClient,
+    private readonly provider: OpenAiClient,
   ) {}
 
   @Cron(CronExpression.EVERY_5_MINUTES)
   async refresh(): Promise<void> {
-    if (!this.gemini.enabled) return;
+    if (!this.provider.embeddingEnabled) return;
     try {
       await this.reindex();
     } catch {
@@ -45,8 +45,10 @@ export class KnowledgeService {
   }
 
   async reindex(): Promise<number> {
-    if (!this.gemini.enabled)
-      throw new Error('GEMINI_API_KEY is required to index assistant content.');
+    if (!this.provider.embeddingEnabled)
+      throw new Error(
+        'Configure an API key for OpenAI-compatible embeddings before indexing.',
+      );
     if (this.indexing) return 0;
     this.indexing = true;
     try {
@@ -73,7 +75,8 @@ export class KnowledgeService {
         .filter(({ key, hash }) => {
           const current = stored.get(key);
           return (
-            current?.contentHash !== hash || current.model !== embeddingModel
+            current?.contentHash !== hash ||
+            current.model !== this.provider.embeddingProfile
           );
         });
 
@@ -84,8 +87,12 @@ export class KnowledgeService {
       for (let offset = 0; offset < pending.length; offset += 3) {
         const results = await Promise.allSettled(
           pending.slice(offset, offset + 3).map(async ({ key, text, hash }) => {
-            const vector = await this.gemini.embed(text);
-            const data = { contentHash: hash, model: embeddingModel, vector };
+            const vector = await this.provider.embed(text);
+            const data = {
+              contentHash: hash,
+              model: this.provider.embeddingProfile,
+              vector,
+            };
             await this.prisma.assistantEmbedding.upsert({
               where: { key },
               create: { key, ...data },
@@ -125,7 +132,6 @@ export class KnowledgeService {
     const matches = await this.rank(
       supportEntries(locale),
       query,
-      'question answering',
       signal,
       mode,
     );
@@ -147,28 +153,31 @@ export class KnowledgeService {
   async rank<T extends { key: string; title: string; text: string }>(
     entries: T[],
     query: string,
-    task: 'question answering' | 'search result',
     signal?: AbortSignal,
     mode: 'semantic' | 'keyword' = 'semantic',
   ): Promise<T[]> {
     if (!query.trim()) return entries.slice(0, 3);
     const stored =
-      mode === 'semantic' && entries.length
+      mode === 'semantic' && this.provider.embeddingEnabled && entries.length
         ? await this.prisma.assistantEmbedding.findMany({
             where: {
               key: { in: entries.map(({ key }) => key) },
-              model: embeddingModel,
+              model: this.provider.embeddingProfile,
             },
           })
         : [];
     const vectors = new Map(stored.map((row) => [row.key, row]));
     const queryVector = stored.length
-      ? await this.gemini.embed(`task: ${task} | query: ${query}`, signal)
+      ? await this.provider.embed(query, signal)
       : [];
     const candidates = entries.flatMap((entry) => {
       const vector = vectors.get(entry.key);
       const keyword = keywordScore(query, embeddingText(entry));
-      if (vector && vector.contentHash === contentHash(embeddingText(entry))) {
+      if (
+        vector &&
+        vector.vector.length === queryVector.length &&
+        vector.contentHash === contentHash(embeddingText(entry))
+      ) {
         const similarity = cosine(queryVector, vector.vector);
         if (similarity >= 0.35 || keyword >= 0.6) {
           return [{ entry, score: similarity + 0.15 * keyword }];

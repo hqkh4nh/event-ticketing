@@ -52,7 +52,7 @@ async function main() {
       const evaluate = async (mode: 'keyword' | 'semantic') => {
         const { result, durationMs } = await measure(() =>
           scope === 'catalog'
-            ? knowledge.rank(events, message, 'search result', undefined, mode)
+            ? knowledge.rank(events, message, undefined, mode)
             : knowledge.search(message, locale, undefined, undefined, mode),
         );
         const keys = result.map(({ key }) =>
