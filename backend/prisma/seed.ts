@@ -233,7 +233,7 @@ const events: SeedEvent[] = [
     organizerId: USER.organizer,
     title: 'Đêm nhạc Sài Gòn: Chạm 2026',
     description:
-      'Một đêm nhạc ngoài trời kết nối indie pop, acoustic và những câu chuyện thành phố. Không gian có khu ẩm thực, photobooth và quầy lưu niệm dành cho khán giả.',
+      'Một đêm nhạc ngoài trời kết nối indie pop, acoustic và những câu chuyện thành phố. Không gian có khu ẩm thực, photobooth và quầy lưu niệm dành cho khán giả. Chính sách của nhà tổ chức: nếu chương trình bị hủy, nhà tổ chức sẽ thông báo hướng dẫn hoàn tiền. Vé đã thanh toán không áp dụng hoàn tiền khi người mua tự hủy.',
     venue: 'Nhà Văn hoá Thanh Niên, Quận 1',
     city: 'Hồ Chí Minh',
     category: EventCategory.MUSIC,

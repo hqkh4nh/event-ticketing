@@ -1,0 +1,39 @@
+{
+  "title": "Trợ lý eTicket",
+  "open": "Hỏi trợ lý AI",
+  "askEvent": "Hỏi về sự kiện",
+  "welcome": "Bạn cần hỗ trợ gì?",
+  "description": "Tìm sự kiện, xem hướng dẫn mua vé hoặc kiểm tra đơn của bạn.",
+  "eventDescription": "Hỏi về hạng vé, địa điểm hoặc chính sách đã công bố của sự kiện này.",
+  "input": "Nhập câu hỏi",
+  "send": "Gửi câu hỏi",
+  "notice": "Câu hỏi được xử lý qua Gemini. Vui lòng tránh nhập mã QR, mật khẩu hoặc thông tin ngân hàng.",
+  "loading": "Đang tìm thông tin…",
+  "sources": "Nguồn",
+  "tools": "Hàm đã gọi: {{names}}",
+  "viewEvent": "Xem sự kiện",
+  "continuePayment": "Tiếp tục thanh toán",
+  "fromPrice": "Từ {{price}}",
+  "remaining": "Còn {{count}} vé",
+  "expires": "Hạn thanh toán {{date}}",
+  "allSections": "Xem tất cả các mục",
+  "source": {
+    "help": "FAQ",
+    "terms": "Điều khoản",
+    "privacy": "Quyền riêng tư",
+    "event": "Sự kiện"
+  },
+  "suggestions": {
+    "discovery": "Tìm sự kiện âm nhạc cuối tuần này",
+    "payment": "Đã chuyển khoản mà đơn vẫn đang chờ thì sao?",
+    "orders": "Mình có đơn nào còn hạn thanh toán không?",
+    "event": "Sự kiện này còn hạng vé nào?",
+    "policy": "Sự kiện này có chính sách hoàn tiền không?"
+  },
+  "status": {
+    "answered": "",
+    "needs_context": "Mình chưa tìm được thông tin phù hợp. Bạn có thể nói rõ tên sự kiện hoặc câu hỏi cần hỗ trợ không?",
+    "unavailable": "Trợ lý đang tạm thời gián đoạn. Bạn có thể thử lại hoặc xem hướng dẫn trong Trung tâm hỗ trợ.",
+    "rate_limited": "Bạn đã gửi nhiều câu hỏi liên tiếp. Vui lòng chờ một phút rồi thử lại."
+  }
+}

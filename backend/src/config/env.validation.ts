@@ -37,6 +37,10 @@ export const envValidationSchema = Joi.object({
   CLOUDINARY_API_SECRET: Joi.string().allow('').default(''),
   CLOUDINARY_UPLOAD_PRESET: Joi.string().allow('').default(''),
 
+  GEMINI_API_KEY: Joi.string().trim().allow('').default(''),
+  GEMINI_CHAT_MODEL: Joi.string().trim().default('gemini-3.5-flash-lite'),
+  ASSISTANT_DEMO_TRACE: Joi.boolean().default(false),
+
   SMTP_HOST: Joi.string().allow('').default(''),
   SMTP_PORT: Joi.number().default(587),
   SMTP_SECURE: Joi.boolean().default(true),

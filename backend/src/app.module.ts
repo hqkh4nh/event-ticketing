@@ -25,6 +25,8 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { StatisticsModule } from './modules/statistics/statistics.module';
 import { WithdrawalsModule } from './modules/withdrawals/withdrawals.module';
 
+import { AssistantModule } from './modules/assistant/assistant.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -53,6 +55,7 @@ import { WithdrawalsModule } from './modules/withdrawals/withdrawals.module';
     UploadsModule,
     StatisticsModule,
     WithdrawalsModule,
+    AssistantModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: JwtAuthGuard }],

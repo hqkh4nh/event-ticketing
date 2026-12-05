@@ -36,6 +36,7 @@ void SplashScreen.preventAutoHideAsync();
 
 const webPageTitles: Record<string, string> = {
   '/': 'tabs.explore',
+  '/assistant': 'assistant.title',
   '/tickets': 'tabs.tickets',
   '/notifications': 'tabs.notifications',
   '/profile': 'tabs.profile',

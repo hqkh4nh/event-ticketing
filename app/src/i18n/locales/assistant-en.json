@@ -1,0 +1,40 @@
+{
+  "title": "eTicket assistant",
+  "open": "Ask the AI assistant",
+  "askEvent": "Ask about this event",
+  "welcome": "How can I help?",
+  "description": "Find an event, get ticketing help, or check your orders.",
+  "eventDescription": "Ask about ticket options, the venue, or this event’s published policies.",
+  "input": "Enter a question",
+  "send": "Send question",
+  "notice": "Gemini processes your questions. Please avoid entering QR codes, passwords, or bank details.",
+  "loading": "Looking up information…",
+  "sources": "Sources",
+  "tools": "Functions called: {{names}}",
+  "viewEvent": "View event",
+  "continuePayment": "Continue payment",
+  "fromPrice": "From {{price}}",
+  "remaining_one": "{{count}} ticket left",
+  "remaining_other": "{{count}} tickets left",
+  "expires": "Pay by {{date}}",
+  "allSections": "View all sections",
+  "source": {
+    "help": "FAQ",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "event": "Event"
+  },
+  "suggestions": {
+    "discovery": "Find music events this weekend",
+    "payment": "What if I paid but my order is still pending?",
+    "orders": "Do I have any orders I can still pay for?",
+    "event": "What tickets are still available for this event?",
+    "policy": "Is there a refund policy for this event?"
+  },
+  "status": {
+    "answered": "",
+    "needs_context": "I couldn’t find a matching source. Can you share the event name or clarify what you need help with?",
+    "unavailable": "The assistant is temporarily unavailable. Try again or open the Help Center.",
+    "rate_limited": "You’ve sent several questions in a row. Please wait a minute and try again."
+  }
+}

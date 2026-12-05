@@ -1,6 +1,9 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
+
+import { Button } from '@/components/ui/button';
 import { DetailScreenShell } from '@/components/ui/detail-screen-shell';
 
 export type LegalSection = {
@@ -16,6 +19,7 @@ type LegalDocumentScreenProps = {
   updatedAt: string;
   notice: string;
   sections: LegalSection[];
+  onViewAll?: () => void;
 };
 
 export function LegalDocumentScreen({
@@ -25,7 +29,9 @@ export function LegalDocumentScreen({
   updatedAt,
   notice,
   sections,
+  onViewAll,
 }: LegalDocumentScreenProps) {
+  const { t } = useTranslation();
   return (
     <DetailScreenShell title={title}>
       <View className="gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
@@ -43,6 +49,7 @@ export function LegalDocumentScreen({
         </Text>
       </View>
 
+      {onViewAll ? <Button variant="outline" label={t('assistant.allSections')} onPress={onViewAll} /> : null}
       <View className="gap-3">
         {sections.map((section, index) => (
           <View
@@ -50,11 +57,11 @@ export function LegalDocumentScreen({
             className="gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-4"
           >
             <View className="flex-row items-start gap-3">
-              <View className="h-7 w-7 items-center justify-center rounded-full bg-surface-container">
+              {onViewAll ? null : <View className="h-7 w-7 items-center justify-center rounded-full bg-surface-container">
                 <Text className="font-semibold text-label-sm text-icon-default">
                   {index + 1}
                 </Text>
-              </View>
+              </View>}
               <Text className="min-w-0 flex-1 font-semibold text-body-lg text-on-surface">
                 {section.title}
               </Text>

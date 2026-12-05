@@ -1,0 +1,155 @@
+[
+  [
+    "vi",
+    "Lỡ thoát lúc đang quét mã chuyển khoản thì mở lại ở đâu?",
+    "help:pendingPayment"
+  ],
+  [
+    "vi",
+    "Don chua tra tien co bo duoc khong?",
+    "help:cancelPending"
+  ],
+  [
+    "vi",
+    "Đã chuyển khoản mà trạng thái đơn chưa đổi, có nên gửi tiền lại?",
+    "help:paymentUnconfirmed"
+  ],
+  [
+    "vi",
+    "Ma VietQR cu cua don het han dung duoc khong?",
+    "help:expiredOrder"
+  ],
+  [
+    "vi",
+    "Thanh toán xong vào đâu để tìm mã vào cổng?",
+    "help:findTicket"
+  ],
+  [
+    "vi",
+    "Tôi cần đưa gì cho nhân viên ở cửa?",
+    "help:ticketQr"
+  ],
+  [
+    "vi",
+    "Vé đã check-in thì hiển thị trạng thái nào?",
+    "help:ticketStatus"
+  ],
+  [
+    "vi",
+    "Nếu chương trình dời ngày thì đọc cập nhật ở đâu?",
+    "help:eventChanged"
+  ],
+  [
+    "vi",
+    "Ai có quyền chọn sự kiện nổi bật?",
+    "help:featuredEvent"
+  ],
+  [
+    "vi",
+    "Việc đổi lịch và hoàn tiền có áp dụng cùng một cách cho mọi chương trình không?",
+    "terms:cancellation"
+  ],
+  [
+    "vi",
+    "Nhà tổ chức chịu trách nhiệm xác nhận thông tin nào?",
+    "terms:organizer"
+  ],
+  [
+    "vi",
+    "Ban co yeu cau mat khau ngan hang khong?",
+    "privacy:payment"
+  ],
+  [
+    "vi",
+    "Ứng dụng giữ lại dữ liệu trong bao lâu?",
+    "privacy:retention"
+  ],
+  [
+    "vi",
+    "Dữ liệu của tôi được chia sẻ cho những bên nào?",
+    "privacy:sharing"
+  ],
+  [
+    "vi",
+    "Tôi có thể yêu cầu cập nhật dữ liệu cá nhân không?",
+    "privacy:rights"
+  ],
+  [
+    "en",
+    "I closed checkout halfway through a transfer. Where can I resume?",
+    "help:pendingPayment"
+  ],
+  [
+    "en",
+    "Can I abandon an order before it has been paid?",
+    "help:cancelPending"
+  ],
+  [
+    "en",
+    "I already transferred the money but the order has not moved. Should I pay again?",
+    "help:paymentUnconfirmed"
+  ],
+  [
+    "en",
+    "Can I reuse the payment code from an expired reservation?",
+    "help:expiredOrder"
+  ],
+  [
+    "en",
+    "Which screen contains the admission pass after checkout?",
+    "help:findTicket"
+  ],
+  [
+    "en",
+    "Can the same admission QR code be scanned twice?",
+    "help:ticketQr"
+  ],
+  [
+    "en",
+    "Where can I find out whether a show has been rescheduled?",
+    "help:eventChanged"
+  ],
+  [
+    "en",
+    "Who decides whether my paid ticket can be refunded?",
+    "terms:cancellation"
+  ],
+  [
+    "en",
+    "Does eTicket collect my banking login?",
+    "privacy:payment"
+  ],
+  [
+    "en",
+    "How is personal information shared with event organizers?",
+    "privacy:sharing"
+  ],
+  [
+    "vi",
+    "Nhạc indie acoustic ngoài trời tại Sài Gòn",
+    "event:019b0001-0000-7000-8000-000000000001",
+    "catalog"
+  ],
+  [
+    "vi",
+    "Triển lãm hội hoạ miễn phí cho người yêu nghệ thuật ở Đà Nẵng",
+    "event:019b0001-0000-7000-8000-000000000003",
+    "catalog"
+  ],
+  [
+    "en",
+    "A hands-on pottery workshop where I can glaze my own piece",
+    "event:019b0001-0000-7000-8000-000000000005",
+    "catalog"
+  ],
+  [
+    "vi",
+    "Thủy triều ở Bắc Băng Dương cao bao nhiêu? ",
+    null
+  ],
+  [
+    "en",
+    "Explain the geology of the Moon.",
+    null
+  ]
+]

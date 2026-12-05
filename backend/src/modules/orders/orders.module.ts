@@ -10,6 +10,7 @@ import { OrdersService } from './orders.service';
 @Module({
   imports: [TicketsModule, NotificationsModule, MailModule],
   controllers: [OrdersController],
+  exports: [OrdersService],
   providers: [OrdersService, OrdersExpiryService],
 })
 export class OrdersModule {}

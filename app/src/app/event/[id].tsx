@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AssistantEntry } from '@/components/assistant/assistant-entry';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -268,6 +269,7 @@ export default function EventDetailScreen() {
               </View>
 
               <EventFacts event={event} />
+              <AssistantEntry eventId={event.id} />
 
               <View className="gap-3">
                 <Text className="font-semibold text-headline-md text-on-surface">
@@ -326,6 +328,7 @@ export default function EventDetailScreen() {
             </View>
 
             <EventFacts event={event} />
+            <AssistantEntry eventId={event.id} />
           </View>
           <View className="px-container-padding pb-6" onLayout={(e) => {
             ticketOffset.current = e.nativeEvent.layout.y;

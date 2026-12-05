@@ -358,3 +358,11 @@ model Notification {
 
   @@index([userId, read, createdAt])
 }
+
+model AssistantEmbedding {
+  key         String   @id
+  contentHash String
+  model       String
+  vector      Float[]
+  updatedAt   DateTime @updatedAt
+}
