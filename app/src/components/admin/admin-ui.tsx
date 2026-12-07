@@ -1,6 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, Text, View, type ViewProps } from 'react-native';
 
+import { NotificationBell } from '@/components/notifications/notification-bell';
 import { eventStatusAppearance, StatusBadge, type StatusAppearance } from '@/components/ui/status-badge';
 
 type IconName = keyof typeof MaterialIcons.glyphMap;
@@ -25,7 +26,10 @@ export function AdminScreenHeader({
             </Text>
           ) : null}
         </View>
-        {action}
+        <View className="flex-row items-center gap-3">
+          {action}
+          <NotificationBell />
+        </View>
       </View>
     </View>
   );

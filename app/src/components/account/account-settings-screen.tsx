@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBell } from '@/components/notifications/notification-bell';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAuthStore } from '@/stores/auth-store';
@@ -79,7 +80,10 @@ function Preference<T extends string>({ label, values, value, onChange, getLabel
   );
 }
 
-export function AccountSettingsScreen({ variant = 'attendee' }: { variant?: 'attendee' | 'organizer' | 'admin' }) {
+export function AccountSettingsScreen({ variant = 'attendee', title: screenTitle }: {
+  variant?: 'attendee' | 'organizer' | 'admin';
+  title?: string;
+}) {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
@@ -90,7 +94,7 @@ export function AccountSettingsScreen({ variant = 'attendee' }: { variant?: 'att
   const [confirmOpen, setConfirmOpen] = useState(false);
   const isAdmin = variant === 'admin';
   const prefix = variant === 'organizer' ? 'organizer.account' : 'profile';
-  const title = t(isAdmin ? 'admin.profile.title' : `${prefix}.title`);
+  const title = screenTitle ?? t(isAdmin ? 'admin.profile.title' : `${prefix}.title`);
   const role = t(isAdmin ? 'admin.role' : `${prefix}.role`);
   const initials = user?.fullName?.trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase() || '?';
 
@@ -108,7 +112,10 @@ export function AccountSettingsScreen({ variant = 'attendee' }: { variant?: 'att
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-surface">
       <ScrollView className="w-full flex-1" contentContainerClassName="w-full max-w-5xl self-center gap-7 px-container-padding pb-8 pt-6 lg:gap-9 lg:pt-9">
-        <Text accessibilityRole="header" className="font-display text-display-sm text-on-surface lg:text-display-lg">{title}</Text>
+        <View className="flex-row items-center justify-between gap-3">
+          <Text accessibilityRole="header" className="min-w-0 flex-1 font-display text-display-sm text-on-surface lg:text-display-lg">{title}</Text>
+          <NotificationBell />
+        </View>
 
         <View className="flex-row items-center gap-4 rounded-card border border-outline-variant bg-surface-container-lowest p-4 lg:p-5">
           <View className="h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-primary-container lg:h-16 lg:w-16">

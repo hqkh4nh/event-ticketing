@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBell } from '@/components/notifications/notification-bell';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
@@ -179,6 +180,7 @@ export function NotificationCenterScreen() {
               </Text>
             </Pressable>
           ) : null}
+          <NotificationBell />
         </View>
 
         {notificationsQuery.isPending ? (

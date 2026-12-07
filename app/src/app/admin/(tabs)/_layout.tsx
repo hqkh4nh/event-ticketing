@@ -127,7 +127,8 @@ export default function AdminTabsLayout() {
         name="notifications"
         options={{
           title: t('admin.tabs.notifications'),
-          href: isWide ? undefined : null,
+          // SDK 58 redirects href:null tabs; hide only the button to keep links working.
+          tabBarItemStyle: isWide ? undefined : { display: 'none' },
           tabBarBadge: unreadCount ? unreadCount : undefined,
           tabBarIcon: (props) => <AppTabIcon name="notifications" {...props} />,
         }}
@@ -136,16 +137,15 @@ export default function AdminTabsLayout() {
         name="profile"
         options={{
           title: t('admin.tabs.profile'),
-          href: isWide ? undefined : null,
+          tabBarItemStyle: isWide ? undefined : { display: 'none' },
           tabBarIcon: (props) => <AppTabIcon name="admin-panel-settings" {...props} />,
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
-          href: isWide ? null : undefined,
+          tabBarItemStyle: isWide ? { display: 'none' } : undefined,
           title: t('admin.tabs.more'),
-          tabBarBadge: unreadCount ? unreadCount : undefined,
           tabBarIcon: (props) => <AppTabIcon name="more-horiz" {...props} />,
         }}
       />

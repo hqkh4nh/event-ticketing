@@ -465,7 +465,7 @@ export const en = {
       events: 'Events',
       withdrawals: 'Withdrawals',
       payouts: 'Payouts',
-      more: 'More',
+      more: 'Account',
       notifications: 'Notifications',
       profile: 'Admin',
     },

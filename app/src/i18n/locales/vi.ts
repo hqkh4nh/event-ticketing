@@ -461,7 +461,7 @@ export const vi = {
       events: 'Sự kiện',
       withdrawals: 'Rút tiền',
       payouts: 'Rút tiền',
-      more: 'Thêm',
+      more: 'Tài khoản',
       notifications: 'Thông báo',
       profile: 'Quản trị',
     },

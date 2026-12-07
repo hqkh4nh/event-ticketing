@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBell } from '@/components/notifications/notification-bell';
+
 type DetailScreenShellProps = {
   title: string;
   description?: string;
@@ -44,6 +46,7 @@ export function DetailScreenShell({
           >
             {title}
           </Text>
+          <NotificationBell />
         </View>
 
         <ScrollView
