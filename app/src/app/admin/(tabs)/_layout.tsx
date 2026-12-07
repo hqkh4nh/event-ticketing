@@ -124,6 +124,15 @@ export default function AdminTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="payments/review"
+        options={{
+          title: t('admin.rail.payments'),
+          tabBarItemStyle: { display: 'none' },
+          tabBarStyle: isWide ? undefined : { display: 'none' },
+          tabBarIcon: (props) => <AppTabIcon name="receipt-long" {...props} />,
+        }}
+      />
+      <Tabs.Screen
         name="notifications"
         options={{
           title: t('admin.tabs.notifications'),

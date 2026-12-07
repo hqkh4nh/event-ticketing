@@ -134,11 +134,10 @@ export default function StaffConnectScreen() {
           size={16}
           className="text-primary"
         />
-        <Link
-          href="/auth/login"
-          className="font-semibold text-body-md text-primary"
-        >
-          {t('auth.staffConnect.backToLogin')}
+        <Link href="/auth/login" asChild>
+          <Text className="font-semibold text-body-md text-primary">
+            {t('auth.staffConnect.backToLogin')}
+          </Text>
         </Link>
       </View>
     </AuthFrame>

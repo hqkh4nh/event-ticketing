@@ -110,17 +110,18 @@ export default function LoginScreen() {
         <Text className="font-sans text-body-md text-on-surface-variant">
           {t('auth.login.noAccount')}
         </Text>
-        <Link href="/auth/register" className="font-semibold text-body-md text-primary hover:underline">
-          {t('auth.login.goRegister')}
+        <Link href="/auth/register" asChild>
+          <Text className="font-semibold text-body-md text-primary hover:underline">
+            {t('auth.login.goRegister')}
+          </Text>
         </Link>
       </View>
 
       <View className="flex-row justify-center">
-        <Link
-          href="/auth/staff-connect"
-          className="font-semibold text-body-md text-primary hover:underline"
-        >
-          {t('auth.login.goStaffConnect')}
+        <Link href="/auth/staff-connect" asChild>
+          <Text className="font-semibold text-body-md text-primary hover:underline">
+            {t('auth.login.goStaffConnect')}
+          </Text>
         </Link>
       </View>
     </AuthFrame>

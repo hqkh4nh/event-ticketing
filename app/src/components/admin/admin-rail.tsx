@@ -12,7 +12,7 @@ import { useAuthStore } from '@/stores/auth-store';
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 const GROUPS = [
   { label: 'platform', routes: ['index', 'accounts', 'events'] },
-  { label: 'finance', routes: ['withdrawals'] },
+  { label: 'finance', routes: ['withdrawals', 'payments/review'] },
   { label: 'activity', routes: ['notifications'] },
 ] as const;
 
@@ -68,14 +68,6 @@ export function AdminRail({ state, descriptors, emitter, navigateToTab }: TabBar
                   </Pressable>
                 );
               })}
-              {label === 'finance' ? (
-                <Link href="/admin/payments/review" asChild>
-                  <Pressable className="min-h-11 flex-row items-center gap-2 rounded-ctl px-2 hover:bg-surface-container active:bg-surface-container-high">
-                    <View className="w-8 items-center"><MaterialIcons name="receipt-long" size={18} color={tokens['on-surface-variant']} /></View>
-                    <Text className="min-w-0 flex-1 font-semibold text-label-md text-on-surface">{t('admin.rail.payments')}</Text>
-                  </Pressable>
-                </Link>
-              ) : null}
             </View>
           ))}
         </View>

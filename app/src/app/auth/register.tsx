@@ -178,8 +178,10 @@ export default function RegisterScreen() {
         <Text className="font-sans text-body-md text-on-surface-variant">
           {t('auth.register.hasAccount')}
         </Text>
-        <Link href="/auth/login" className="font-semibold text-body-md text-primary">
-          {t('auth.register.goLogin')}
+        <Link href="/auth/login" asChild>
+          <Text className="font-semibold text-body-md text-primary">
+            {t('auth.register.goLogin')}
+          </Text>
         </Link>
       </View>
     </AuthFrame>
