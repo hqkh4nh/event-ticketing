@@ -1,5 +1,5 @@
 import { forwardRef, useId } from 'react';
-import { Platform, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { Platform, Text, TextInput, type TextInputInstance, type TextInputProps, View } from 'react-native';
 
 import { useTokens } from '@/hooks/use-tokens';
 
@@ -10,7 +10,7 @@ type Props = TextInputProps & {
 };
 
 /** Label above, error below. See DESIGN.md, "Input Fields". */
-export const TextField = forwardRef<TextInput, Props>(function TextField(
+export const TextField = forwardRef<TextInputInstance, Props>(function TextField(
   { label, error, helper, className, ...props },
   ref,
 ) {

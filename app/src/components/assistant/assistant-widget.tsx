@@ -20,6 +20,7 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -60,8 +61,8 @@ export function AssistantWidget({ children }: { children: ReactNode }) {
   const desktop = Platform.OS === 'web' && width >= WIDE_BREAKPOINT;
   const [panel, setPanel] = useState<Panel>();
   const [keyboardInset, setKeyboardInset] = useState(0);
-  const closeButton = useRef<View>(null);
-  const desktopPanel = useRef<View>(null);
+  const closeButton = useRef<ViewInstance>(null);
+  const desktopPanel = useRef<ViewInstance>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const visible = panel?.path === pathname && panel.userId === userId;
   const showLauncher = !!userId && launcherPaths.has(pathname);

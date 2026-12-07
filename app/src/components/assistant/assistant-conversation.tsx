@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   View,
+  type ViewInstance,
 } from 'react-native';
 
 import { CheckoutCard } from '@/components/assistant/checkout-card';
@@ -317,7 +318,7 @@ export function AssistantConversation({
   contextTitle?: string;
   onClose: () => void;
   onNavigate: Navigate;
-  closeButtonRef: Ref<View>;
+  closeButtonRef: Ref<ViewInstance>;
 }) {
   const { t, i18n } = useTranslation();
   const turns = useAssistantSession((state) =>

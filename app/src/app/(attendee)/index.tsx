@@ -291,9 +291,9 @@ export default function HomeScreen() {
                 <View style={{ width: gridCellWidth }}><FeaturedEventCard event={item} layout="poster" posterRatio={desktop && !showSidebar && !showingResults ? 1.65 : undefined} /></View>
               ) : <EventResultCard event={item} />}
               ItemSeparatorComponent={isGrid ? undefined : ItemSeparator}
-              ListHeaderComponent={listHeader}
+              ListHeaderComponent={listHeader ?? undefined}
               ListHeaderComponentStyle={listHeader ? LIST_HEADER_STYLE : undefined}
-              ListEmptyComponent={listEmpty}
+              ListEmptyComponent={listEmpty ?? undefined}
               ListFooterComponent={!showingResults && !showSidebar && hasResolvedData && sections.all.length ? (
                 <View className="gap-7 pt-7">
                   {sections.thisWeek.length ? <EventShelf actionAccessibilityLabel={t('home.seeAllThisWeek')} actionLabel={t('home.seeAll')} events={sections.thisWeek} onPressAction={() => applyPreset({ ...DEFAULT_DISCOVERY_FILTERS, time: 'THIS_WEEK' })} title={t('home.thisWeek')} /> : null}

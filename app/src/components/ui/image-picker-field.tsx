@@ -74,7 +74,7 @@ export function ImagePickerField({
               source={uri}
               recyclingKey={uri}
               contentFit="cover"
-              style={StyleSheet.absoluteFillObject}
+              style={StyleSheet.absoluteFill}
             />
           ) : fallbackText ? (
             <Text className="font-bold text-display-sm text-on-primary-container">

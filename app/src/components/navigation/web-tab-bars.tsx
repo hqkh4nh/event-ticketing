@@ -11,7 +11,7 @@ import { useThemeStore } from '@/stores/theme-store';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-function NavigationItems({ state, descriptors, navigation, rail = false }: TabBarProps & { rail?: boolean }) {
+function NavigationItems({ state, descriptors, emitter, navigateToTab, rail = false }: TabBarProps & { rail?: boolean }) {
   const tokens = useTokens();
 
   return (
@@ -32,10 +32,10 @@ function NavigationItems({ state, descriptors, navigation, rail = false }: TabBa
             aria-selected={selected}
             className={`flex-row items-center ${layout} ${selection}`}
             onPress={() => {
-              const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!selected && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+              const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!selected && !event.defaultPrevented) navigateToTab(route.key);
             }}
-            onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+            onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
           >
             {options.tabBarIcon?.({ color, focused: selected, size: 18 })}
             <Text className={`font-semibold ${rail ? 'min-w-0 flex-1 text-label-md' : 'text-label-sm'} ${selected ? 'text-on-surface' : 'text-on-surface-variant'}`}>{options.title ?? route.name}</Text>

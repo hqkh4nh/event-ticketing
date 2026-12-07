@@ -16,7 +16,7 @@ const GROUPS = [
   { label: 'activity', routes: ['notifications'] },
 ] as const;
 
-export function AdminRail({ state, descriptors, navigation }: TabBarProps) {
+export function AdminRail({ state, descriptors, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation();
   const tokens = useTokens();
 
@@ -51,10 +51,10 @@ export function AdminRail({ state, descriptors, navigation }: TabBarProps) {
                     aria-current={selected ? 'page' : undefined}
                     className={'min-h-11 flex-row items-center gap-2 rounded-ctl px-2 ' + (selected ? 'bg-control-selected-bg' : 'hover:bg-surface-container active:bg-surface-container-high')}
                     onPress={() => {
-                      const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                      if (!selected && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+                      const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                      if (!selected && !event.defaultPrevented) navigateToTab(route.key);
                     }}
-                    onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+                    onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
                   >
                     {options.tabBarIcon?.({ color, focused: selected, size: 18 })}
                     <Text className={'min-w-0 flex-1 font-semibold text-label-md ' + (selected ? 'text-on-primary-container' : 'text-on-surface')}>

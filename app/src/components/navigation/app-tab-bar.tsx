@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { useWindowDimensions, View } from 'react-native';
+import { type ColorValue, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DESKTOP_BREAKPOINT, WIDE_BREAKPOINT, WIDE_WIDTH } from '@/constants/breakpoints';
@@ -16,7 +16,7 @@ export function AppTabIcon({
   focused,
 }: {
   name: IconName;
-  color: string;
+  color: ColorValue;
   size: number;
   focused: boolean;
 }) {
@@ -24,7 +24,7 @@ export function AppTabIcon({
     <View
       className={`h-8 w-9 items-center justify-center rounded-ctl ${focused ? 'bg-primary-container' : ''}`}
     >
-      <MaterialIcons name={name} size={size} color={color} />
+      <MaterialIcons name={name} size={size} style={{ color }} />
     </View>
   );
 }

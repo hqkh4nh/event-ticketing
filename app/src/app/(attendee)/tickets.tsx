@@ -11,13 +11,15 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Text,
   TextInput,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ViewShot from 'react-native-view-shot';
+import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
 
 import { AdmissionTicket, TicketArtwork } from '@/components/ticket/admission-ticket';
 import { PendingOrderCarousel } from '@/components/ticket/pending-order-carousel';
@@ -73,9 +75,9 @@ export default function TicketsScreen() {
   const web = Platform.OS === 'web';
   const split = web && width >= DESKTOP_BREAKPOINT;
   const [selectedTicketId, setSelectedTicketId] = useState<string>();
-  const rowRefs = useRef(new Map<string, View>());
-  const backRef = useRef<View>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const rowRefs = useRef(new Map<string, ViewInstance>());
+  const backRef = useRef<ViewInstance>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const colorScheme = useColorScheme() ?? 'light';
   const tokens = useTokens();
   const queryClient = useQueryClient();
@@ -87,7 +89,7 @@ export default function TicketsScreen() {
   const [saveFeedback, setSaveFeedback] = useState<SaveFeedback>(null);
   const [cancelTarget, setCancelTarget] = useState<OrderResponse | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
-  const ticketImageRef = useRef<ViewShot>(null);
+  const ticketImageRef = useRef<ViewShotRef>(null);
   const previousPendingIds = useRef<string | null>(null);
   const [mediaPermission, requestMediaPermission] = MediaLibrary.usePermissions({
     writeOnly: true,
@@ -242,7 +244,7 @@ export default function TicketsScreen() {
       const uri = await ticketImageRef.current?.capture?.();
       if (!uri) throw new Error('Ticket image capture returned no file.');
 
-      await MediaLibrary.saveToLibraryAsync(uri);
+      await MediaLibrary.Asset.create(uri);
       setSaveFeedback('success');
     } catch {
       setSaveFeedback('error');

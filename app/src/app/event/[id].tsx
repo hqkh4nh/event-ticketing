@@ -9,6 +9,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Text,
   useWindowDimensions,
   View,
@@ -53,7 +54,7 @@ export default function EventDetailScreen() {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [orderError, setOrderError] = useState<string | null>(null);
   const [orderErrorCode, setOrderErrorCode] = useState<string | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const ticketOffset = useRef(0);
   const requestId = useRef<string | null>(null);
   const eventId = Array.isArray(params.id) ? params.id[0] : (params.id ?? '');

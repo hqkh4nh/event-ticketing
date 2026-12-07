@@ -1,7 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, type PressableProps, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategorySelector } from '@/components/discovery/category-selector';
@@ -177,20 +177,23 @@ function FilterSection<TValue extends FilterValue>({
           const optionLabel = t(`${translationPrefix}.${option}`);
           const webKeyboard = Platform.OS === 'web' ? {
             tabIndex: isSelected ? 0 as const : -1 as const,
-            onKeyDown(event: KeyboardEvent<HTMLElement>) {
-              if (event.key === ' ') {
+            onKeyDown(event: Parameters<NonNullable<PressableProps['onKeyDown']>>[0]) {
+              const key = event.nativeEvent.key;
+              if (key === ' ') {
                 event.preventDefault();
                 onSelect(option);
                 return;
               }
-              const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
-                : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+              const direction = key === 'ArrowRight' || key === 'ArrowDown' ? 1
+                : key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 0;
               if (!direction) return;
               event.preventDefault();
               const next = (index + direction + options.length) % options.length;
               onSelect(options[next]);
-              event.currentTarget.closest('[role="radiogroup"]')
-                ?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+              if (event.currentTarget instanceof HTMLElement) {
+                event.currentTarget.closest('[role="radiogroup"]')
+                  ?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+              }
             },
           } : {};
 

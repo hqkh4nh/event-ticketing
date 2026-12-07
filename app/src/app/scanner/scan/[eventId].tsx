@@ -10,8 +10,9 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
+  type TextInputInstance,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -31,7 +32,7 @@ const RESULTS: Record<CheckinResult, StatusAppearance> = {
   WRONG_EVENT: { tone: 'info', icon: 'event-busy' },
 };
 
-function focusWebResult(node: View | null) {
+function focusWebResult(node: ViewInstance | null) {
   if (Platform.OS === 'web') node?.focus();
 }
 
@@ -93,7 +94,7 @@ export default function ScanScreen() {
     setActive(true);
   }
 
-  function restoreInputFocus(node: TextInput | null) {
+  function restoreInputFocus(node: TextInputInstance | null) {
     if (node && focusNextInput.current) {
       focusNextInput.current = false;
       node.focus();
