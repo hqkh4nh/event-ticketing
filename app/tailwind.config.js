@@ -73,8 +73,9 @@ const colors = Object.fromEntries(
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
-  // Only for differences that are not colour, such as dropping shadows in dark.
-  darkMode: 'media',
+  // NativeWind's web runtime throws if darkMode is 'media' when styles inject
+  // asynchronously into <head>; colour variables are supplied by themes.ts.
+  darkMode: 'class',
   theme: {
     extend: {
       colors,
