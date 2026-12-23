@@ -5,392 +5,214 @@
   <img src="app/assets/images/eticket-logo-light-bg.svg" alt="eTicket" width="320">
 </picture>
 
-<p align="center">
-  <strong>An event ticketing platform for organizers, attendees and gate staff.</strong>
-  <br />
-  Publish an event, sell tickets by bank transfer, and scan a signed QR at the door.
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white" alt="NestJS 11">
-  <img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white" alt="Prisma 7">
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
-  <img src="https://img.shields.io/badge/Expo-54-000020?logo=expo&logoColor=white" alt="Expo 54">
-  <img src="https://img.shields.io/badge/React_Native-0.81-61DAFB?logo=react&logoColor=black" alt="React Native 0.81">
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
-</p>
+![Expo SDK 58](https://img.shields.io/badge/Expo-58-000020?logo=expo&logoColor=white)
+![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![NestJS 11](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![Prisma 7](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
 
 </div>
 
-## About
+# eTicket – Event management and ticketing
 
-eTicket is a full-stack ticketing system built around one loop: an organizer
-publishes an event, an attendee pays for a ticket with a Vietnamese bank transfer,
-and a gate device scans the resulting QR code to let them in.
+Organizers use eTicket to publish events and sell tickets. Attendees can book a ticket on the web,
+open it on their phone, and show the QR code to staff at the gate. One TypeScript codebase
+supports **Android, iOS, and the web**.
 
-The repo holds two deployable pieces:
+[Cross-platform design](#cross-platform-design) · [Getting started](#getting-started) · [AI assistant](#ai-assistant) · [Testing](#testing)
 
-- **`backend/`** — a NestJS REST API backed by PostgreSQL through Prisma.
-- **`app/`** — an Expo app that ships to iOS, Android and the web from one codebase.
+## Features by role
 
-## Table of contents
-
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Architecture](#architecture)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
-- [Demo data](#demo-data)
-- [Scripts](#scripts)
-- [AI assistant](#ai-assistant)
-- [Testing](#testing)
-- [Project structure](#project-structure)
-
-## Features
-
-The system has four roles: `ATTENDEE`, `ORGANIZER`, `SCANNER` and `ADMIN`.
-
-**Attendee**
-
-- Browse and search published events, filtered by city and category.
-- Book free tickets instantly, or paid tickets through a 15-minute held order.
-- Pay by bank transfer: the app renders a VietQR code and polls until the transfer
-  is confirmed.
-- Keep tickets in the app, save a QR to the photo library, and get a notification
-  when a ticket is issued.
-
-**Organizer**
-
-- Create events with ticket types, submit them for review, and track approval.
-- Follow revenue, orders and check-in numbers on a dashboard, and export a revenue
-  report.
-- Issue connect codes so gate devices can pair as scanners for a single event.
-- Request payouts once the balance clears the minimum withdrawal amount.
-
-**Scanner**
-
-- Pair to an event with a one-time connect code, then scan tickets with the camera.
-- Every scan returns `VALID`, `ALREADY_USED`, `INVALID` or `WRONG_EVENT`. The ticket
-  state changes atomically, so the same ticket can never be used twice.
-- Results stream to the organizer dashboard over Socket.IO as they happen.
-
-**Admin**
-
-- Approve or reject submitted events, and hide a live event with a reason its
-  organizer can see.
-- Resolve unmatched or suspicious bank transfers from a payment review queue.
-- Approve, reject and settle organizer withdrawal requests.
-- Watch platform-wide statistics.
-
-## Tech stack
-
-### Backend
-
-| Area | Choice |
+| Role | What you can do |
 | --- | --- |
-| Framework | NestJS 11, TypeScript |
-| Database | PostgreSQL 16, Prisma 7 with `@prisma/adapter-pg` |
-| API docs | `@nestjs/swagger` (Swagger UI + OpenAPI JSON) |
-| Auth | Passport JWT, `@nestjs/jwt`, bcryptjs |
-| Validation | `class-validator`, `class-transformer`, Joi for env |
-| Realtime | Socket.IO via `@nestjs/websockets` |
-| Scheduling | `@nestjs/schedule` for order expiry |
-| Payments | SePay webhook + VietQR |
-| Media | Cloudinary |
-| Mail | Nodemailer over SMTP |
-| Logging | `nestjs-pino` + Pino |
-| Tests | Jest (unit + e2e) |
+| Attendee | Find events by location and category, book free or paid tickets, view QR codes, check orders, and ask the AI assistant for help. |
+| Organizer | Create events and ticket types, submit events for review, pair staff devices, track check-ins, export revenue reports, and request payouts. |
+| Gate staff | Connect a device to an event and check tickets at the entrance. |
+| Administrator | Review and hide events, manage accounts, reconcile payments, process payout requests, and monitor platform activity. |
 
-### App
+## Cross-platform design
 
-| Area | Choice |
-| --- | --- |
-| Framework | Expo 54, React Native 0.81, React 19 (iOS, Android, web) |
-| Routing | Expo Router 6 (file-based) |
-| Styling | NativeWind + Tailwind CSS, custom design tokens |
-| Server state | TanStack Query |
-| Local state | Zustand |
-| Storage | Expo Secure Store (tokens), Async Storage (preferences) |
-| i18n | `i18next`, `react-i18next`, `expo-localization` (vi/en) |
-| Realtime | `socket.io-client` |
-| Scanning | `expo-camera` |
-| Tickets | `react-native-qrcode-svg`, `react-native-view-shot`, `expo-media-library` |
-| Reports | `expo-file-system`, `expo-sharing` |
-| Motion | Reanimated, Gesture Handler |
-| Types | `openapi-typescript`, generated from the backend OpenAPI schema |
+The app shares screens, API calls, and state management across platforms. It adapts navigation
+to screen size and uses platform-specific APIs for camera access, storage, and file sharing.
 
-## Architecture
+| Feature | Android and iOS | Web |
+| --- | --- | --- |
+| [Admin navigation](app/src/app/admin/%28tabs%29/_layout.tsx) | Bottom tabs | Sidebar on wide screens, bottom tabs on narrow screens |
+| [Ticket check-in](app/src/app/scanner/scan/%5BeventId%5D.tsx) | Scan with the camera or enter the QR data manually | Enter the QR data manually |
+| [Token storage](app/src/lib/auth/token-storage.ts) | Expo SecureStore | `localStorage` |
+| [CSV reports](app/src/lib/revenue-report-file.ts) | Cache the file and open the system share sheet | Download the file in the browser |
+| [AI assistant](app/src/components/assistant/assistant-widget.tsx) | Bottom sheet | Floating chat panel on desktop, bottom sheet on narrow screens |
 
-```text
-Expo app ──REST /api──────────────► NestJS ──Prisma──► PostgreSQL
-   │                                   │
-   │◄─Socket.IO /realtime──────────────┤   check-in results pushed to
-   │                                   │   room `event:<eventId>`
-   │                                   │
-   └─ VietQR shown to the buyer        └─◄── SePay webhook confirms the transfer
+For example, the check-in screen imports a single camera component. Expo resolves that import to
+[`qr-camera.ts`](app/src/components/ui/qr-camera.ts) on mobile and
+[`qr-camera.web.ts`](app/src/components/ui/qr-camera.web.ts) in the browser.
+Both scanned and manually entered tickets go through the same check-in API.
+
+The app supports English and Vietnamese. Users can choose a light or dark theme or follow
+their system settings. See the [design guide](docs/DESIGN.md) for details.
+
+## Architecture and technology
+
+```mermaid
+flowchart LR
+    App["Expo · Android / iOS / Web"] -->|REST /api| API["NestJS"]
+    API -->|Prisma| DB[(PostgreSQL)]
+    API -->|Socket.IO · check-ins| App
+    SePay -->|Payment webhook| API
+    API -->|Chat and embeddings| AI["Optional AI provider"]
 ```
 
-Three details worth knowing before reading the code:
+| Layer | Technologies |
+| --- | --- |
+| App | Expo SDK 58, React Native 0.88.1, React 19.3, Expo Router 58 |
+| UI and state | NativeWind, i18next, Zustand, TanStack Query, Socket.IO |
+| Backend | NestJS 11, JWT, Swagger/OpenAPI, Prisma 7, PostgreSQL 16 |
+| Integrations | VietQR, SePay, Cloudinary, SMTP, OpenAI-compatible APIs |
 
-- **Held orders.** A paid order starts as `PENDING` and holds its seats for
-  `ORDER_HOLD_MINUTES` (15 by default). A cron job expires stale orders and releases
-  the seats.
-- **Idempotent webhook.** SePay retries a notification it could not deliver. The
-  handler keys on `sepayTxnId`, so a replay never issues a second ticket. Transfers
-  that match no order go to the admin review queue instead of failing silently.
-- **Signed QR.** A ticket payload is `<ticketCode>.<HMAC-SHA256>` signed with
-  `TICKET_HMAC_SECRET`, so a forged code fails verification before any database read.
+### From booking to check-in
+
+1. **Booking.** The system issues free tickets immediately. Paid orders start as `PENDING` and reserve tickets for 15 minutes by default. When an order expires, the tickets become available again.
+2. **Payment.** The buyer makes a bank transfer using VietQR. The backend matches the SePay webhook to an order and uses `sepayTxnId` to prevent duplicate ticket issuance. Administrators review unmatched transfers.
+3. **Check-in.** The backend verifies the QR code's HMAC-SHA256 signature, event, and ticket status. A conditional database update admits the ticket holder only once, even if two devices scan the ticket simultaneously. Organizers receive live check-in updates over Socket.IO.
 
 ## Getting started
 
-### Prerequisites
+Install **Node.js 24** as specified in [`.nvmrc`](.nvmrc), npm, and PostgreSQL 16.
+The commands below use Bash. Start each terminal in the repository root and run
+`nvm use` if you use nvm.
 
-- Node.js 24 (see `.nvmrc`) and npm
-- PostgreSQL 16 — your own instance, or the one in `docker-compose.yml`
+### 1. Set up the database and backend
 
-### 1. Start the database
-
-```bash
-docker compose up -d postgres
-```
-
-Or point `DATABASE_URL` at any Postgres instance you already have.
-
-### 2. Run the backend
+Use a dedicated development database. If you have Docker Compose, you can start PostgreSQL
+with `docker compose up -d postgres` from the repository root.
 
 ```bash
 cd backend
 npm install
-cp .env.example .env          # then fill in the secrets
+test -f .env || cp .env.example .env
+```
+
+The last command preserves an existing `backend/.env`. Compare it with the
+[example configuration](backend/.env.example) and check these settings before continuing.
+
+| Variable | Configuration |
+| --- | --- |
+| `DATABASE_URL` | Point this at your development database. |
+| `JWT_SECRET`, `TICKET_HMAC_SECRET` | Use two distinct secrets of at least 16 characters each. |
+| `SMTP_HOST` | Clear the prefilled host to disable email. |
+| `PORT` | Defaults to `3000`. Update the app's API URL if you change it. |
+
+> [!WARNING]
+> `npm run prisma:seed` deletes existing users and related records before loading sample data.
+> Only run it on a disposable database.
+
+```bash
+# Continue in backend/
 npm run prisma:generate
-npm run prisma:push           # this project uses db push, not migrations
-npm run prisma:seed           # optional demo data
+npm run prisma:push
+# Uncomment the next line to replace existing data with sample records.
+# npm run prisma:seed
 npm run start:dev
 ```
 
-| Endpoint | URL |
-| --- | --- |
-| REST API | `http://localhost:3000/api` |
-| Swagger UI | `http://localhost:3000/docs` |
-| OpenAPI JSON | `http://localhost:3000/docs-json` |
+Open [Swagger UI](http://localhost:3000/docs) or the [OpenAPI document](http://localhost:3000/docs-json)
+to check that the server is running. REST endpoints use the `/api` prefix.
 
-### 3. Run the app
+### 2. Run the app
+
+Open a second terminal in the repository root.
 
 ```bash
 cd app
 npm install
-npx expo start                # or: npm run web / npm run android / npm run ios
 ```
 
-Set `EXPO_PUBLIC_API_URL` if the backend is not on `http://localhost:3000`. A
-physical device needs the LAN address of your machine, not `localhost`.
+To change the backend address, set `EXPO_PUBLIC_API_URL` in `app/.env`.
+The REST client appends `/api` automatically.
 
-After changing backend DTOs, run `npm run gen:api` while the backend is running to
-regenerate the API types.
-
-### Running everything in Docker
-
-```bash
-docker compose up --build
-```
-
-Postgres and the backend start together, and the backend syncs the schema with
-`prisma db push` before booting. Secrets still come from `backend/.env`.
-
-## Environment variables
-
-`backend/.env` is validated by Joi at boot, so a missing or malformed value fails
-fast instead of surfacing later. `backend/.env.example` carries the full list with
-comments.
-
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | yes | — | Postgres connection string |
-| `JWT_SECRET` | yes | — | Access token signing key, min 16 chars |
-| `TICKET_HMAC_SECRET` | yes | — | Ticket QR signing key, min 16 chars |
-| `PORT` | no | `3000` | HTTP port |
-| `FRONTEND_URL` | no | `*` | CORS origin |
-| `JWT_EXPIRES_IN` | no | `1d` | Access token lifetime |
-| `SCANNER_JWT_EXPIRES_IN` | no | `30d` | Scanner device token lifetime |
-| `ORDER_HOLD_MINUTES` | no | `15` | How long a pending order holds its seats |
-| `WITHDRAWAL_MIN_AMOUNT_VND` | no | `100000` | Smallest payout an organizer may request |
-| `SEPAY_WEBHOOK_API_KEY`, `SEPAY_BANK`, `SEPAY_ACCOUNT_NUMBER` | no | empty | SePay receiving account; leave empty in dev |
-| `CLOUDINARY_*` | no | empty | Image uploads; empty disables them |
-| `SMTP_*`, `MAIL_FROM` | no | empty | Outgoing email; an empty `SMTP_HOST` disables it |
-
-`app/.env`:
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `EXPO_PUBLIC_API_URL` | `http://localhost:3000` | Backend root; the REST client appends `/api`, Socket.IO connects to the root |
-
-## Demo data
-
-`npm run prisma:seed` truncates the database and loads a realistic dataset: users
-for every role, published and pending events, paid and expired orders, issued and
-used tickets, withdrawals and notifications.
-
-Every seeded account shares the password `Demo@123` (override with
-`SEED_USER_PASSWORD`):
-
-| Email | Role |
+| Environment | `EXPO_PUBLIC_API_URL` |
 | --- | --- |
-| `admin@eticket.vn` | Admin |
-| `organizer@eticket.vn` | Organizer |
-| `attendee@eticket.vn` | Attendee |
+| Browser or iOS Simulator on the backend host | `http://localhost:3000` (default) |
+| Android Studio emulator | `http://10.0.2.2:3000` |
+| Physical device | The backend host's LAN address, such as `http://192.168.1.10:3000` |
 
-The script also prints a scanner connect code and two ready-to-scan QR payloads —
-one fresh, one already used — so check-in can be tested end to end.
+Choose a launch command from the `app/` directory.
 
-## Scripts
-
-Backend:
-
-| Command | What it does |
+| Command | Purpose |
 | --- | --- |
-| `npm run start:dev` | Start the API in watch mode |
-| `npm run build`, `npm run start:prod` | Build and run the compiled server |
-| `npm run lint`, `npm run format` | ESLint with `--fix`, Prettier |
-| `npm test`, `npm run test:e2e`, `npm run test:cov` | Unit tests, e2e tests, coverage |
-| `npm run prisma:generate`, `prisma:push`, `prisma:seed`, `prisma:studio` | Prisma client, schema sync, seed, GUI |
+| `npm run web` | Open the app in a browser. |
+| `npx expo start` | Start Expo and scan the QR code with an SDK 58-compatible version of Expo Go. |
+| `npx expo start --tunnel` | Connect to the Expo development server through a tunnel. |
+| `npm run android` or `npm run ios` | Build and run the native app using the Android toolchain or Xcode on macOS for iOS. |
 
-App:
-
-| Command | What it does |
-| --- | --- |
-| `npx expo start` | Start the dev server |
-| `npm run web`, `npm run android`, `npm run ios` | Run on a specific target |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | `expo lint` |
-| `npm run gen:api` | Regenerate API types from the running backend |
+**On a physical device**, connect to the same network as the backend host and open
+`http://<backend-host-ip>:3000/docs` on the device to verify connectivity.
+The Expo tunnel only forwards traffic to the Expo development server.
+The device must also be able to reach the configured API URL.
 
 ## AI assistant
 
-Attendees can open the assistant from the floating button on their main tabs or
-from a contextual button on an event, order, or Help Center screen. It opens in a
-corner panel on desktop web and a bottom sheet on phones. Minimizing it keeps the
-draft, conversation and ticket quantities for the current sign-in. It cites FAQ,
-terms, privacy and published event descriptions. The chat model calls read-only
-NestJS functions to look up support content, find events, read live ticket availability and check the
-signed-in attendee's orders. Starting chat from an event or order makes that
-screen's context visible in the conversation. The attendee can clear that
-context or start a new conversation.
+Attendees can find events, check ticket availability, look up their orders, and ask about policies.
+For example, open a concert and ask **“Can I get a refund if I cancel my ticket?”**
+Compare the answer with the event description cited by the assistant.
 
-For new purchases, the assistant prepares a ticket selection inline. After
-the attendee reviews the quantity and total and taps the confirmation button,
-the app creates the order through the normal order API and opens the existing
-checkout. Checkout validates price and availability again against the database.
+- **Retrieval-augmented generation (RAG).** The backend stores embeddings as `Float[]` values in PostgreSQL and combines keyword matching with semantic similarity to find relevant passages.
+- **Live data.** The assistant calls backend functions to retrieve current prices, ticket availability, and the signed-in attendee's orders.
+- **Purchase confirmation.** The assistant proposes a ticket type, quantity, and total. The app submits the order only after the attendee confirms. The backend then checks the price and availability again.
 
-### Enable and index
+<details>
+<summary>Configure the assistant, update content, and evaluate retrieval</summary>
 
-1. Set `OPENAI_API_KEY` in `backend/.env`. For an OpenAI-compatible
-   marketplace, set `OPENAI_BASE_URL` to its API root and use its exact model
-   IDs in `OPENAI_CHAT_MODEL` and `OPENAI_EMBEDDING_MODEL`. With the official
-   endpoint the defaults are `gpt-4.1-mini` and `text-embedding-3-small`.
-   The chat model must support tools on `/chat/completions`. The embedding
-   endpoint must support `/embeddings`.
-2. From `backend/`, run `npm run prisma:generate`, `npm run prisma:push` and
-   `npm run build`. Run `npm run assistant:index` once. The backend refreshes
-   changed documents every five minutes after startup.
-3. Start the server and Expo app normally. A phone needs the reachable LAN API
-   URL. If the AI service is unavailable, the chat screen links to the Help
-   Center.
+Set `OPENAI_API_KEY` in `backend/.env`. The default models are `gpt-4.1-mini` and
+`text-embedding-3-small`. For an OpenAI-compatible provider, set `OPENAI_BASE_URL`,
+`OPENAI_CHAT_MODEL`, and `OPENAI_EMBEDDING_MODEL`. The chat model must support tool calls.
+To use a separate embedding provider, set `OPENAI_EMBEDDING_BASE_URL` and `OPENAI_EMBEDDING_API_KEY`.
 
-The chat and embedding providers can be configured independently. Point
-`OPENAI_EMBEDDING_BASE_URL` and `OPENAI_EMBEDDING_API_KEY` at a second provider
-when your chat marketplace only serves chat. Leave the embedding URL and key
-empty to reuse the chat provider. Set `OPENAI_EMBEDDING_DIMENSIONS` only if the
-model supports specifying dimensions. The default uses the model's native
-dimensions. To see tool names in the demo, set `ASSISTANT_DEMO_TRACE=true`.
+After syncing the schema and loading sample data, run these commands in `backend/`.
+Indexing and benchmarking may incur API charges.
 
-After switching from Gemini or changing the embedding endpoint, model ID, or
-dimensions, run `npm run assistant:index` again. The retriever uses vectors
-from the active embedding configuration and falls back to keyword search
-while the new index is populated.
-
-### Update the knowledge base
-
-Edit the matching Vietnamese and English items in
-`app/src/i18n/locales/support-vi.json` and `support-en.json`. Use a stable item
-ID in both files and put policy text under the appropriate terms or privacy
-section. Run the following commands from the repository root, commit both
-generated snapshots with the source edits, and rebuild and reindex the backend.
-
-```
-node scripts/sync-assistant-content.mjs
-node scripts/sync-assistant-content.mjs --check
+```bash
+npm run build
+npm run assistant:index
+# Optional retrieval benchmark
+npm run assistant:benchmark
 ```
 
-Event-specific policies come from the organizer's published event description.
-Price, remaining tickets and payment deadlines come from the current database.
+Restart the backend after changing its configuration. It checks for content changes every five minutes.
+Run `npm run assistant:index` again after changing the embedding model, endpoint, or vector dimensions.
 
-### Demo and evaluation
+When editing `support-vi.json` and `support-en.json` in the [locales directory](app/src/i18n/locales),
+keep item IDs consistent across languages. From the repository root, run
+`node scripts/sync-assistant-content.mjs` followed by `node scripts/sync-assistant-content.mjs --check`
+before rebuilding the backend and refreshing the index.
 
-Use a disposable database with the existing demo seed. Ask about a payment
-that still shows as pending, then open its FAQ citation. Compare the refund
-policy for **Đêm nhạc Sài Gòn: Chạm 2026** with **Vietnam Future Tech Summit
-2026**, which has no refund policy in its event description. Ask what tickets
-remain for the concert, then open an active pending order through the chat.
-Create a fresh pending order just before the demo if the seeded one has expired.
-
-Run `npm run assistant:benchmark` from `backend/` after building and seeding.
-It runs 30 Vietnamese and English cases and reports keyword and semantic
-top-three matches, expected citations, and p50/p95 times. Review the printed
-answers against their cited text before reporting grounded-answer accuracy.
+</details>
 
 ## Testing
 
-Unit tests live in `backend/test/unit`, e2e tests in `backend/test`. The e2e suites
-cover the flows that are easiest to break: ordering, payments, check-in, staff
-management, withdrawals, notifications, and the admin moderation endpoints.
+| Directory | Command | Purpose |
+| --- | --- | --- |
+| `app/` | `npm run typecheck` and `npm run lint` | Check TypeScript types and lint the app. |
+| `backend/` | `npm test` | Run unit tests. |
+| `backend/` | `npm run test:e2e` | Run end-to-end API tests against a dedicated PostgreSQL test database. |
+| `backend/` | `npm run build` | Compile the backend. |
 
-```bash
-cd backend
-npm test          # unit
-npm run test:e2e  # end to end
-```
-
-E2E tests run against a real database and clean up after themselves, so point
-`DATABASE_URL` at a database you are willing to write to.
+After changing the API contract, start the backend on port 3000 and run `npm run gen:api`
+in `app/` to regenerate TypeScript types from OpenAPI.
 
 ## Project structure
 
-```text
-event-ticketing/
-├── app/                    # Expo app (iOS, Android, web)
-│   ├── src/
-│   │   ├── app/            # Expo Router routes: attendee, auth, event, order,
-│   │   │                   # organizer, admin, scanner, account, support
-│   │   ├── components/     # Domain components plus the shared ui library
-│   │   ├── constants/      # Breakpoints, province list
-│   │   ├── design/         # Design tokens and themes
-│   │   ├── hooks/          # Shared React hooks
-│   │   ├── i18n/           # vi/en translations
-│   │   ├── lib/            # API client, auth, query, socket, formatting, mocks
-│   │   └── stores/         # Zustand stores
-│   └── package.json
-│
-├── backend/                # NestJS API server
-│   ├── prisma/
-│   │   ├── schema.prisma   # Data model
-│   │   └── seed.ts         # Demo dataset
-│   ├── src/
-│   │   ├── common/         # Error codes, filters, middleware
-│   │   ├── config/         # Runtime config, env validation, logger
-│   │   ├── generated/      # Generated Prisma client
-│   │   ├── modules/        # auth, events, orders, payments, tickets, checkin,
-│   │   │                   # realtime, notifications, statistics, withdrawals,
-│   │   │                   # staff, admin, uploads, mail
-│   │   ├── prisma/         # Prisma module and service
-│   │   └── main.ts         # Bootstrap
-│   ├── test/               # Unit and e2e tests
-│   └── package.json
-│
-├── diagrams/               # Use case, activity, sequence, class, architecture
-├── docs/                   # Architecture, business flows, specs
-├── ref/                    # Reference material and design assets
-│
-├── docker-compose.yml      # Postgres + backend
-├── .nvmrc                  # Shared Node.js version
-└── README.md
-```
+| Path | Contents |
+| --- | --- |
+| [app/src/app](app/src/app) | Screens and role-based navigation |
+| [app/src/components](app/src/components) | Shared and feature-specific UI components |
+| [app/src/lib](app/src/lib) | API client, session storage, real-time connections, and file handling |
+| [backend/src/modules](backend/src/modules) | Business logic for orders, payments, check-in, the AI assistant, and other features |
+| [backend/prisma](backend/prisma) | Database schema and sample data |
+| [backend/test](backend/test) | Unit and end-to-end tests |
+
+## Runtime requirements
+
+- Check-in requires a connection to the backend. Staff can enter QR data manually if camera access is unavailable.
+- Live payments require `SEPAY_BANK`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_WEBHOOK_API_KEY`, and a publicly reachable SePay webhook.
+- Image uploads require Cloudinary. Email delivery requires SMTP. See the [example configuration](backend/.env.example) for the full list of settings.
